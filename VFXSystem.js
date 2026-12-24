@@ -166,6 +166,7 @@ export class VFXSystem{
    }
    if(e.type==='blue')e.group.scale.setScalar(.72+Math.sin(e.t*10)*.07);
    if(e.type==='impact')e.group.scale.setScalar(.7+k*2.1);
+   if(e.type==='guardBreak'){e.group.scale.setScalar(.8+k*2.4);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
    if(e.type==='domain')e.group.rotation.y+=dt*.16;
    if(k>=1){this.disposeEffect(e);this.effects.splice(i,1);}
   }

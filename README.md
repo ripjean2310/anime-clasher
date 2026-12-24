@@ -46,3 +46,19 @@ Esta revisión refuerza el hitstop global (incluye pausa de movimiento y mixers)
 - Ambiente sonoro procedural, botón de silencio y señal de ruptura de guardia.
 
 La sintaxis de los módulos JavaScript se ha comprobado después de estos cambios. Esto no sustituye una prueba de ejecución WebGL en Safari: los GLB reales siguen siendo necesarios para iniciar el combate y validar animaciones/materiales en el dispositivo.
+
+## Mejoras de combate y validación recientes
+
+- Combo ligero de tres etapas con clips `AttackLight_01/02/03`, daño y empuje escalonados.
+- Dash direccional animado con breve ventana de invulnerabilidad, en lugar de teletransporte instantáneo.
+- IA con lectura de ataques, probabilidad de guardia y movimiento de aproximación/repliegue.
+- Bloqueo de guardia durante el dash y transición de animación de guardia al terminar acciones.
+- Transición de `Domain_Activate` a `Domain_Loop`.
+- Lock-on mantenido mientras el jugador se desplaza; dirección lateral corregida.
+- Las animaciones ya no se reinician cada frame: el mixer conserva la acción actual hasta que debe cambiar.
+- Los GLB de personajes se validan para exigir mallas skinned, esqueleto y clips; el escenario estático no exige rig.
+- Las ondas de impacto y los campos de dominio conservan la orientación horizontal.
+- Audio suspendido al ocultar la página para ahorrar recursos móviles.
+- Validación automatizada de sintaxis, selectores DOM y controles táctiles en GitHub Actions.
+
+La validación está configurada en GitHub Actions; todavía no hay una ejecución confirmada del workflow en esta revisión. La comprobación estática de sintaxis realizada durante el desarrollo no sustituye las pruebas de juego real en Safari/iPhone.

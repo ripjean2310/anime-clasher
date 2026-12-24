@@ -98,6 +98,11 @@ export class VFXSystem{
     ring.userData.spin=(i%2?1:-1)*.65;
    }
    particles=this.addParticles(group,0x9ceeff,42,1.8,.8);duration=.8;
+  }else if(type==='voidPulse'){
+   const tint=0x8deaff;
+   primary=this.addMesh(group,new THREE.RingGeometry(.3,.72,56),additive(tint,.95),V(0,0,0),V(-Math.PI/2,0,0));
+   this.addMesh(group,new THREE.TorusGeometry(.56,.025,8,56),additive(0xffffff,.9),V(0,.035,0),V(Math.PI/2,0,0));
+   particles=this.addParticles(group,tint,24,.85,3.8);duration=.58;
   }else if(type==='guardBreak'){
    const tint=0xffd56a;
    primary=this.addMesh(group,new THREE.RingGeometry(.35,1.2,72),additive(tint,.98),V(0,0,0),V(-Math.PI/2,0,0));
@@ -167,6 +172,7 @@ export class VFXSystem{
    if(e.type==='blue')e.group.scale.setScalar(.72+Math.sin(e.t*10)*.07);
    if(e.type==='impact')e.group.scale.setScalar(.7+k*2.1);
    if(e.type==='guardBreak'){e.group.scale.setScalar(.8+k*2.4);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
+   if(e.type==='voidPulse'){e.group.scale.setScalar(.7+k*1.9);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
    if(e.type==='domain')e.group.rotation.y+=dt*.16;
    if(k>=1){this.disposeEffect(e);this.effects.splice(i,1);}
   }

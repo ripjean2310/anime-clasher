@@ -85,9 +85,12 @@ export class CombatSystem{
     target.invulnerable=blocked?.08:.18;
     f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'domain'})[m.name];
-    if(vfxName)this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
+    if(vfxName){
+     this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
+    }else{
+     this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
+    }
     this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,.08,0)),new THREE.Vector3(0,1,0));
-    else this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     this.cameraRig.impact(blocked?.45:1.2);
     this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked});
     if(target.hp<=0)this.finish(f);

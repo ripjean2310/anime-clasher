@@ -128,7 +128,12 @@ export class CombatSystem{
     target.knockdownTimer=knockdown?.62:0;target.getUpTimer=0;
     target.stunTimer=blocked ? 0.16 : knockdown ? 1.17 : 0.32;
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
-    target.position.addScaledVector(away,blocked ? 0.12 : guardBreak ? 0.08 : (d.knockback||.6)*0.12);
+    if(m.name==='blue'&&!blocked&&!guardBreak){
+     // Blue compresses distance and drags the opponent toward the attraction core.
+     target.position.addScaledVector(away,-Math.min(1.2,(d.knockback||.6)*.17));
+    }else{
+     target.position.addScaledVector(away,blocked ? 0.12 : guardBreak ? 0.08 : (d.knockback||.6)*0.12);
+    }
     target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : knockdown ? .42 : 0.18;
     f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'dismantle'})[m.name];

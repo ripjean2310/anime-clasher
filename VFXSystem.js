@@ -98,6 +98,17 @@ export class VFXSystem{
     ring.userData.spin=(i%2?1:-1)*.65;
    }
    particles=this.addParticles(group,0x9ceeff,42,1.8,.8);duration=.8;
+  }else if(type==='guardBreak'){
+   const tint=0xffd56a;
+   primary=this.addMesh(group,new THREE.RingGeometry(.35,1.2,72),additive(tint,.98),V(0,0,0),V(-Math.PI/2,0,0));
+   const inner=this.addMesh(group,new THREE.RingGeometry(.12,.42,64),additive(0xffffff,.95),V(0,.04,0),V(-Math.PI/2,0,0));
+   inner.userData.expand=true;
+   for(let i=0;i<12;i++){
+    const angle=i/12*Math.PI*2;
+    const shard=this.addMesh(group,new THREE.OctahedronGeometry(.12+Math.random()*.12),additive(i%3? tint:0xffffff,.95),V(Math.cos(angle)*1.1,Math.random()*1.2,Math.sin(angle)*1.1));
+    shard.userData.spin=(i%2?1:-1)*(2+Math.random()*2);
+   }
+   particles=this.addParticles(group,tint,64,1.8,7.5);duration=.82;
   }else if(type==='impact'){
    const tint=0xbceeff;
    primary=this.addMesh(group,new THREE.RingGeometry(.25,1.1,64),additive(tint,.95),V(0,.08,0),V(-Math.PI/2,0,0));

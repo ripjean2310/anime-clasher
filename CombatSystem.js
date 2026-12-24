@@ -77,20 +77,28 @@ export class CombatSystem{
   }
   if(this.time<=0)this.finish(a.hp>=b.hp?a:b);
  }
+ isTargetInHitbox(f,target,moveName,def){
+  const offset=target.position.clone().sub(f.position);
+  if(Math.abs(offset.y)>2.4)return false;
+  const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
+  const toward=new THREE.Vector3(offset.x,0,offset.z);
+  const forwardDistance=facing.dot(toward);
+  const lateralDistance=Math.abs(facing.x*toward.z-facing.z*toward.x);
+  if(moveName==='domain')return toward.length()<=def.range;
+  const widths={light:.92,blue:1.85,red:2.35,purple:2.8,dismantle:.82,cleave:1.18};
+  const width=widths[moveName]??.9;
+  return forwardDistance>=-.15&&forwardDistance<=def.range&&lateralDistance<=width;
+ }
  tickMove(f,target,dt){
   const m=f.move;m.frame+=dt*60;const d=m.def;
   if(m.name==='domain'&&m.frame>d.startup&&!m.domainLoopStarted){this.playClip(f,'Domain_Loop',true);m.domainLoopStarted=true;}
   if(m.frame<=d.startup)f.state='Startup';
   else if(m.frame<=d.startup+d.active){
    f.state='Active';
-   const offset=target.position.clone().sub(f.position);const dist=offset.length();
-   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
-   const toward=offset.clone();toward.y=0;
-   const inFront=toward.lengthSq()<0.0001||facing.dot(toward.normalize())>0.12;
-   const horizontalDistance=Math.hypot(offset.x,offset.z);
    const domainPulse=m.name==='domain' && m.frame>=(m.nextDomainHit||d.startup+1);
    const notHit=m.name==='domain'?domainPulse:!m.hitSet.has(target.id);
-   const canHit=horizontalDistance<=d.range && inFront && notHit && target.invulnerable<=0;
+   const insideHitbox=this.isTargetInHitbox(f,target,m.name,d);
+   const canHit=insideHitbox && notHit && target.invulnerable<=0;
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
     const guarding=target.guardHeld&&target.guard>0&&target.stunTimer<=0;

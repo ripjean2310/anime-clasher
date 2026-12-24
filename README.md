@@ -95,3 +95,11 @@ El entorno de respaldo ya no es un círculo con pilares: `StageBuilder.js` const
 - Combat simulation stops immediately on round end while victory animation continues to render.
 - Gojo's Infinity state is surfaced in the HUD; blocked hits and nullified techniques have distinct combat feedback and audio.
 - The domain environment caches its animated objects instead of traversing the full shrine scene every frame.
+
+
+## Character selection roadmap
+
+- The launch selection screen is designed around a 12-slot crossover roster.
+- Gojo and Sukuna are the only initially playable fighters; the remaining ten slots are visibly reserved with disabled question-mark placeholders.
+- Future anime fighters will replace reserved slots as their licensed or original character assets, animation contracts, and movesets are completed.
+- Locked slots are presentation only and cannot be selected or started until a fighter is implemented and registered.

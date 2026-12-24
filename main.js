@@ -191,7 +191,10 @@ function refreshCharacterControls(){
  const gojoButton=document.querySelector('#select-gojo'),sukunaButton=document.querySelector('#select-sukuna');
  if(!gojoButton||!sukunaButton)return;
  gojoButton.classList.toggle('selected',selectedCharacter==='gojo');sukunaButton.classList.toggle('selected',selectedCharacter==='sukuna');
+ const blue=document.querySelector('[data-action="blue"]'),red=document.querySelector('[data-action="red"]');
  const ultimate=document.querySelector('[data-action="ultimate"]'),domain=document.querySelector('[data-action="domain"]');
+ blue.textContent=selectedCharacter==='gojo'?'BLUE':'DISMANTLE';
+ red.textContent=selectedCharacter==='gojo'?'RED':'CLEAVE';
  ultimate.textContent=selectedCharacter==='gojo'?'PURPLE':'DOMAIN';
  domain.style.display=selectedCharacter==='gojo'?'':'none';
 }

@@ -20,12 +20,14 @@ const key=new THREE.DirectionalLight(0xffe4d0,3.4);key.position.set(-7,13,8);key
 const rim=new THREE.DirectionalLight(0x397dff,3.1);rim.position.set(8,7,-9);scene.add(rim);
 const redRim=new THREE.PointLight(0xff3154,22,22,2);redRim.position.set(0,4,-3);scene.add(redRim);
 
-// Stage environment is built from architectural meshes; these are environment assets, never character stand-ins.
+// Stage environment is a fallback only; a supplied Shinjuku GLB replaces it at runtime.
+const fallbackStage=new THREE.Group();
 const floor=new THREE.Mesh(new THREE.CircleGeometry(23,96),new THREE.MeshStandardMaterial({color:0x202638,roughness:.78,metalness:.16}));
-floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(46,46,0x4c6387,0x28364e);grid.position.y=.015;grid.material.transparent=true;grid.material.opacity=.24;scene.add(grid);
-const arenaRing=new THREE.Mesh(new THREE.TorusGeometry(13,.08,12,128),new THREE.MeshBasicMaterial({color:0x5278a9,transparent:true,opacity:.48}));arenaRing.rotation.x=Math.PI/2;arenaRing.position.y=.04;scene.add(arenaRing);
-for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const pillar=new THREE.Mesh(new THREE.BoxGeometry(.65,rand(3,6),.65),new THREE.MeshStandardMaterial({color:0x252c3d,roughness:.9}));pillar.position.set(Math.cos(a)*18,pillar.geometry.parameters.height/2,Math.sin(a)*18);pillar.rotation.y=a;pillar.castShadow=true;scene.add(pillar);}
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;fallbackStage.add(floor);
+const grid=new THREE.GridHelper(46,46,0x4c6387,0x28364e);grid.position.y=.015;grid.material.transparent=true;grid.material.opacity=.24;fallbackStage.add(grid);
+const arenaRing=new THREE.Mesh(new THREE.TorusGeometry(13,.08,12,128),new THREE.MeshBasicMaterial({color:0x5278a9,transparent:true,opacity:.48}));arenaRing.rotation.x=Math.PI/2;arenaRing.position.y=.04;fallbackStage.add(arenaRing);
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const pillar=new THREE.Mesh(new THREE.BoxGeometry(.65,rand(3,6),.65),new THREE.MeshStandardMaterial({color:0x252c3d,roughness:.9}));pillar.position.set(Math.cos(a)*18,pillar.geometry.parameters.height/2,Math.sin(a)*18);pillar.rotation.y=a;pillar.castShadow=true;fallbackStage.add(pillar);}
+scene.add(fallbackStage);
 function rand(a,b){return a+Math.random()*(b-a);}
 const cameraRig=new CameraRig(camera,new THREE.Vector3());
 const vfx=new VFXSystem(scene);
@@ -38,10 +40,13 @@ async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
  const results=await Promise.allSettled([
   loader.load(CONFIG.assets.gojo,'GOJO'),
-  loader.load(CONFIG.assets.sukuna,'SUKUNA')
+  loader.load(CONFIG.assets.sukuna,'SUKUNA'),
+  loader.load(CONFIG.assets.stage,'SHINJUKU ARENA')
  ]);
  const failures=[];
- results.forEach((r,i)=>{if(r.status==='rejected')failures.push((i===0?'Gojo':'Sukuna')+': '+r.reason.message);});
+ results.slice(0,2).forEach((r,i)=>{if(r.status==='rejected')failures.push((i===0?'Gojo':'Sukuna')+': '+r.reason.message);});
+ if(results[2].status==='fulfilled'){scene.add(results[2].value.root);fallbackStage.visible=false;}
+ else{fallbackStage.visible=true;}
  if(failures.length){
   errors.innerHTML='Faltan los modelos de producción:<br>'+failures.map(x=>'• '+x).join('<br>')+
    '<br><br>Coloca gojo.glb y sukuna.glb en assets/characters/ según ASSET_CONTRACT.md.';

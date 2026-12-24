@@ -180,7 +180,9 @@ export class CombatSystem{
     if(infinityBlock){
      this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     }else if(m.name==='dismantle'&&m.projectile){
-     // The travelling slash itself is the impact visual.
+     this.vfx.spawn('slashImpact',target.position.clone().add(new THREE.Vector3(0,1.25,0)),away);
+    }else if(m.name==='cleave'){
+     this.vfx.spawn('slashImpact',target.position.clone().add(new THREE.Vector3(0,1.25,0)),away);
     }else if(vfxName){
      this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
     }else{

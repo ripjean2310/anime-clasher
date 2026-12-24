@@ -63,12 +63,16 @@ function makeFighter(def){
  sphere(rig,[0,1.91,0],[.14,.18,.14],skin);
  const limbs={arms:[],legs:[]};
  for(const side of [-1,1]){
-  const shoulder=[side*.43,1.79,0],elbow=[side*.62,1.42,.02],hand=[side*.62,1.13,.12];
-  limbs.arms.push(capsule(rig,shoulder,elbow,.13,body),capsule(rig,elbow,hand,.105,skin));
-  sphere(rig,hand,[.13,.12,.13],def.id==='goku'?0xf0d0a7:skin,10);
-  const hip=[side*.19,1.02,0],knee=[side*.23,.58,.03],foot=[side*.24,.17,.13];
-  limbs.legs.push(capsule(rig,hip,knee,.15,dark),capsule(rig,knee,foot,.12,body));
-  sphere(rig,[side*.24,.12,.19],[.15,.1,.24],def.id==='goku'?0x25212a:dark,10);
+  const armPivot=new THREE.Group();armPivot.position.set(side*.43,1.79,0);rig.add(armPivot);
+  capsule(armPivot,[0,0,0],[side*.19,-.37,.02],.13,body);
+  capsule(armPivot,[side*.19,-.37,.02],[side*.19,-.66,.12],.105,skin);
+  sphere(armPivot,[side*.19,-.66,.12],[.13,.12,.13],def.id==='goku'?0xf0d0a7:skin,10);
+  limbs.arms.push(armPivot);
+  const legPivot=new THREE.Group();legPivot.position.set(side*.19,1.02,0);rig.add(legPivot);
+  capsule(legPivot,[0,0,0],[side*.04,-.44,.03],.15,dark);
+  capsule(legPivot,[side*.04,-.44,.03],[side*.05,-.85,.13],.12,body);
+  sphere(legPivot,[side*.05,-.88,.19],[.15,.1,.24],def.id==='goku'?0x25212a:dark,10);
+  limbs.legs.push(legPivot);
  }
  if(def.id==='goku'){sphere(rig,[0,1.48,.285],[.24,.32,.025],0x253e86,10);sphere(rig,[0,1.16,.25],[.18,.08,.025],0xf0d7a0,10);}
  if(def.id==='luffy'){sphere(rig,[0,1.57,.28],[.29,.28,.025],0xffd0a0,10);}

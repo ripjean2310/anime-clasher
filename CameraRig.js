@@ -26,6 +26,13 @@ export class CameraRig {
     this.orbitYaw-=dx*.004;
     this.orbitPitch=THREE.MathUtils.clamp(this.orbitPitch+dy*.003,-.05,.8);
   }
+  cancelCinematic(){
+    if(!this.cinematic)return;
+    this.look.copy(this.cinematicLook);
+    this.mode='combat';
+    this.cinematic=null;
+    this.initialized=true;
+  }
   playCinematic(data){
     this.cinematicStartPosition.copy(this.camera.position);
     this.cinematicStartLook.copy(this.look);

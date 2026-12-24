@@ -59,8 +59,7 @@ async function loadAssets(){
  }
  gojo=results[0].value;sukuna=results[1].value;
  scene.add(gojo.root,sukuna.root);
- gojo.root.scale.setScalar(1);sukuna.root.scale.setScalar(1);
- gojo.root.position.set(-3,0,0);sukuna.root.position.set(3,0,0);
+ gojo.root.position.set(-3,gojo.meta.groundOffset||0,0);sukuna.root.position.set(3,sukuna.meta.groundOffset||0,0);
  gojo.root.rotation.y=Math.PI/2;sukuna.root.rotation.y=-Math.PI/2;
  gojoFighter=new Combatant('gojo',gojo,new THREE.Vector3(-3,0,0),'blue');
  sukunaFighter=new Combatant('sukuna',sukuna,new THREE.Vector3(3,0,0),'red');

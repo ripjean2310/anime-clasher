@@ -16,8 +16,7 @@ export class CameraRig {
       this.cinematic.t+=dt;
       const c=this.cinematic, k=Math.min(1,c.t/c.duration);
       const pos=new THREE.Vector3(...c.position), look=new THREE.Vector3(...c.lookAt);
-      this.desired.lerpVectors(this.camera.position,pos,Math.min(1,dt*2.5));
-      this.camera.position.lerp(pos,Math.min(1,dt*2.2));
+      this.camera.position.lerp(pos,1-Math.exp(-dt*4.2));
       this.camera.lookAt(look);
       if(c.t>=c.duration){this.mode='combat';this.cinematic=null;}
     }else{

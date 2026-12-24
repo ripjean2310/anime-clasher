@@ -1,11 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as THREE from 'three';
+import { BASE_CHARACTER_CLIPS, CHARACTER_ROSTER } from './CharacterRoster.js';
 
-const BASE_REQUIRED = ['Idle','Walk','Run','Dash','Guard','HitLight','HitHeavy','Knockdown','GetUp','AttackLight_01','AttackLight_02','AttackLight_03'];
-const CHARACTER_REQUIRED = {
- GOJO:['Skill_Blue','Skill_Red','Skill_Purple','Domain_Activate','Domain_Loop','Victory'],
- SUKUNA:['Skill_Dismantle','Skill_Cleave','Domain_Activate','Domain_Loop','Victory']
-};
 function applyAnimeMaterial(material){
   if(!material || !(material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) || material.userData?.animeToonApplied)return;
   material.userData={...material.userData,animeToonApplied:true};
@@ -48,7 +44,8 @@ export class CharacterLoader {
       }
     });
     const clips = new Map(gltf.animations.map(c=>[c.name,c]));
-    const required=requiredClips||[...BASE_REQUIRED,...(CHARACTER_REQUIRED[label]||[])];
+    const definition=CHARACTER_ROSTER[label.toLowerCase()];
+    const required=requiredClips||definition?.requiredClips||BASE_CHARACTER_CLIPS;
     const missing = required.filter(n=>!clips.has(n));
     if(requireRig&&missing.length)throw new Error(label+' no cumple el contrato de animaciones. Faltan: '+missing.join(', '));
     const sockets={};
@@ -65,7 +62,7 @@ export class CharacterLoader {
     const groundOffset=requireRig?-(bounds.min.y-sourceRootY)*normalization:0;
     root.position.y=groundOffset;
     const size=sourceSize.multiplyScalar(normalization);
-    return {root,mixer,actions,clips,missing,sockets,meta:{...(gltf.userData||{}),groundOffset,normalization,validation:{meshCount,skinnedMeshes,clipCount:gltf.animations.length,bounds:{x:size.x,y:size.y,z:size.z},sourceBounds:{x:sourceSize.x/normalization,y:sourceSize.y/normalization,z:sourceSize.z/normalization}}}};
+    return {root,mixer,actions,clips,missing,sockets,meta:{...(gltf.userData||{}),groundOffset,normalization,characterId:definition?.id||null,validation:{meshCount,skinnedMeshes,clipCount:gltf.animations.length,bounds:{x:size.x,y:size.y,z:size.z},sourceBounds:{x:sourceSize.x/normalization,y:sourceSize.y/normalization,z:sourceSize.z/normalization}}}};
   }
   play(actor, name, {fade=.12, loop=true}={}){
     const action = actor.actions.get(name);

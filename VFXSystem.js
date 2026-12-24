@@ -98,6 +98,12 @@ export class VFXSystem{
     ring.userData.spin=(i%2?1:-1)*.65;
    }
    particles=this.addParticles(group,0x9ceeff,42,1.8,.8);duration=.8;
+  }else if(type==='purpleTrail'||type==='slashTrail'){
+   const tint=type==='purpleTrail'?0x9b65ff:0xff4568;
+   const ring=this.addMesh(group,new THREE.TorusGeometry(type==='purpleTrail'?.34:.2,.025,6,28),additive(tint,.72),V(),V(Math.PI/2,0,0));
+   ring.userData.spin=type==='purpleTrail'?2.8:-3.6;
+   particles=this.addParticles(group,tint,type==='purpleTrail'?12:8,type==='purpleTrail'?.48:.28,type==='purpleTrail'?2.6:4.2);
+   duration=type==='purpleTrail'?.34:.22;
   }else if(type==='slashImpact'){
    const tint=0xff365d;
    for(let i=0;i<5;i++){

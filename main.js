@@ -43,7 +43,7 @@ async function loadAssets(){
  const results=await Promise.allSettled([
   loader.load(CONFIG.assets.gojo,'GOJO'),
   loader.load(CONFIG.assets.sukuna,'SUKUNA'),
-  loader.load(CONFIG.assets.stage,'SHINJUKU ARENA')
+  loader.load(CONFIG.assets.stage,'SHINJUKU ARENA',{requireRig:false,requiredClips:[]})
  ]);
  const failures=[];
  results.slice(0,2).forEach((r,i)=>{if(r.status==='rejected')failures.push((i===0?'Gojo':'Sukuna')+': '+r.reason.message);});
@@ -83,7 +83,7 @@ function updatePlayer(dt){
  const [p,enemy]=combat.fighters;
  const axis=input.axis();
  if(!p.move&&!p.guardHeld&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
- if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move){
+ if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move&&!p.guardHeld){
   const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward).normalize();
   const move=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));

@@ -47,7 +47,9 @@ export class CharacterLoader {
   play(actor, name, {fade=.12, loop=true}={}){
     const action = actor.actions.get(name);
     if(!action) return false;
+    if(actor.currentAction===name&&action.isRunning())return true;
     for(const [key,other] of actor.actions) if(key!==name && other.isRunning()) other.fadeOut(fade);
+    actor.currentAction=name;
     action.reset().fadeIn(fade);
     action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce, loop?Infinity:1);
     action.clampWhenFinished = !loop;

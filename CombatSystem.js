@@ -30,8 +30,7 @@ export class CombatSystem{
    return false;
   }
   f.ce-=def.cost;
-  if(moveName==='domain'){const rival=this.fighters.find(other=>other!==f);if(rival?.move?.name==='domain'&&rival.move.frame<rival.move.def.startup+12){this.domainClash={a:f,b:rival,time:3.25,scoreA:0,scoreB:0,aiClock:0};this.onEvent({type:'domainClashStart',fighters:[f,rival]});}}
-  if(moveName==='light'){f.lightChainIndex=f.lightChainIndex%3+1;f.lightChainTimer=1.05;}else{f.lightChainIndex=0;f.lightChainTimer=0;}
+  if(moveName==='domain'){const rival=this.fighters.find(other=>other!==f);if(rival?.move?.name==='domain'&&rival.move.frame<rival.move.def.startup+12){this.domainClash={a:f,b:rival,time:3.25,scoreA:0,scoreB:0,aiClock:0};this.onEvent({type:'domainClashStart',fighters:[f,rival]});}}\n  if(moveName==='light'){f.lightChainIndex=f.lightChainIndex%3+1;f.lightChainTimer=1.05;}else{f.lightChainIndex=0;f.lightChainTimer=0;}
   f.guardHeld=false;
   const moveDef=moveName==='light'?{...def,damage:[45,54,68][f.lightChainIndex-1],knockback:[3,4,6][f.lightChainIndex-1],hitstop:[.065,.075,.105][f.lightChainIndex-1]}:def;
   f.move={name:moveName,frame:0,hitSet:new Set(),def:moveDef,sequence:++f.attackSequence};f.state='Startup';
@@ -40,7 +39,7 @@ export class CombatSystem{
   const animationFrames=moveName==='domain'?def.startup:def.startup+def.active+def.recovery;
   if(action&&clipDuration>0&&animationFrames>0)action.setEffectiveTimeScale(THREE.MathUtils.clamp(clipDuration/(animationFrames/60),.25,3.5));
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
-  const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle',fuga:'purple'})[moveName];
+  const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle'})[moveName];
   if(chargeType){
    const origin=moveName==='domain'?f.position.clone().add(new THREE.Vector3(0,.08,0)):this.socketPosition(f,'Socket_Hand_R',1.45);
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
@@ -70,8 +69,7 @@ export class CombatSystem{
   return ({light:'AttackLight_0'+(f.lightChainIndex||1),dismantle:'Skill_Dismantle',cleave:'Skill_Cleave',fuga:'Finisher',domain:'Domain_Activate'})[name]||'Idle';
  }
  update(dt){
-  if(this.ended||this.fighters.length!==2)return;
-  if(this.domainClash){const c=this.domainClash;c.time-=dt;c.aiClock-=dt;const ai=this.fighters[1];if((c.a===ai||c.b===ai)&&c.aiClock<=0){c.aiClock=.28;if(c.a===ai)c.scoreA+=1;else c.scoreB+=1;}if(c.time<=0){const winner=c.scoreA>=c.scoreB?c.a:c.b,loser=winner===c.a?c.b:c.a;loser.move=null;loser.state='Blockstun';loser.stunTimer=1.1;winner.move.frame=winner.move.def.startup+1;winner.move.domainLoopStarted=true;winner.move.nextDomainHit=winner.move.frame+1;this.domainClash=null;this.onEvent({type:'domainClashEnd',winner,loser});}return;}
+  if(this.ended||this.fighters.length!==2)return;\n  if(this.domainClash){const c=this.domainClash;c.time-=dt;c.aiClock-=dt;if(c.b===this.fighters[1]&&c.aiClock<=0){c.aiClock=.28;c.scoreB+=1;}if(c.time<=0){const winner=c.scoreA>=c.scoreB?c.a:c.b,loser=winner===c.a?c.b:c.a;loser.move=null;loser.state='Blockstun';loser.stunTimer=1.1;winner.move.frame=winner.move.def.startup+1;winner.move.domainLoopStarted=true;winner.move.nextDomainHit=winner.move.frame+1;this.domainClash=null;this.onEvent({type:'domainClashEnd',winner,loser});}return;}
   const [a,b]=this.fighters;
   if(this.globalHitstop>0){this.globalHitstop=Math.max(0,this.globalHitstop-dt);for(const f of this.fighters)f.hitstop=this.globalHitstop;return;}
   this.time=Math.max(0,this.time-dt);
@@ -157,9 +155,7 @@ export class CombatSystem{
     const toAttacker=f.position.clone().sub(target.position);toAttacker.y=0;
     const guardForward=new THREE.Vector3(Math.sin(target.root.rotation.y),0,Math.cos(target.root.rotation.y));
     const facingAttack=toAttacker.lengthSq()<1e-6||guardForward.dot(toAttacker.normalize())>.18;
-    const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0&&facingAttack;
-    const perfectParry=manualGuardActive&&(target.parryTimer||0)>0;
-    if(perfectParry){target.parryTimer=0;target.ce=Math.min(100,target.ce+18);f.stunTimer=Math.max(f.stunTimer,.72);f.state='Hitstun';}
+    const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0&&facingAttack;\n    const perfectParry=manualGuardActive&&(target.parryTimer||0)>0;\n    if(perfectParry){target.parryTimer=0;target.ce=Math.min(100,target.ce+18);f.stunTimer=Math.max(f.stunTimer,.72);f.state='Hitstun';}
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&(manualGuardActive||infinityBlock);
@@ -171,7 +167,7 @@ export class CombatSystem{
     if(guarding&&!infinityBlock&&!perfectParry)target.guard=Math.max(0,target.guard-guardCost);
     if(guardBreak)target.guardHeld=false;
     const damage=infinityBlock||perfectParry?0:blocked?Math.max(1,scaledDamage*.08):scaledDamage;
-    const knockdown=!blocked&&(guardBreak||['red','purple','cleave','fuga'].includes(m.name)||(m.name==='light'&&f.lightChainIndex===3));
+    const knockdown=!blocked&&(guardBreak||['red','purple','cleave'].includes(m.name)||(m.name==='light'&&f.lightChainIndex===3));
     target.hp=Math.max(0,target.hp-damage);
     // A confirmed hit interrupts the defender's current action and clears stale buffered inputs.
     if(target.move){
@@ -200,7 +196,7 @@ export class CombatSystem{
     }
     target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : knockdown ? .42 : 0.18;
     if(blocked){f.combo=0;f.comboTimer=0;}else{f.combo++;f.comboTimer=2.2;}
-    const vfxName=m.name==='domain'?(f.id==='gojo'?'voidPulse':'dismantle'):({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',fuga:'purple'})[m.name];
+    const vfxName=m.name==='domain'?(f.id==='gojo'?'voidPulse':'dismantle'):({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave'})[m.name];
     if(infinityBlock){
      this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     }else if(m.name==='dismantle'&&m.projectile){
@@ -221,6 +217,5 @@ export class CombatSystem{
   }else if(m.frame<=d.startup+d.active+d.recovery)f.state='Recovery';
   else{if(m.projectile)this.vfx.remove(m.projectile.object);f.move=null;f.state=f.guardHeld?'Guard':'Neutral';f.cooldowns[m.name]=m.name==='light'?0:m.name==='purple'?8:m.name==='fuga'?13:m.name==='domain'?16:m.name==='blue'||m.name==='red'||m.name==='cleave'?2.5:1.2;this.onEvent({type:'moveEnd',fighter:f});}
  }
- clashTap(f){if(!this.domainClash)return false;const c=this.domainClash;if(f===c.a)c.scoreA+=1;else if(f===c.b)c.scoreB+=1;return true;}
- finish(winner){if(this.ended)return;this.ended=true;for(const f of this.fighters){if(f.move?.projectile)this.vfx.remove(f.move.projectile.object);f.move=null;if(f===winner)this.playClip(f,'Victory',true);}this.onEvent({type:'roundEnd',winner});}
+ clashTap(f){if(!this.domainClash)return false;const c=this.domainClash;if(f===c.a)c.scoreA+=1;else if(f===c.b)c.scoreB+=1;return true;}\n finish(winner){if(this.ended)return;this.ended=true;for(const f of this.fighters){if(f.move?.projectile)this.vfx.remove(f.move.projectile.object);f.move=null;if(f===winner)this.playClip(f,'Victory',true);}this.onEvent({type:'roundEnd',winner});}
 }

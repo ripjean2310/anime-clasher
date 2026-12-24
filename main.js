@@ -155,7 +155,8 @@ function updatePlayer(dt){
     add('purple',.55+(p.hp<420?1.15:0)+(punishWindow?.5:0),15,5.5);
    }else{
     add('dismantle',1.35+(dist>4?.45:0)+(punishWindow?.35:0),9,2.4);
-    add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);\n    add('fuga',.75+(p.hp<420?1.05:0)+(punishWindow?.45:0),13,4.5);
+    add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);
+    add('fuga',.75+(p.hp<420?1.05:0)+(punishWindow?.45:0),13,4.5);
    }
    if(ready('domain')&&dist<13&&enemy.ce>=78&&((lowPlayer&&p.hp<500)||lowEnemy||punishWindow)){
     candidates.push({name:'domain',score:1.05+(lowPlayer?.55:0)+(punishWindow?.35:0)+(Math.random()-.5)*.08});

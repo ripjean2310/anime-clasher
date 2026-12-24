@@ -79,7 +79,7 @@ export class VFXSystem{
    }
    const corona=this.addMesh(group,this.sharedSphere, new THREE.MeshBasicMaterial({color:tint,wireframe:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}),V(),V());
    corona.scale.setScalar(isBlue?1.45:isRed?1.8:2.1);
-   particles=this.addParticles(group,tint,isBlue?54:isRed?72:100,isBlue?1.5:2.3,isBlue?-1.8:isRed?4.8:6.2);
+   particles=this.addParticles(group,tint,isBlue?54:isRed?72:100,isBlue?1.5:2.3,isBlue?1.8:isRed?4.8:6.2);
    group.scale.setScalar(type==='blue'?.72:1);
   }else if(type==='dismantle'||type==='cleave'){
    const cleave=type==='cleave',tint=cleave?0xff3154:0xffd2df;
@@ -97,6 +97,12 @@ export class VFXSystem{
     ring.userData.spin=(i%2?1:-1)*.65;
    }
    particles=this.addParticles(group,0x9ceeff,42,1.8,.8);duration=.8;
+  }else if(type==='impact'){
+   const tint=0xbceeff;
+   primary=this.addMesh(group,new THREE.RingGeometry(.25,1.1,64),additive(tint,.95),V(0,.08,0),V(-Math.PI/2,0,0));
+   const inner=this.addMesh(group,new THREE.RingGeometry(.12,.38,48),additive(0xffffff,.9),V(0,.1,0),V(-Math.PI/2,0,0));
+   inner.userData.expand=true;
+   particles=this.addParticles(group,0xffffff,34,1.1,5.8);duration=.42;
   }else if(type==='domain'){
    const tint=0xff234d;
    for(let i=0;i<4;i++){
@@ -129,6 +135,7 @@ export class VFXSystem{
     attr.needsUpdate=true;e.particles.points.material.opacity=Math.max(0,1-k);
    }
    if(e.type==='blue')e.group.scale.setScalar(.72+Math.sin(e.t*10)*.07);
+   if(e.type==='impact')e.group.scale.setScalar(.7+k*2.1);
    if(e.type==='domain')e.group.rotation.y+=dt*.16;
    if(k>=1){this.disposeEffect(e);this.effects.splice(i,1);}
   }

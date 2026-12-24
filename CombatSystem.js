@@ -152,7 +152,10 @@ export class CombatSystem{
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
     if(m.projectile){m.projectile.hit=true;this.vfx.remove(m.projectile.object);}
-    const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0;
+    const toAttacker=f.position.clone().sub(target.position);toAttacker.y=0;
+    const guardForward=new THREE.Vector3(Math.sin(target.root.rotation.y),0,Math.cos(target.root.rotation.y));
+    const facingAttack=toAttacker.lengthSq()<1e-6||guardForward.dot(toAttacker.normalize())>.18;
+    const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0&&facingAttack;
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&((target.guardHeld&&target.guard>0&&target.stunTimer<=0)||infinityBlock);

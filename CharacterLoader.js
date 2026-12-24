@@ -2,6 +2,25 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 
 const REQUIRED = ['Idle','Walk','Run','Dash','Guard','HitLight','HitHeavy','Knockdown','GetUp'];
+function applyAnimeMaterial(material){
+  if(!material || !(material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) || material.userData?.animeToonApplied)return;
+  material.userData={...material.userData,animeToonApplied:true};
+  material.onBeforeCompile=(shader)=>{
+    shader.uniforms.uAnimeRimColor={value:new THREE.Color(0x79caff)};
+    shader.uniforms.uAnimeRimStrength={value:.2};
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform vec3 uAnimeRimColor;
+uniform float uAnimeRimStrength;`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+float animeLuma=dot(outgoingLight,vec3(0.2126,0.7152,0.0722));
+float animeBand=animeLuma>0.76?1.0:(animeLuma>0.42?0.82:0.62);
+outgoingLight*=animeBand;
+float animeRim=pow(1.0-max(dot(normalize(normal),normalize(vViewPosition)),0.0),3.0);
+outgoingLight+=uAnimeRimColor*animeRim*uAnimeRimStrength;`);
+  };
+  material.customProgramCacheKey=()=> 'anime-clash-toon-v1';
+  material.needsUpdate=true;
+}
 export class CharacterLoader {
   constructor(){ this.loader = new GLTFLoader(); }
   async load(url, label){
@@ -12,7 +31,10 @@ export class CharacterLoader {
       if(o.isMesh){
         o.castShadow = true; o.receiveShadow = true;
         o.frustumCulled = true;
-        if(o.material){o.material.userData = {...o.material.userData, animeClashMaterial:true};}
+        if(o.material){
+          const materials=Array.isArray(o.material)?o.material:[o.material];
+          for(const material of materials){material.userData={...material.userData,animeClashMaterial:true};applyAnimeMaterial(material);}
+        }
       }
     });
     const clips = new Map(gltf.animations.map(c=>[c.name,c]));

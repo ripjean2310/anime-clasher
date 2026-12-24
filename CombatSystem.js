@@ -17,7 +17,7 @@ export class CombatSystem{
   if(this.ended||f.hp<=0)return false;
   const def=CONFIG.moves[moveName];if(!def)return false;
   if(f.cooldowns[moveName]>0||f.ce<def.cost)return false;
-  if(f.move||f.state==='Hitstun'||f.state==='Knockdown'||f.state==='Blockstun'){
+  if(f.move||f.state==='Hitstun'||f.state==='Knockdown'||f.state==='GetUp'||f.knockdownTimer>0||f.getUpTimer>0||f.state==='Blockstun'){
    const existing=f.buffer.findIndex(entry=>entry.moveName===moveName);
    if(existing>=0)f.buffer.splice(existing,1);
    f.buffer.push({moveName,expires:CONFIG.combat.bufferFrames});

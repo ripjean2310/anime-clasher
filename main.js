@@ -9,7 +9,7 @@ import { AudioSystem } from './AudioSystem.js';
 
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-const maxDpr=matchMedia('(pointer: coarse)').matches?1.35:1.7;
+const maxDpr=matchMedia('(pointer: coarse)').matches ? 1.35 : 1.7;
 renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -82,9 +82,10 @@ function updatePlayer(dt){
  input.keyActions();
  const [p,enemy]=combat.fighters;
  const axis=input.axis();
+ if(!p.move&&!p.guardHeld&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
  if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move){
   const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
-  const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+  const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward).normalize();
   const move=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
   if(move.lengthSq()>0.001){move.normalize();p.position.addScaledVector(move,dt*5.2);p.root.rotation.y=Math.atan2(move.x,move.z);loader.play(p.asset,axis.length()>.7?'Run':'Walk',{fade:.16});}
   else if(p.state!=='Guard')loader.play(p.asset,'Idle',{fade:.2});
@@ -106,11 +107,14 @@ function updatePlayer(dt){
   enemy.aiGuardTimer=Math.max(0,(enemy.aiGuardTimer||0)-dt);
   if(enemy.aiGuardTimer===0)enemy.guardHeld=false;
   if(p.move&&p.move.frame>=Math.max(1,p.move.def.startup*.72)&&p.move.frame<=p.move.def.startup+p.move.def.active&&dist<Math.min(p.move.def.range,7)&&!enemy.move&&enemy.stunTimer<=0&&!enemy.guardHeld){
-   const guardChance=enemy.id==='gojo'?.64:.48;
+   const guardChance=enemy.id==='gojo' ? 0.64 : 0.48;
    if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=.22+Math.random()*.2;}
   }
-  if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);}
+  if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);loader.play(enemy.asset,'Run',{fade:.2});}
+  else if(enemy.guardHeld)loader.play(enemy.asset,'Guard',{fade:.12});
+  else if(!enemy.move)loader.play(enemy.asset,'Idle',{fade:.2});
   if(dist<2.1&&!enemy.move&&!enemy.guardHeld&&Math.random()<dt*.7){const away=enemy.position.clone().sub(p.position).normalize();enemy.position.addScaledVector(away,dt*1.2);}
+  enemy.position.x=THREE.MathUtils.clamp(enemy.position.x,-18,18);enemy.position.z=THREE.MathUtils.clamp(enemy.position.z,-13,13);
  }
  for(const action of input.consume()){
   if(action.type==='orbit'){cameraRig.orbit(action.dx,action.dy);continue;}

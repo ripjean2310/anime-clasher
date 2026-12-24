@@ -166,7 +166,7 @@ export class CombatSystem{
     }
     target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : knockdown ? .42 : 0.18;
     f.combo++;f.comboTimer=2.2;
-    const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'dismantle'})[m.name];
+    const vfxName=m.name==='domain'?(f.id==='gojo'?'voidPulse':'dismantle'):({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave'})[m.name];
     if(infinityBlock){
      this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     }else if(vfxName){

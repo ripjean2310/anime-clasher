@@ -27,7 +27,9 @@ export const ROSTER = [
  ],ultimate:{name:'Spirit Bomb',cost:100,damage:420,range:15}}
 ];
 
-const mat=(color,roughness=.72)=>new THREE.MeshToonMaterial({color,gradientMap:null});
+const toonGradient=new THREE.DataTexture(new Uint8Array([36,42,58,255,118,130,148,255,255,255,255,255]),3,1,THREE.RGBAFormat);
+toonGradient.minFilter=THREE.NearestFilter;toonGradient.magFilter=THREE.NearestFilter;toonGradient.generateMipmaps=false;toonGradient.needsUpdate=true;
+const mat=(color)=>new THREE.MeshToonMaterial({color,gradientMap:toonGradient});
 function capsule(parent,a,b,r,color){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),dir=end.clone().sub(start),mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.01,dir.length()-r*2),4,8),mat(color));mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;parent.add(mesh);return mesh;}
 function sphere(parent,pos,scale,color,segments=16){const m=new THREE.Mesh(new THREE.SphereGeometry(1,segments,12),mat(color));m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m;}
 function cone(parent,pos,r,h,color,rot=0){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mat(color));m.position.set(...pos);m.rotation.z=rot;m.castShadow=true;parent.add(m);return m;}
@@ -72,6 +74,8 @@ function makeFighter(def){
  if(def.id==='luffy'){sphere(rig,[0,1.57,.28],[.29,.28,.025],0xffd0a0,10);}
  if(def.id==='sukuna'){for(let i=0;i<3;i++){const line=sphere(rig,[.08+i*.035,1.67,.29],[.13,.018,.01],0x8d3349,8);line.rotation.z=.4;}}
  if(def.id==='gojo'){const collar=new THREE.Mesh(new THREE.TorusGeometry(.25,.035,6,16),mat(0x263b60));collar.position.set(0,1.93,0);collar.rotation.x=Math.PI/2;rig.add(collar);}
+ // Inked silhouette outline and hard three-band cel shading.
+ rig.traverse(obj=>{if(obj.isMesh&&obj.material?.isMeshToonMaterial){const outline=new THREE.Mesh(obj.geometry,new THREE.MeshBasicMaterial({color:0x0a1220,side:THREE.BackSide,depthWrite:false}));outline.scale.setScalar(1.035);outline.renderOrder=-1;outline.userData.outline=true;obj.add(outline);}});
  // Ground shadow + aura ring.
  const aura=new THREE.Mesh(new THREE.TorusGeometry(.75,.018,5,40),new THREE.MeshBasicMaterial({color:def.color,transparent:true,opacity:.42}));aura.rotation.x=Math.PI/2;aura.position.y=.035;root.add(aura);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:0x02050b,transparent:true,opacity:.5}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;shadow.scale.set(1.3,.7,1);root.add(shadow);

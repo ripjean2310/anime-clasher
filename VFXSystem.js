@@ -168,7 +168,12 @@ export class VFXSystem{
   }
   if(!primary&&!particles&&type!=='domain')return null;
   const spinObjects=[];group.traverse(o=>{if(o.userData.spin)spinObjects.push(o);});
-  if(this.effects.length>=this.maxEffects){const oldest=this.effects.shift();this.disposeEffect(oldest);}
+  if(this.effects.length>=this.maxEffects){
+   // Persistent projectiles must not be evicted by cosmetic bursts.
+   const disposable=this.effects.findIndex(effect=>Number.isFinite(effect.duration));
+   if(disposable<0)return null;
+   const [oldest]=this.effects.splice(disposable,1);this.disposeEffect(oldest);
+  }
   this.scene.add(group);this.effects.push({group,primary,particles,duration,t:0,type,spinObjects});return group;
  }
  update(dt){

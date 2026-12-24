@@ -28,7 +28,11 @@ export class CombatSystem{
   if(moveName==='light'){f.lightChainIndex=f.lightChainIndex%3+1;f.lightChainTimer=1.05;}else{f.lightChainIndex=0;f.lightChainTimer=0;}
   f.guardHeld=false;
   const moveDef=moveName==='light'?{...def,damage:[45,54,68][f.lightChainIndex-1],knockback:[3,4,6][f.lightChainIndex-1],hitstop:[.065,.075,.105][f.lightChainIndex-1]}:def;
-  f.move={name:moveName,frame:0,hitSet:new Set(),def:moveDef,sequence:++f.attackSequence};f.state='Startup';this.playClip(f,this.clipFor(f,moveName),false);
+  f.move={name:moveName,frame:0,hitSet:new Set(),def:moveDef,sequence:++f.attackSequence};f.state='Startup';
+  const moveClip=this.clipFor(f,moveName);this.playClip(f,moveClip,false);
+  const action=f.asset.actions.get(moveClip),clipDuration=action?.getClip?.().duration||0;
+  const animationFrames=moveName==='domain'?def.startup:def.startup+def.active+def.recovery;
+  if(action&&clipDuration>0&&animationFrames>0)action.setEffectiveTimeScale(THREE.MathUtils.clamp(clipDuration/(animationFrames/60),.25,3.5));
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
   const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain'})[moveName];
   if(chargeType){

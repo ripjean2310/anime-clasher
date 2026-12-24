@@ -8,6 +8,7 @@ import { InputController } from './InputController.js';
 import { AudioSystem } from './AudioSystem.js';
 import { buildShinjukuStage } from './StageBuilder.js';
 import { DomainEnvironment } from './DomainEnvironment.js';
+import { StageAtmosphere } from './StageAtmosphere.js';
 
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -31,6 +32,7 @@ const domainEnvironment=new DomainEnvironment(scene,{hemi,key,rim,redRim});
 // Production GLB replaces this detailed Shinjuku ruins environment when available.
 const fallbackStage=buildShinjukuStage();
 scene.add(fallbackStage);
+const atmosphere=new StageAtmosphere(scene);
 function rand(a,b){return a+Math.random()*(b-a);}
 const cameraRig=new CameraRig(camera,new THREE.Vector3());
 const vfx=new VFXSystem(scene);
@@ -192,6 +194,7 @@ function animate(now){
   perfWindow=0;perfFrameTime=0;perfFrames=0;
  }
  domainEnvironment.update(dt);
+ atmosphere.update(dt);
  if(started&&combat){
   simAccumulator=Math.min(simAccumulator+dt,.1);
   const step=CONFIG.combat.fixedStep;

@@ -39,6 +39,9 @@ const characterFactory = readFileSync('CharacterFactory.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
+  [combat.includes("dismantle:'dismantle',fuga:'fuga'") && vfx.includes("type==='fuga'"), 'Sukuna Fūga must spawn a dedicated fire projectile effect.'],
+  [combat.includes("f.move=null;f.buffer.length=0;f.lightChainIndex=0") && combat.includes("type:'parry'"), 'A perfect parry must interrupt the attacker and clear its buffered combo.'],
+  [mainSource.includes('f.dashTimer=0;f.dashCooldown=0;f.dashDirection.set(0,0,0);f.guardHeld=false') && mainSource.includes('input.reset()'), 'Rematch must reset every combat state and clear held inputs.'],
   [combat.includes('closest.distanceTo(projectileTarget)'), 'Fast projectiles must use swept collision.'],
   [combat.includes('emitted<2'), 'Projectile trails must cap emissions after frame stalls.'],
   [combat.includes("['blue','red','purple','dismantle','fuga'].includes(moveName)&&spawnedEffect"), 'Blue, Red, Purple and Dismantle must create travelling projectiles.'],
@@ -53,6 +56,7 @@ const invariants = [
   [vfx.includes('setPersistent(group)'), 'Projectile effects must support explicit persistence.'],
   [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.'],
   [vfx.includes('particlePool.findIndex') && vfx.includes('maxPooledParticles') && vfx.includes('poolKey'), 'Transient particle buffers must be reused from a bounded object pool.'],
+  [characterFactory.includes('multiplyScalar(1.022)') && characterFactory.includes('Distinct fringe shapes'), 'Anime character silhouettes must use refined outlines and distinct hairstyle details.'],
   [characterFactory.includes('MeshToonMaterial') && characterFactory.includes('gradientMap:ramp') && characterFactory.includes('side:THREE.BackSide'), 'Procedural fighters must use banded toon materials and inverted-hull outlines.'],
   [characterFactory.includes('Rig_Head') && characterFactory.includes('Rig_UpperArm_L') && characterFactory.includes('Rig_Thigh_L'), 'Procedural fighters must expose a humanoid articulated rig.'],
   [characterFactory.includes('AttackLight_03') && characterFactory.includes('Skill_Purple') && characterFactory.includes('Domain_Activate'), 'Procedural rigs must include combat-specific animation clips.'],

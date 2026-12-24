@@ -40,7 +40,7 @@ export class CombatSystem{
   const animationFrames=moveName==='domain'?def.startup:def.startup+def.active+def.recovery;
   if(action&&clipDuration>0&&animationFrames>0)action.setEffectiveTimeScale(THREE.MathUtils.clamp(clipDuration/(animationFrames/60),.25,3.5));
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
-  const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle'})[moveName];
+  const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle',fuga:'fuga'})[moveName];
   if(chargeType){
    const origin=moveName==='domain'?f.position.clone().add(new THREE.Vector3(0,.08,0)):this.socketPosition(f,'Socket_Hand_R',1.45);
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
@@ -159,7 +159,7 @@ export class CombatSystem{
     const facingAttack=toAttacker.lengthSq()<1e-6||guardForward.dot(toAttacker.normalize())>.18;
     const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0&&facingAttack;
     const perfectParry=manualGuardActive&&(target.parryTimer||0)>0;
-    if(perfectParry){target.parryTimer=0;target.ce=Math.min(100,target.ce+18);f.stunTimer=Math.max(f.stunTimer,.72);f.state='Hitstun';this.onEvent({type:'parry',fighter:target,target:f});}
+    if(perfectParry){target.parryTimer=0;target.ce=Math.min(100,target.ce+18);f.stunTimer=Math.max(f.stunTimer,.72);f.state='Hitstun';f.guardHeld=false;if(f.move?.projectile)this.vfx.remove(f.move.projectile.object);f.move=null;f.buffer.length=0;f.lightChainIndex=0;f.lightChainTimer=0;f.cooldowns[m.name]=Math.max(f.cooldowns[m.name]||0,m.name==='purple'?8:m.name==='fuga'?13:1.2);this.playClip(f,'HitHeavy',false);this.onEvent({type:'parry',fighter:target,target:f,moveName:m.name});}
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&(manualGuardActive||infinityBlock);

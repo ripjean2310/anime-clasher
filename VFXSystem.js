@@ -77,7 +77,7 @@ export class VFXSystem{
  spawn(type,position,direction=V(0,0,1)){
   const group=new THREE.Group();group.position.copy(position);
   const dir=direction.clone().normalize();
-  if(['blue','red','purple','dismantle','cleave'].includes(type))group.quaternion.setFromUnitVectors(V(0,0,1),dir);
+  if(['blue','red','purple','dismantle','cleave','fuga'].includes(type))group.quaternion.setFromUnitVectors(V(0,0,1),dir);
   let duration=1,particles=null,primary=null;
   if(type==='blue'||type==='red'||type==='purple'){
    const isBlue=type==='blue',isRed=type==='red';
@@ -94,6 +94,21 @@ export class VFXSystem{
    corona.scale.setScalar(isBlue?1.45:isRed?1.8:2.1);
    particles=this.addParticles(group,tint,isBlue?54:isRed?72:100,isBlue?1.5:2.3,isBlue?1.8:isRed?4.8:6.2);
    group.scale.setScalar(type==='blue'?.72:1);
+  }else if(type==='fuga'){
+   const tint=0xff6a25;
+   primary=this.addMesh(group,this.sharedSphere,new THREE.MeshBasicMaterial({color:0xff9a37,transparent:true,opacity:.94,blending:THREE.AdditiveBlending,depthWrite:false}),V());
+   primary.scale.setScalar(1.15);
+   const core=this.addMesh(group,this.sharedSphere,new THREE.MeshBasicMaterial({color:0xffe7a0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}),V(0,0,.08));core.scale.setScalar(.62);
+   for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const flame=this.addMesh(group,new THREE.ConeGeometry(.18,.9,7),additive(i%2?0xff3b1f:0xffb12e,.9),V(Math.cos(a)*.68,Math.sin(a)*.68,.04),V(0,0,0));
+    flame.rotation.z=-a+Math.PI/2;flame.userData.spin=(i%2?1:-1)*2.4;
+   }
+   for(let i=0;i<3;i++){
+    const ring=this.addMesh(group,new THREE.TorusGeometry(.95+i*.22,.035,8,56),additive(i===1?0xffd77a:0xff5a27,.78-i*.12),V(0,0,-.08-i*.04));
+    ring.userData.spin=(i%2?1:-1)*(1.5+i*.45);
+   }
+   particles=this.addParticles(group,tint,96,1.65,4.8);duration=1.7;
   }else if(type==='dismantle'||type==='cleave'){
    const cleave=type==='cleave',tint=cleave?0xff3154:0xffd2df;
    const length=cleave?5.8:8.2;
@@ -209,6 +224,7 @@ export class VFXSystem{
     attr.needsUpdate=true;e.particles.points.material.opacity=Math.max(0,1-k);
    }
    if(e.type==='blue')e.group.scale.setScalar(.72+Math.sin(e.t*10)*.07);
+   if(e.type==='fuga'){e.group.scale.setScalar(1+Math.sin(e.t*15)*.045);if(e.primary?.material)e.primary.material.opacity=Math.max(0,.94-k*.65);}
    if(e.type==='impact')e.group.scale.setScalar(.7+k*2.1);
    if(e.type==='guardBreak'){e.group.scale.setScalar(.8+k*2.4);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
    if(e.type==='voidPulse'){e.group.scale.setScalar(.7+k*1.9);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}

@@ -84,6 +84,7 @@ export class InputController {
   this.move.set(Math.max(-1,Math.min(1,x)),Math.max(-1,Math.min(1,y)));
   nub.style.transform=`translate(${this.move.x*25}px,${this.move.y*25}px)`;
  }
+ reset(){this.keys={};this.move.set(0,0);this.actions.length=0;this.drag=null;const nub=document.querySelector('#stick span');if(nub)nub.style.transform='translate(0,0)';document.querySelectorAll('[data-action]').forEach(btn=>btn.classList.remove('pressed'));}
  consume(){return this.actions.splice(0);}
  axis(){
   let x=this.move.x,z=this.move.y;

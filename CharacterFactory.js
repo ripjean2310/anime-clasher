@@ -9,7 +9,7 @@ export function createAnimeFighter(id){
  const g={sphere:new THREE.SphereGeometry(1,20,16),capsule:new THREE.CapsuleGeometry(.5,.8,6,12),cylinder:new THREE.CylinderGeometry(1,1,1,12),box:new THREE.BoxGeometry(1,1,1)};
  const rig={};
  const bone=(n,p,x,y,z)=>{const o=new THREE.Group();o.name=n;o.position.set(x,y,z);p.add(o);rig[n]=o;return o;};
- const mesh=(p,geo,mat,pos,scale,rot=[0,0,0])=>{const a=new THREE.Mesh(geo,mat);a.position.copy(pos);a.scale.set(...scale);a.rotation.set(...rot);a.castShadow=true;a.receiveShadow=true;p.add(a);const e=new THREE.Mesh(geo,edge);e.position.copy(a.position);e.rotation.copy(a.rotation);e.scale.copy(a.scale).multiplyScalar(1.035);p.add(e);return a;};
+ const mesh=(p,geo,mat,pos,scale,rot=[0,0,0])=>{const a=new THREE.Mesh(geo,mat);a.position.copy(pos);a.scale.set(...scale);a.rotation.set(...rot);a.castShadow=true;a.receiveShadow=true;p.add(a);const e=new THREE.Mesh(geo,edge);e.position.copy(a.position);e.rotation.copy(a.rotation);e.scale.copy(a.scale).multiplyScalar(1.022);p.add(e);return a;};
  const sph=(p,mat,pos,sc)=>mesh(p,g.sphere,mat,V(...pos),sc);
  const cap=(p,mat,pos,sc,rot)=>mesh(p,g.capsule,mat,V(...pos),sc,rot);
  const box=(p,mat,pos,sc,rot)=>mesh(p,g.box,mat,V(...pos),sc,rot);

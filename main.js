@@ -9,9 +9,11 @@ import { AudioSystem } from './AudioSystem.js';
 
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+const maxDpr=matchMedia('(pointer: coarse)').matches?1.35:1.7;
+renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+key.shadow.mapSize.setScalar(matchMedia('(pointer: coarse)').matches?1024:2048);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f20);scene.fog=new THREE.FogExp2(0x10182a,.018);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);camera.position.set(0,7,16);
@@ -101,7 +103,14 @@ function updatePlayer(dt){
    else if(enemy.id==='gojo'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');
    else if(enemy.id==='gojo'&&dist<16&&enemy.ce>=55&&Math.random()<.025)combat.request(enemy,'purple');
    else if(enemy.id==='sukuna'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');}
-  if(dist>3.4){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);}
+  enemy.aiGuardTimer=Math.max(0,(enemy.aiGuardTimer||0)-dt);
+  if(enemy.aiGuardTimer===0)enemy.guardHeld=false;
+  if(p.move&&p.move.frame>=Math.max(1,p.move.def.startup*.72)&&p.move.frame<=p.move.def.startup+p.move.def.active&&dist<Math.min(p.move.def.range,7)&&!enemy.move&&enemy.stunTimer<=0&&!enemy.guardHeld){
+   const guardChance=enemy.id==='gojo'?.64:.48;
+   if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=.22+Math.random()*.2;}
+  }
+  if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);}
+  if(dist<2.1&&!enemy.move&&!enemy.guardHeld&&Math.random()<dt*.7){const away=enemy.position.clone().sub(p.position).normalize();enemy.position.addScaledVector(away,dt*1.2);}
  }
  for(const action of input.consume()){
   if(action.type==='orbit'){cameraRig.orbit(action.dx,action.dy);continue;}
@@ -134,7 +143,6 @@ function updateHud(){
  document.querySelector('#timer').textContent=Math.ceil(combat.time);
 }
 function animate(now){
- requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.1);last=now;
  if(started&&combat){
   simAccumulator=Math.min(simAccumulator+dt,.1);
@@ -151,7 +159,7 @@ function animate(now){
  }else{simAccumulator=0;vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
  renderer.render(scene,camera);
 }
-requestAnimationFrame(animate);
+renderer.setAnimationLoop(animate);
 document.querySelector('#start').addEventListener('click',async()=>{if(!combat)return;await audio.unlock();started=true;document.querySelector('#loading').classList.add('hidden');});
 document.querySelector('#rematch').addEventListener('click',()=>location.reload());
 function refreshCharacterControls(){
@@ -166,5 +174,6 @@ document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started
 document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';if(combat)combat.setFighters(sukunaFighter,gojoFighter);refreshCharacterControls();}});
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight,false);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr));renderer.setSize(innerWidth,innerHeight,false);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();simAccumulator=0;}});
 loadAssets().catch(e=>{status.textContent='Error inicializando recursos 3D.';errors.textContent=e.message;});

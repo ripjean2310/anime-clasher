@@ -103,6 +103,22 @@ export class VFXSystem{
    const inner=this.addMesh(group,new THREE.RingGeometry(.12,.38,48),additive(0xffffff,.9),V(0,.1,0),V(-Math.PI/2,0,0));
    inner.userData.expand=true;
    particles=this.addParticles(group,0xffffff,34,1.1,5.8);duration=.42;
+  }else if(type==='void'){
+   const tint=0x83dfff;
+   const shell=this.addMesh(group,this.sharedSphere,new THREE.MeshBasicMaterial({color:0x173c9b,wireframe:true,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}),V());
+   shell.scale.setScalar(7.2);
+   const inner=this.addMesh(group,this.sharedSphere,new THREE.MeshBasicMaterial({color:0x6edfff,transparent:true,opacity:.055,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending}),V());
+   inner.scale.setScalar(6.9);
+   for(let i=0;i<5;i++){
+    const ring=this.addMesh(group,new THREE.TorusGeometry(2.1+i*.72,.025,8,128),additive(tint,.62-i*.07),V(0,.12+i*.03,0),V(Math.PI/2,i*.35,i*.18));
+    ring.userData.spin=(i%2?1:-1)*(.18+i*.05);
+   }
+   for(let i=0;i<24;i++){
+    const angle=i/24*Math.PI*2,radius=3.4+(i%4)*.72;
+    const star=this.addMesh(group,new THREE.OctahedronGeometry(.055+(i%3)*.025),additive(0xc9f5ff,.8),V(Math.cos(angle)*radius,(i%5-2)*.42,Math.sin(angle)*radius));
+    star.userData.spin=(i%2?1:-1)*.7;
+   }
+   particles=this.addParticles(group,0x9ceeff,110,6.8,.55);duration=5.2;
   }else if(type==='domain'){
    const tint=0xff234d;
    for(let i=0;i<4;i++){

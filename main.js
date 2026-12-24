@@ -96,6 +96,7 @@ function updatePlayer(dt){
   if(action.type==='blue'&&p.id==='gojo')combat.request(p,'blue');
   if(action.type==='red'&&p.id==='gojo')combat.request(p,'red');
   if(action.type==='ultimate'&&p.id==='gojo')combat.request(p,'purple');
+  if(action.type==='domain')combat.request(p,'domain');
   if(action.type==='dash'&&!p.move&&p.stunTimer<=0){audio.dash();const dir=p.position.clone().sub(enemy.position);dir.y=0;if(dir.lengthSq()<.001)dir.set(-1,0,0);dir.normalize();p.position.addScaledVector(dir,-2.3);p.invulnerable=.18;loader.play(p.asset,'Dash',{loop:false});}
   if(action.type==='dismantle')combat.request(p,'dismantle');
   if(action.type==='cleave')combat.request(p,'cleave');
@@ -124,5 +125,7 @@ function animate(now){
 requestAnimationFrame(animate);
 document.querySelector('#start').addEventListener('click',async()=>{if(!combat)return;await audio.unlock();started=true;document.querySelector('#loading').classList.add('hidden');});
 document.querySelector('#rematch').addEventListener('click',()=>location.reload());
+const audioToggle=document.querySelector('#audio-toggle');
+audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight,false);});
 loadAssets().catch(e=>{status.textContent='Error inicializando recursos 3D.';errors.textContent=e.message;});

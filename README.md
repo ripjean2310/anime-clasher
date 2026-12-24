@@ -20,7 +20,8 @@ Three.js se importa desde jsDelivr, por lo que hace falta conexión a internet.
 - Control táctil y teclado: implementados.
 - Estructura de combate con frame data, hitstop, estados, recursos y eventos: implementada como primera base.
 - VFX shader de Blue, Red, Purple, cortes e Infinity: implementados como sistemas iniciales.
-- Modelos reales, rig, clips, escenario final, sonido y pruebas reales de Safari: NO incluidos / pendientes.
+- Audio procedural de combate: implementado como primera capa; voces opcionales preparadas para clips con licencia.
+- Modelos reales, rig, clips, escenario final, grabaciones de voz y pruebas reales de Safari: NO incluidos / pendientes.
 - El botón de combate permanece deshabilitado si faltan los dos GLB. No hay personajes geométricos de reemplazo.
 
 ## Importante

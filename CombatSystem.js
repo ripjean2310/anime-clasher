@@ -129,7 +129,8 @@ export class CombatSystem{
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
     if((m.name==='purple'||m.name==='dismantle')&&m.projectile)m.projectile.hit=true;
-    const infinityBlock=target.id==='gojo'&&!target.guardHeld&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
+    const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0;
+    const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&((target.guardHeld&&target.guard>0&&target.stunTimer<=0)||infinityBlock);
     const guardCost=Math.max(8,d.damage*.16);

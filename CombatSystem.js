@@ -29,7 +29,8 @@ export class CombatSystem{
   const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain'})[moveName];
   if(chargeType){
    const origin=f.position.clone().add(new THREE.Vector3(0,moveName==='domain'?.08:1.45,0));
-   this.vfx.spawn(chargeType,origin,facing);
+   const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
+   this.vfx.spawn(domainType,origin,facing);
    if(moveName==='purple'||moveName==='domain'){
     this.cameraRig.impact(.45);
     const cameraPos=f.position.clone().addScaledVector(facing,-6.2).add(new THREE.Vector3(moveName==='domain'?2.2:0,3.4,0));
@@ -78,9 +79,12 @@ export class CombatSystem{
    const toward=offset.clone();toward.y=0;
    const inFront=toward.lengthSq()<0.0001||facing.dot(toward.normalize())>0.12;
    const horizontalDistance=Math.hypot(offset.x,offset.z);
-   const canHit=horizontalDistance<=d.range && inFront && !m.hitSet.has(target.id) && target.invulnerable<=0;
+   const domainPulse=m.name==='domain' && m.frame>=(m.nextDomainHit||d.startup+1);
+   const notHit=m.name==='domain'?domainPulse:!m.hitSet.has(target.id);
+   const canHit=horizontalDistance<=d.range && inFront && notHit && target.invulnerable<=0;
    if(canHit){
-    m.hitSet.add(target.id);const blocked=target.guardHeld && target.stunTimer<=0;
+    if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
+    const blocked=target.guardHeld && target.stunTimer<=0;
     const damage=blocked?Math.max(1,d.damage*.08):d.damage;
     target.hp=Math.max(0,target.hp-damage);target.state=blocked?'Blockstun':'Hitstun';this.playClip(target,blocked?'Guard':'HitHeavy',false);
     const stop=blocked?.045:d.hitstop;this.globalHitstop=Math.max(this.globalHitstop,stop);
@@ -89,7 +93,7 @@ export class CombatSystem{
     target.position.addScaledVector(away,blocked?.12:(d.knockback||.6)*.12);
     target.invulnerable=blocked?.08:.18;
     f.combo++;f.comboTimer=2.2;
-    const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'domain'})[m.name];
+    const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'dismantle'})[m.name];
     if(vfxName){
      this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
     }else{

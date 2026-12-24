@@ -125,6 +125,15 @@ function updatePlayer(dt){
   if(dist<2.1&&!enemy.move&&!enemy.guardHeld&&Math.random()<dt*.7){const away=enemy.position.clone().sub(p.position).normalize();enemy.position.addScaledVector(away,dt*1.2);}
   enemy.position.x=THREE.MathUtils.clamp(enemy.position.x,-18,18);enemy.position.z=THREE.MathUtils.clamp(enemy.position.z,-13,13);
  }
+ // Keep both fighters physically separated so movement and dash never stack the character rigs.
+ const separation=enemy.position.clone().sub(p.position);separation.y=0;
+ const separationDistance=separation.length(),minimumSpacing=1.28;
+ if(separationDistance>0.001&&separationDistance<minimumSpacing){
+  const correction=(minimumSpacing-separationDistance)*.5;
+  separation.normalize();p.position.addScaledVector(separation,-correction);enemy.position.addScaledVector(separation,correction);
+  p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
+  enemy.position.x=THREE.MathUtils.clamp(enemy.position.x,-18,18);enemy.position.z=THREE.MathUtils.clamp(enemy.position.z,-13,13);
+ }
  for(const action of input.consume()){
   if(action.type==='orbit'){cameraRig.orbit(action.dx,action.dy);continue;}
   if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down)audio.guard();else if(!p.move&&p.stunTimer<=0)loader.play(p.asset,'Idle');}

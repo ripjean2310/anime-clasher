@@ -40,7 +40,7 @@ const audio = readFileSync('AudioSystem.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [html.includes('id="impact-flash"') && html.includes('id="combo-count"') && html.includes('id="round-label"'), 'Fighting HUD must expose impact flash, combo count and round marker.'],
-  [mainSource.includes('impactFlash(\'heavy\')') && mainSource.includes('cameraRig.technique(e.moveName)'), 'Confirmed hits and signature techniques must trigger visual impact and camera feedback.'],
+  [mainSource.includes("impactFlash(e.moveName==='light'?'hit':'heavy')") && mainSource.includes('cameraRig.technique(e.moveName)'), 'Confirmed hits and signature techniques must trigger visual impact and camera feedback.'],
   [readFileSync('CameraRig.js','utf8').includes('dashPulse()') && readFileSync('CameraRig.js','utf8').includes('technique(name)'), 'Camera must provide dedicated dash and technique FOV pulses.'],
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
   [combat.includes('const ai=this.fighters[1]') && combat.includes('if(c.a===ai)c.scoreA+=1;else c.scoreB+=1'), 'AI domain-clash scoring must work regardless of which fighter initiated the clash.'],

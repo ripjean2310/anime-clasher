@@ -78,8 +78,8 @@ El entorno de respaldo ya no es un círculo con pilares: `StageBuilder.js` const
 
 ### Cinematic domain environments
 - Gojo's domain shifts the arena into a deep indigo spatial-void atmosphere with orbital geometry, star particles and cold lighting.
-- Sukuna's domain shifts the arena into a crimson ritual atmosphere with a distant shrine silhouette, ground sigils and ember-like particles.
-- Environment, fog and lighting blend in and restore over time when the domain move begins and ends. Effects are updated alongside the render loop and kept lightweight for mobile devices.
+- Sukuna's domain shifts the arena into a crimson ritual space with a layered open shrine, four torii gates, bronze details, floating sutra banners, ground sigils and ember-like particles.
+- Environment, fog and lighting blend in and restore over time when the domain move begins and ends. Solid materials recover their original depth-writing behavior after the transition to prevent transparent-sorting artifacts. Effects are updated alongside the render loop and kept lightweight for mobile devices.
 
 ### Mobile combat polish
 - Fighters use a small separation constraint to prevent character rigs overlapping during close-range movement.

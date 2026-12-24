@@ -98,6 +98,7 @@ export class CombatSystem{
     const guardBreak=guarding&&target.guard<=guardCost;
     const blocked=guarding&&!guardBreak;
     if(guarding)target.guard=Math.max(0,target.guard-guardCost);
+    if(guardBreak)target.guardHeld=false;
     const damage=blocked?Math.max(1,d.damage*.08):d.damage;
     target.hp=Math.max(0,target.hp-damage);target.state=blocked?'Blockstun':'Hitstun';this.playClip(target,blocked?'Guard':'HitHeavy',false);
     const stop=blocked ? 0.045 : d.hitstop;this.globalHitstop=Math.max(this.globalHitstop,stop);

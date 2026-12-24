@@ -23,6 +23,12 @@ export class AudioSystem {
   const osc=this.ctx.createOscillator(),low=this.ctx.createBiquadFilter(),gain=this.ctx.createGain();
   osc.type='sine';osc.frequency.value=43;low.type='lowpass';low.frequency.value=105;gain.gain.value=.018;
   osc.connect(low);low.connect(gain);gain.connect(this.sfx);osc.start();this.ambientNodes.push(osc,low,gain);
+  const length=Math.floor(this.ctx.sampleRate*2),buffer=this.ctx.createBuffer(1,length,this.ctx.sampleRate),samples=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)samples[i]=(Math.random()*2-1)*.42;
+  const wind=this.ctx.createBufferSource(),windFilter=this.ctx.createBiquadFilter(),windGain=this.ctx.createGain();
+  wind.buffer=buffer;wind.loop=true;windFilter.type='lowpass';windFilter.frequency.value=420;windGain.gain.value=.012;
+  wind.connect(windFilter);windFilter.connect(windGain);windGain.connect(this.sfx);wind.start();
+  this.ambientNodes.push(wind,windFilter,windGain);
  }
  async loadVoices(){
   const jobs=[];

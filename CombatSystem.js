@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 export class Combatant{
  constructor(id,asset,spawn,team){
   this.id=id;this.asset=asset;this.root=asset.root;this.root.position.copy(spawn);this.team=team;
-  this.hp=1000;this.ce=100;this.guard=100;this.state='Neutral';this.move=null;this.frame=0;this.hitstop=0;
+  this.hp=1000;this.ce=100;this.guard=100;this.infinityCooldown=0;this.state='Neutral';this.move=null;this.frame=0;this.hitstop=0;
   this.cooldowns={};this.buffer=[];this.combo=0;this.comboTimer=0;this.invulnerable=0;
   this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.knockdownTimer=0;this.getUpTimer=0;this.attackSequence=0;this.lightChainIndex=0;this.lightChainTimer=0;this.dashTimer=0;this.dashCooldown=0;this.dashDirection=new THREE.Vector3();
  }
@@ -68,7 +68,7 @@ export class CombatSystem{
   if(this.globalHitstop>0){this.globalHitstop=Math.max(0,this.globalHitstop-dt);for(const f of this.fighters)f.hitstop=this.globalHitstop;return;}
   this.time=Math.max(0,this.time-dt);
   for(const f of this.fighters){
-   f.dashTimer=Math.max(0,f.dashTimer-dt);f.dashCooldown=Math.max(0,f.dashCooldown-dt);f.ce=Math.min(100,f.ce+dt*2.6);if(!f.guardHeld&&f.stunTimer<=0)f.guard=Math.min(100,f.guard+dt*17);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
+   f.dashTimer=Math.max(0,f.dashTimer-dt);f.dashCooldown=Math.max(0,f.dashCooldown-dt);f.infinityCooldown=Math.max(0,f.infinityCooldown-dt);f.ce=Math.min(100,f.ce+dt*2.6);if(!f.guardHeld&&f.stunTimer<=0)f.guard=Math.min(100,f.guard+dt*17);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
    for(const entry of f.buffer)entry.expires-=dt*60;
    f.buffer=f.buffer.filter(entry=>entry.expires>0);
    for(const k of Object.keys(f.cooldowns))f.cooldowns[k]=Math.max(0,f.cooldowns[k]-dt);
@@ -129,13 +129,15 @@ export class CombatSystem{
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
     if(m.name==='purple'&&m.projectile)m.projectile.hit=true;
-    const guarding=target.guardHeld&&target.guard>0&&target.stunTimer<=0;
+    const infinityBlock=target.id==='gojo'&&!target.guardHeld&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
+    if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
+    const guarding=m.name!=='domain'&&((target.guardHeld&&target.guard>0&&target.stunTimer<=0)||infinityBlock);
     const guardCost=Math.max(8,d.damage*.16);
-    const guardBreak=guarding&&target.guard<=guardCost;
+    const guardBreak=guarding&&!infinityBlock&&target.guard<=guardCost;
     const blocked=guarding&&!guardBreak;
-    if(guarding)target.guard=Math.max(0,target.guard-guardCost);
+    if(guarding&&!infinityBlock)target.guard=Math.max(0,target.guard-guardCost);
     if(guardBreak)target.guardHeld=false;
-    const damage=blocked?Math.max(1,d.damage*.08):d.damage;
+    const damage=infinityBlock?0:blocked?Math.max(1,d.damage*.08):d.damage;
     const knockdown=!blocked&&(guardBreak||['red','purple','cleave'].includes(m.name)||(m.name==='light'&&f.lightChainIndex===3));
     target.hp=Math.max(0,target.hp-damage);
     // A confirmed hit interrupts the defender's current action and clears stale buffered inputs.
@@ -165,15 +167,17 @@ export class CombatSystem{
     target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : knockdown ? .42 : 0.18;
     f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'dismantle'})[m.name];
-    if(vfxName){
+    if(infinityBlock){
+     this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
+    }else if(vfxName){
      this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
     }else{
-     this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
+     this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     }
     if(guardBreak)this.vfx.spawn('guardBreak',target.position.clone().add(new THREE.Vector3(0,1.1,0)),away);
     this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,.08,0)),new THREE.Vector3(0,1,0));
     this.cameraRig.impact(blocked ? 0.45 : guardBreak ? 1.5 : 1.2);
-    this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked,guardBreak,knockdown});
+    this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked,guardBreak,knockdown,infinityBlock});
     if(target.hp<=0)this.finish(f);
    }
   }else if(m.frame<=d.startup+d.active+d.recovery)f.state='Recovery';

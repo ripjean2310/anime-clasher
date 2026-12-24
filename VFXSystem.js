@@ -9,7 +9,7 @@ uniform float uTime; uniform float uStrength; varying vec2 vUv;
 void main(){
  vec2 p=vUv-.5; float r=length(p);
  float swirl=sin(atan(p.y,p.x)*8.0-r*32.0-uTime*5.0);
- float core=smoothstep(.25,.0,r);
+ float core=1.0-smoothstep(0.0,.25,r);
  float ring=exp(-abs(r-(.22+.018*sin(uTime*3.0)))*55.0);
  float n=smoothstep(.3,.9,swirl*.5+.5);
  vec3 col=mix(vec3(.04,.18,.55),vec3(.25,.85,1.0),core+ring*.7+n*.22);
@@ -66,6 +66,6 @@ export class VFXSystem{
   group.add(mesh);this.scene.add(group);this.effects.push({group,mesh,material,duration,t:0,type});
   return group;
  }
- update(dt){for(let i=this.effects.length-1;i>=0;i--){const e=this.effects[i];e.t+=dt;const k=e.t/e.duration;if(e.material?.uniforms){e.material.uniforms.uTime.value=e.t;e.material.uniforms.uStrength.value=Math.sin(Math.PI*Math.min(1,k))*.95+.05;}if(e.type==='blue')e.group.scale.setScalar(.7+Math.sin(e.t*9)*.12);if(e.type==='domain'){e.mesh.rotation.z+=dt*.3;e.mesh.scale.setScalar(1+Math.sin(e.t*4)*.025);}if(k>=1){this.scene.remove(e.group);e.group.traverse(o=>{if(o.geometry&&o.geometry!==e.mesh.geometry)o.geometry.dispose();});this.effects.splice(i,1);}}}
- clear(){for(const e of this.effects)this.scene.remove(e.group);this.effects.length=0;}
+ update(dt){for(let i=this.effects.length-1;i>=0;i--){const e=this.effects[i];e.t+=dt;const k=e.t/e.duration;if(e.material?.uniforms){e.material.uniforms.uTime.value=e.t;e.material.uniforms.uStrength.value=Math.sin(Math.PI*Math.min(1,k))*.95+.05;}if(e.type==='blue')e.group.scale.setScalar(.7+Math.sin(e.t*9)*.12);if(e.type==='domain'){e.mesh.rotation.z+=dt*.3;e.mesh.scale.setScalar(1+Math.sin(e.t*4)*.025);}if(k>=1){this.scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}});this.effects.splice(i,1);}}}
+ clear(){for(const e of this.effects){this.scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}});}this.effects.length=0;}
 }

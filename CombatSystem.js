@@ -16,8 +16,14 @@ export class CombatSystem{
  request(f,moveName){
   if(this.ended||f.hp<=0)return false;
   const def=CONFIG.moves[moveName];if(!def)return false;
-  if(f.state==='Hitstun'||f.state==='Knockdown'||f.state==='Blockstun'){f.buffer.push({moveName,expires:CONFIG.combat.bufferFrames});return false;}
-  if(f.move||f.cooldowns[moveName]>0||f.ce<def.cost)return false;
+  if(f.cooldowns[moveName]>0||f.ce<def.cost)return false;
+  if(f.move||f.state==='Hitstun'||f.state==='Knockdown'||f.state==='Blockstun'){
+   const existing=f.buffer.findIndex(entry=>entry.moveName===moveName);
+   if(existing>=0)f.buffer.splice(existing,1);
+   f.buffer.push({moveName,expires:CONFIG.combat.bufferFrames});
+   if(f.buffer.length>3)f.buffer.shift();
+   return false;
+  }
   f.ce-=def.cost;f.move={name:moveName,frame:0,hitSet:new Set(),def,sequence:++f.attackSequence};f.state='Startup';this.playClip(f,this.clipFor(f,moveName),false);
   this.onEvent({type:'moveStart',fighter:f,moveName});return true;
  }
@@ -70,7 +76,7 @@ export class CombatSystem{
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
     target.position.addScaledVector(away,blocked?.12:(d.knockback||.6)*.12);
     target.invulnerable=blocked?.08:.18;
-    target.combo++;target.comboTimer=2.2;
+    f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'domain'})[m.name];
     if(vfxName)this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
     else this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);

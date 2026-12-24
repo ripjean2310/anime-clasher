@@ -13,20 +13,21 @@
 <body>
 <div id="app">
   <canvas id="view"></canvas>
+  <div id="impact-flash" aria-hidden="true"></div>
   <div id="hud">
     <header class="top">
       <section class="fighter left">
-        <div class="identity"><b>GOJO</b><span>THE HONORED ONE</span></div>
+        <div class="identity"><span class="portrait gojo-portrait" aria-hidden="true">五</span><b>GOJO</b><span>THE HONORED ONE</span><i class="round-pips"><b></b><b></b><b></b></i></div>
         <div class="bar hp"><i id="gojo-hp-ghost" class="damage"></i><i id="gojo-hp"></i></div><div class="bar ce"><i id="gojo-ce"></i></div><div class="bar guard"><i id="gojo-guard"></i></div><div class="fighter-status" id="gojo-status">INFINITY READY</div>
       </section>
-      <section class="match"><strong id="timer">99</strong><small>SHINJUKU SHOWDOWN</small></section>
+      <section class="match"><strong id="timer">99</strong><small>SHINJUKU SHOWDOWN</small><b id="round-label">ROUND 01</b></section>
       <section class="fighter right">
-        <div class="identity"><span>KING OF CURSES</span><b>SUKUNA</b></div>
+        <div class="identity"><span class="round-pips"><b></b><b></b><b></b></span><span>KING OF CURSES</span><b>SUKUNA</b><span class="portrait sukuna-portrait" aria-hidden="true">宿</span></div>
         <div class="bar hp"><i id="sukuna-hp-ghost" class="damage"></i><i id="sukuna-hp"></i></div><div class="bar ce"><i id="sukuna-ce"></i></div><div class="bar guard"><i id="sukuna-guard"></i></div><div class="fighter-status" id="sukuna-status">CURSED TECHNIQUE READY</div>
       </section>
     </header>
     <button id="audio-toggle" type="button" aria-pressed="true">SOUND ON</button>
-    <div id="combo"></div>
+    <div id="combo" aria-live="polite"><strong id="combo-count"></strong><span id="combo-detail"></span></div>
     <div id="notice">LOCK-ON ACTIVE</div>
     <div id="clash-meter" class="hidden"><div class="clash-label"><b id="clash-a-name">GOJO</b><b id="clash-b-name">SUKUNA</b></div><div class="clash-track"><i id="clash-a-score"></i><i id="clash-b-score"></i></div><small>DOMAIN STRUGGLE · KEEP TAPPING CLASH</small></div>
     <div id="loading" class="overlay">

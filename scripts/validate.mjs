@@ -35,6 +35,7 @@ for (const action of actions) {
 }
 const combat = readFileSync('CombatSystem.js', 'utf8');
 const vfx = readFileSync('VFXSystem.js', 'utf8');
+const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
   [combat.includes('closest.distanceTo(projectileTarget)'), 'Fast projectiles must use swept collision.'],
@@ -44,6 +45,7 @@ const invariants = [
   [combat.includes('guardForward.dot(toAttacker.normalize())>.18'), 'Manual guard must respect the defender facing direction.'],
   [combat.includes("m.name!=='domain'&&(manualGuardActive||infinityBlock)"), 'Only a correctly facing manual guard may block a normal attack.'],
   [vfx.includes('blueTrail')&&vfx.includes('redTrail'), 'Blue and Red must have dedicated energy trails.'],
+  [mainSource.includes('impactInFrames=incoming?incoming.def.startup-incoming.frame:Infinity')&&mainSource.includes('aiGuardTimer=Math.max(.16,Math.max(0,impactInFrames)/60+.12)'), 'Opponent defence must react to attack startup and estimated impact timing.'],
   [vfx.includes('Number.isFinite(effect.duration)'), 'VFX pressure must preserve persistent projectile effects.'],
   [vfx.includes('setPersistent(group)'), 'Projectile effects must support explicit persistence.'],
   [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.']

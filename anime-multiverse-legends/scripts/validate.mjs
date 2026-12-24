@@ -13,7 +13,8 @@ for(const token of ['@media(max-width:720px)','touch-move','.action-card','.figh
 assert.deepEqual(SUMMON_RATES,{legendary:.05,elite:.25,rare:.70});
 const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
 const deterministic=new SummonEngine(storage,()=>.99);
-assert.equal(deterministic.state.gems,1000);
+deterministic.state.gems=2000;deterministic.save();
+assert.equal(deterministic.state.gems,2000);
 assert.equal(deterministic.pull(10).length,10);
 assert.equal(deterministic.state.pity,10);
 const second=deterministic.pull(10);

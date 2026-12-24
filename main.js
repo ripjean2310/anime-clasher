@@ -120,6 +120,14 @@ function updateHud(){
  document.querySelector('#gojo-hp').style.width=(gojoF.hp/10)+'%';document.querySelector('#sukuna-hp').style.width=(sukunaF.hp/10)+'%';
  document.querySelector('#gojo-ce').style.width=gojoF.ce+'%';document.querySelector('#sukuna-ce').style.width=sukunaF.ce+'%';
  document.querySelector('#gojo-guard').style.width=gojoF.guard+'%';document.querySelector('#sukuna-guard').style.width=sukunaF.guard+'%';
+ const player=combat.fighters[0];
+ const abilityMap={blue:player.id==='gojo'?'blue':'dismantle',red:player.id==='gojo'?'red':'cleave',ultimate:player.id==='gojo'?'purple':'domain',domain:'domain'};
+ for(const [action,move] of Object.entries(abilityMap)){
+  const button=document.querySelector('[data-action="'+action+'"]');if(!button)continue;
+  const def=CONFIG.moves[move],remaining=player.cooldowns[move]||0,lowEnergy=player.ce<def.cost;
+  button.disabled=remaining>0||lowEnergy;
+  button.dataset.cooldown=remaining>0?remaining.toFixed(1):lowEnergy?'LOW CE':'';
+ }
  document.querySelector('#timer').textContent=Math.ceil(combat.time);
 }
 function animate(now){

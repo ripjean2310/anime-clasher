@@ -125,6 +125,14 @@ export class CombatSystem{
     const damage=blocked?Math.max(1,d.damage*.08):d.damage;
     const knockdown=!blocked&&(guardBreak||['red','purple','cleave'].includes(m.name)||(m.name==='light'&&f.lightChainIndex===3));
     target.hp=Math.max(0,target.hp-damage);
+    // A confirmed hit interrupts the defender's current action and clears stale buffered inputs.
+    if(target.move){
+     const interrupted=target.move.name;
+     target.move=null;
+     this.onEvent({type:'moveInterrupted',fighter:target,moveName:interrupted,by:f});
+    }
+    target.buffer.length=0;
+    if(!blocked)target.guardHeld=false;
     target.state=blocked?'Blockstun':knockdown?'Knockdown':'Hitstun';
     const reactionClip=blocked?'Guard':knockdown?'Knockdown':(['light','dismantle'].includes(m.name)?'HitLight':'HitHeavy');
     this.playClip(target,reactionClip,false);

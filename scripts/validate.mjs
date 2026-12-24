@@ -36,6 +36,7 @@ for (const action of actions) {
 const combat = readFileSync('CombatSystem.js', 'utf8');
 const vfx = readFileSync('VFXSystem.js', 'utf8');
 const roster = readFileSync('CharacterRoster.js', 'utf8');
+const ai = readFileSync('CombatAI.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [roster.includes('export const CHARACTER_ROSTER')&&roster.includes('export function getCharacterDefinition'), 'Character content must be defined in a reusable roster registry.'],

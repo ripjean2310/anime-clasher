@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 export class CombatEngine{
  constructor(onEvent){this.onEvent=onEvent;this.time=180;this.ended=false;this.hitstop=0;this.combo=0;this.comboTimer=0;this.player=null;this.enemy=null;this.projectiles=[];this.vanish=100;this.vanishCooldown=0;this.switchCooldown=0;}
- setup(playerTeam,enemyTeam){this.playerTeam=playerTeam;this.enemyTeam=enemyTeam;this.playerIndex=0;this.enemyIndex=0;this.player=playerTeam[0];this.enemy=enemyTeam[0];this.resetFighter(this.player);this.resetFighter(this.enemy);}
+ setup(playerTeam,enemyTeam){this.playerTeam=playerTeam;this.enemyTeam=enemyTeam;this.playerIndex=0;this.enemyIndex=0;this.player=playerTeam[0];this.enemy=enemyTeam[0];for(const f of [...playerTeam,...enemyTeam])this.resetFighter(f);}
  resetFighter(f){f.hp=f.def.hp;f.maxHp=f.def.hp;f.energy=100;f.cooldowns={};f.guard=100;f.guardHeld=false;f.delayed=f.def.hp;f.invuln=0;f.stun=0;f.attackTimer=0;f.support=0;f.alive=true;}
  emit(type,data={}){this.onEvent?.({type,...data});}
  get activePlayer(){return this.player;}

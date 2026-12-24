@@ -191,7 +191,7 @@ function animate(now){
   }
   vfx.update(dt);cameraRig.update(dt,...combat.fighters.map(f=>f.root));
   updateHud();
- }else{simAccumulator=0;vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
+ }else{simAccumulator=0;if(combat)for(const fighter of combat.fighters)fighter.asset.mixer.update(dt);vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
  renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(animate);

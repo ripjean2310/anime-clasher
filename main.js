@@ -12,8 +12,12 @@ import { DomainEnvironment } from './DomainEnvironment.js';
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 const maxDpr=matchMedia('(pointer: coarse)').matches ? 1.35 : 1.7;
-renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr));
-renderer.setSize(innerWidth,innerHeight,false);
+let adaptiveRenderScale=1,perfWindow=0,perfFrameTime=0,perfFrames=0;
+function resizeRenderer(){
+ renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr)*adaptiveRenderScale);
+ renderer.setSize(innerWidth,innerHeight,false);
+}
+resizeRenderer();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f20);scene.fog=new THREE.FogExp2(0x10182a,.018);
@@ -177,7 +181,14 @@ function updateHud(){
  document.querySelector('#timer').textContent=Math.ceil(combat.time);
 }
 function animate(now){
- const dt=Math.min((now-last)/1000,.1);last=now;
+ const rawDt=(now-last)/1000,dt=Math.min(rawDt,.1);last=now;
+ perfWindow+=dt;perfFrameTime+=dt;perfFrames++;
+ if(perfWindow>=1){
+  const average=perfFrameTime/Math.max(1,perfFrames);
+  const nextScale=THREE.MathUtils.clamp(adaptiveRenderScale+(average>.024?-.08:average<.017?.035:0),.78,1);
+  if(Math.abs(nextScale-adaptiveRenderScale)>.025){adaptiveRenderScale=nextScale;resizeRenderer();}
+  perfWindow=0;perfFrameTime=0;perfFrames=0;
+ }
  domainEnvironment.update(dt);
  if(started&&combat){
   simAccumulator=Math.min(simAccumulator+dt,.1);
@@ -216,6 +227,6 @@ document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started
 document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';if(combat)combat.setFighters(sukunaFighter,gojoFighter);refreshCharacterControls();}});
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr));renderer.setSize(innerWidth,innerHeight,false);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resizeRenderer();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.suspend();else{last=performance.now();simAccumulator=0;audio.resume();}});
 loadAssets().catch(e=>{status.textContent='Error inicializando recursos 3D.';errors.textContent=e.message;});

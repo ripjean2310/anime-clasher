@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
+import { getCharacterDefinition } from './CharacterRoster.js';
 
 export class Combatant{
  constructor(id,asset,spawn,team){
-  this.id=id;this.asset=asset;this.root=asset.root;this.root.position.copy(spawn);this.team=team;
+  this.id=id;this.definition=getCharacterDefinition(id);this.asset=asset;this.root=asset.root;this.root.position.copy(spawn);this.team=team;
   this.hp=1000;this.ce=100;this.guard=100;this.infinityCooldown=0;this.state='Neutral';this.move=null;this.frame=0;this.hitstop=0;
   this.cooldowns={};this.buffer=[];this.combo=0;this.comboTimer=0;this.invulnerable=0;
   this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.knockdownTimer=0;this.getUpTimer=0;this.attackSequence=0;this.lightChainIndex=0;this.lightChainTimer=0;this.dashTimer=0;this.dashCooldown=0;this.dashDirection=new THREE.Vector3();
@@ -42,7 +43,7 @@ export class CombatSystem{
   const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle'})[moveName];
   if(chargeType){
    const origin=moveName==='domain'?f.position.clone().add(new THREE.Vector3(0,.08,0)):this.socketPosition(f,'Socket_Hand_R',1.45);
-   const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
+   const domainType=moveName==='domain'?f.definition.domainEffect:chargeType;
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
    if(['blue','red','purple','dismantle'].includes(moveName)&&spawnedEffect){
     this.vfx.setPersistent(spawnedEffect);
@@ -65,8 +66,7 @@ export class CombatSystem{
   action.reset().fadeIn(.08);action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);action.clampWhenFinished=!loop;action.play();return true;
  }
  clipFor(f,name){
-  if(f.id==='gojo'){return ({light:'AttackLight_0'+(f.lightChainIndex||1),blue:'Skill_Blue',red:'Skill_Red',purple:'Skill_Purple',domain:'Domain_Activate'})[name]||'Idle';}
-  return ({light:'AttackLight_0'+(f.lightChainIndex||1),dismantle:'Skill_Dismantle',cleave:'Skill_Cleave',domain:'Domain_Activate'})[name]||'Idle';
+  return f.definition.moveClips[name]||'Idle';
  }
  update(dt){
   if(this.ended||this.fighters.length!==2)return;
@@ -132,7 +132,6 @@ export class CombatSystem{
    m.projectile.object.position.addScaledVector(m.projectile.direction,step);
    m.projectile.distance+=step;
    m.projectile.trailClock=(m.projectile.trailClock||0)+dt;
-   // Limit trail bursts after a slow frame; never spawn an unbounded backlog.
    let emitted=0;
    while(m.projectile.trailClock>=.075&&emitted<2){
     m.projectile.trailClock-=.075;emitted++;
@@ -156,7 +155,7 @@ export class CombatSystem{
     const guardForward=new THREE.Vector3(Math.sin(target.root.rotation.y),0,Math.cos(target.root.rotation.y));
     const facingAttack=toAttacker.lengthSq()<1e-6||guardForward.dot(toAttacker.normalize())>.18;
     const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0&&facingAttack;
-    const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
+    const infinityBlock=target.definition.passive==='infinity'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&(manualGuardActive||infinityBlock);
     const comboScale=Math.max(.58,1-f.combo*.055);
@@ -169,7 +168,6 @@ export class CombatSystem{
     const damage=infinityBlock?0:blocked?Math.max(1,scaledDamage*.08):scaledDamage;
     const knockdown=!blocked&&(guardBreak||['red','purple','cleave'].includes(m.name)||(m.name==='light'&&f.lightChainIndex===3));
     target.hp=Math.max(0,target.hp-damage);
-    // A confirmed hit interrupts the defender's current action and clears stale buffered inputs.
     if(target.move){
      const interrupted=target.move.name;
      if(target.move.projectile)this.vfx.remove(target.move.projectile.object);
@@ -189,14 +187,13 @@ export class CombatSystem{
     target.stunTimer=blocked ? 0.16 : knockdown ? 1.17 : 0.32;
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
     if(m.name==='blue'&&!blocked&&!guardBreak){
-     // Blue compresses distance and drags the opponent toward the attraction core.
      target.position.addScaledVector(away,-Math.min(1.8,(d.knockback||.6)*.26));
     }else{
      target.position.addScaledVector(away,blocked ? 0.12 : guardBreak ? 0.08 : (d.knockback||.6)*0.12);
     }
     target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : knockdown ? .42 : 0.18;
     if(blocked){f.combo=0;f.comboTimer=0;}else{f.combo++;f.comboTimer=2.2;}
-    const vfxName=m.name==='domain'?(f.id==='gojo'?'voidPulse':'dismantle'):({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave'})[m.name];
+    const vfxName=m.name==='domain'?f.definition.domainHitEffect:({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave'})[m.name];
     if(infinityBlock){
      this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     }else if(m.name==='dismantle'&&m.projectile){

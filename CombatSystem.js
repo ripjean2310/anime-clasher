@@ -13,6 +13,11 @@ export class Combatant{
 export class CombatSystem{
  constructor(vfx,cameraRig,onEvent=()=>{}){this.vfx=vfx;this.cameraRig=cameraRig;this.onEvent=onEvent;this.fighters=[];this.time=99;this.ended=false;this.acc=0;this.globalHitstop=0;this.roundDuration=99;}
  setFighters(a,b){this.fighters=[a,b];}
+ socketPosition(f,name,height=1.45){
+  const socket=f.asset.sockets?.[name]||f.asset.sockets?.Socket_FX_Center;
+  if(socket){f.root.updateMatrixWorld(true);return socket.getWorldPosition(new THREE.Vector3());}
+  return f.position.clone().add(new THREE.Vector3(0,height,0));
+ }
  request(f,moveName){
   if(this.ended||f.hp<=0)return false;
   const def=CONFIG.moves[moveName];if(!def)return false;
@@ -36,7 +41,7 @@ export class CombatSystem{
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
   const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle'})[moveName];
   if(chargeType){
-   const origin=f.position.clone().add(new THREE.Vector3(0,moveName==='domain'?.08:1.45,0));
+   const origin=moveName==='domain'?this.socketPosition(f,'Socket_FX_Center',.08):this.socketPosition(f,'Socket_Hand_R',1.45);
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
    if((moveName==='purple'||moveName==='dismantle')&&spawnedEffect){

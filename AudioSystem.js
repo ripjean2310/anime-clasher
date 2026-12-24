@@ -16,6 +16,8 @@ export class AudioSystem {
   this.sfx.connect(this.master);this.voices.connect(this.master);this.master.connect(this.ctx.destination);
   await this.ctx.resume();this.unlocked=true;this.startAmbience();this.loadVoices();
  }
+ async suspend(){if(this.ctx&&this.ctx.state==='running')try{await this.ctx.suspend();}catch{}}
+ async resume(){if(this.ctx&&this.unlocked&&this.ctx.state==='suspended')try{await this.ctx.resume();}catch{}}
  startAmbience(){
   if(!this.ctx||this.ambientNodes.length)return;
   const osc=this.ctx.createOscillator(),low=this.ctx.createBiquadFilter(),gain=this.ctx.createGain();

@@ -80,7 +80,7 @@ function updatePlayer(dt){
  input.keyActions();
  const [p,enemy]=combat.fighters;
  const axis=input.axis();
- if(p.state!=='Hitstun'&&p.state!=='Knockdown'&&!p.move){
+ if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move){
   const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
   const move=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
@@ -90,7 +90,7 @@ function updatePlayer(dt){
  p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
  // Lightweight opponent decision layer; both characters still use the same combat command interface.
  const dist=p.position.distanceTo(enemy.position);
- if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Knockdown'){
+ if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Blockstun'&&enemy.state!=='Knockdown'&&enemy.stunTimer<=0){
   enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
   enemy.aiClock=(enemy.aiClock||0)-dt;
   if(enemy.aiClock<=0){enemy.aiClock=rand(.25,.75);if(dist<2.6&&Math.random()<.55)combat.request(enemy,'light');

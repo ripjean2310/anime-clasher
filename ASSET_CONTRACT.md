@@ -38,3 +38,19 @@ Los clips que no correspondan a un personaje pueden omitirse, pero el motor repo
 - Emission independiente para ojos, marcas y energía.
 - Evitar transparencias superpuestas excesivas en cabello.
 - Sombras estables y legibles bajo luz dramática.
+
+## Audio y voces
+
+El motor usa Web Audio para efectos procedurales inmediatos. Los clips de voz opcionales se cargan desde estas rutas (formato OGG recomendado, mono o estéreo, 44.1/48 kHz):
+
+- `assets/audio/voices/gojo_blue.ogg`
+- `assets/audio/voices/gojo_red.ogg`
+- `assets/audio/voices/gojo_purple.ogg`
+- `assets/audio/voices/gojo_domain.ogg`
+- `assets/audio/voices/gojo_hit.ogg`
+- `assets/audio/voices/sukuna_dismantle.ogg`
+- `assets/audio/voices/sukuna_cleave.ogg`
+- `assets/audio/voices/sukuna_domain.ogg`
+- `assets/audio/voices/sukuna_hit.ogg`
+
+Usar únicamente grabaciones originales o con licencia/autorización para el juego. Cada clip debe ser una línea aislada, limpia, sin música de fondo y con margen al inicio/final. El audio se desbloquea tras pulsar ENTER THE BATTLE, conforme a las restricciones de reproducción automática de navegadores móviles.

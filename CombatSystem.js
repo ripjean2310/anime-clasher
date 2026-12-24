@@ -101,7 +101,7 @@ export class CombatSystem{
     }
     this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,.08,0)),new THREE.Vector3(0,1,0));
     this.cameraRig.impact(blocked?.45:1.2);
-    this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked});
+    this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked,guardBreak});
     if(target.hp<=0)this.finish(f);
    }
   }else if(m.frame<=d.startup+d.active+d.recovery)f.state='Recovery';

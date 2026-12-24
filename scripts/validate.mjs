@@ -35,8 +35,14 @@ for (const action of actions) {
 }
 const combat = readFileSync('CombatSystem.js', 'utf8');
 const vfx = readFileSync('VFXSystem.js', 'utf8');
+const roster = readFileSync('CharacterRoster.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
+  [roster.includes('export const CHARACTER_ROSTER')&&roster.includes('export function getCharacterDefinition'), 'Character content must be defined in a reusable roster registry.'],
+  [mainSource.includes("import { CHARACTER_ROSTER } from './CharacterRoster.js'")&&mainSource.includes('CHARACTER_ROSTER.gojo.requiredClips')&&mainSource.includes('CHARACTER_ROSTER.sukuna.requiredClips'), 'Initial fighters must load their assets and animation contracts from the roster registry.'],
+  [roster.includes('requiredClips: Object.freeze')&&roster.includes('moveClips: Object.freeze'), 'Every roster entry must declare its required animation contract and move-to-clip mapping.'],
+  [!combat.includes("if(f.id==='gojo')")&&!combat.includes("f.id==='gojo'?'void':'domain'")&&combat.includes('f.definition.moveClips[name]'), 'Combat animation and domain identity must come from character definitions, not character ID branches.'],
+  [combat.includes("target.definition.passive==='infinity'")&&combat.includes('f.definition.domainHitEffect'), 'Character passives and domain impact effects must be roster-driven.'],
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
   [combat.includes('closest.distanceTo(projectileTarget)'), 'Fast projectiles must use swept collision.'],
   [combat.includes('emitted<2'), 'Projectile trails must cap emissions after frame stalls.'],

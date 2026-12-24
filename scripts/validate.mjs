@@ -40,6 +40,8 @@ const audio = readFileSync('AudioSystem.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
+  [combat.includes('const ai=this.fighters[1]') && combat.includes('if(c.a===ai)c.scoreA+=1;else c.scoreB+=1'), 'AI domain-clash scoring must work regardless of which fighter initiated the clash.'],
+  [mainSource.includes("document.querySelector('#clash-meter')") && mainSource.includes("#sukuna-status"), 'Domain clashes and both character status states must have readable HUD feedback.'],
   [combat.includes("dismantle:'dismantle',fuga:'fuga'") && vfx.includes("type==='fuga'"), 'Sukuna Fūga must spawn a dedicated fire projectile effect.'],
   [audio.includes("move==='fuga'") && audio.includes('parry(){'), 'Fūga and perfect parry must have distinct audio feedback.'],
   [combat.includes("f.move=null;f.buffer.length=0;f.lightChainIndex=0") && combat.includes("type:'parry'"), 'A perfect parry must interrupt the attacker and clear its buffered combo.'],

@@ -179,3 +179,6 @@ html,body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystem
 
 #notice[data-state=parry]{border-color:#a9f6ff;color:#efffff;box-shadow:0 0 26px #64dfff66}
 #notice[data-state=break]{border-color:#ff8d9e;color:#fff0f2;box-shadow:0 0 26px #ff416666}
+
+#clash-meter{top:calc(17% + 42px)}
+@media(max-width:700px){#clash-meter{top:calc(15% + 36px)}}

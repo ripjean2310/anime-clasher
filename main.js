@@ -78,7 +78,7 @@ function handleCombatEvent(e){
  if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
  if(e.type==='moveStart'&&e.moveName==='domain')domainEnvironment.activate(e.fighter.id);
  if(e.type==='domainClashStart'){document.querySelector('#notice').textContent='DOMAIN CLASH · MASH SPACE';document.querySelector('#notice').style.opacity='1';}
- if(e.type==='domainClashEnd'){domainEnvironment.activate(e.winner.id);document.querySelector('#notice').textContent=e.winner.id.toUpperCase()+' DOMAIN PREVAILS';setTimeout(()=>document.querySelector('#notice').style.opacity='0',1500);}
+ if(e.type==='domainClashEnd'){document.querySelector('#clash-meter').classList.add('hidden');domainEnvironment.activate(e.winner.id);document.querySelector('#notice').textContent=e.winner.id.toUpperCase()+' DOMAIN PREVAILS';setTimeout(()=>document.querySelector('#notice').style.opacity='0',1500);}
  if(e.type==='moveEnd'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='moveInterrupted'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='roundEnd')domainEnvironment.deactivate();
@@ -208,6 +208,8 @@ function updateHud(){
   button.dataset.cooldown=remaining>0?remaining.toFixed(1):lowEnergy?'LOW CE':'';
  }
  const gojoStatus=document.querySelector('#gojo-status');if(gojoStatus)gojoStatus.textContent=gojoF.infinityCooldown>0?'INFINITY RECHARGING':gojoF.ce>=7?'INFINITY READY':'LOW CURSED ENERGY';
+ const sukunaStatus=document.querySelector('#sukuna-status');if(sukunaStatus){const fugaCooldown=sukunaF.cooldowns.fuga||0;sukunaStatus.textContent=fugaCooldown>0?'FŪGA RECHARGING':sukunaF.ce>=40?'CURSED TECHNIQUE READY':'LOW CURSED ENERGY';}
+ const clashMeter=document.querySelector('#clash-meter');if(combat.domainClash){const clash=combat.domainClash,total=clash.scoreA+clash.scoreB||1;clashMeter.classList.remove('hidden');document.querySelector('#clash-a-name').textContent=clash.a.id.toUpperCase();document.querySelector('#clash-b-name').textContent=clash.b.id.toUpperCase();document.querySelector('#clash-a-score').style.width=(clash.scoreA/total*100)+'%';document.querySelector('#clash-b-score').style.width=(clash.scoreB/total*100)+'%';}else clashMeter.classList.add('hidden');
  document.querySelector('#timer').textContent=Math.ceil(combat.time);
  if(combat.domainClash){document.querySelector('#notice').textContent='DOMAIN CLASH · SPACE / TAP CLASH';document.querySelector('#notice').style.opacity='1';}
 }

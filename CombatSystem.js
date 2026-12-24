@@ -71,7 +71,7 @@ export class CombatSystem{
  }
  update(dt){
   if(this.ended||this.fighters.length!==2)return;
-  if(this.domainClash){const c=this.domainClash;c.time-=dt;c.aiClock-=dt;if(c.b===this.fighters[1]&&c.aiClock<=0){c.aiClock=.28;c.scoreB+=1;}if(c.time<=0){const winner=c.scoreA>=c.scoreB?c.a:c.b,loser=winner===c.a?c.b:c.a;loser.move=null;loser.state='Blockstun';loser.stunTimer=1.1;winner.move.frame=winner.move.def.startup+1;winner.move.domainLoopStarted=true;winner.move.nextDomainHit=winner.move.frame+1;this.domainClash=null;this.onEvent({type:'domainClashEnd',winner,loser});}return;}
+  if(this.domainClash){const c=this.domainClash;c.time-=dt;c.aiClock-=dt;const ai=this.fighters[1];if((c.a===ai||c.b===ai)&&c.aiClock<=0){c.aiClock=.28;if(c.a===ai)c.scoreA+=1;else c.scoreB+=1;}if(c.time<=0){const winner=c.scoreA>=c.scoreB?c.a:c.b,loser=winner===c.a?c.b:c.a;loser.move=null;loser.state='Blockstun';loser.stunTimer=1.1;winner.move.frame=winner.move.def.startup+1;winner.move.domainLoopStarted=true;winner.move.nextDomainHit=winner.move.frame+1;this.domainClash=null;this.onEvent({type:'domainClashEnd',winner,loser});}return;}
   const [a,b]=this.fighters;
   if(this.globalHitstop>0){this.globalHitstop=Math.max(0,this.globalHitstop-dt);for(const f of this.fighters)f.hitstop=this.globalHitstop;return;}
   this.time=Math.max(0,this.time-dt);

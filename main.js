@@ -130,13 +130,13 @@ function updatePlayer(dt){
   if(action.type==='red')combat.request(p,p.id==='gojo'?'red':'cleave');
   if(action.type==='ultimate')combat.request(p,p.id==='gojo'?'purple':'domain');
   if(action.type==='domain'&&p.id==='gojo')combat.request(p,'domain');
-  if(action.type==='dash'&&!p.move&&p.stunTimer<=0&&p.dashTimer<=0&&!p.guardHeld){
+  if(action.type==='dash'&&!p.move&&p.stunTimer<=0&&p.dashTimer<=0&&p.dashCooldown<=0&&!p.guardHeld){
    audio.dash();
    const forward=enemy.position.clone().sub(p.position);forward.y=0;forward.normalize();
    const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward);
    const dashDir=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
    if(dashDir.lengthSq()<.001)dashDir.copy(forward);
-   p.dashDirection.copy(dashDir.normalize());p.dashTimer=.18;p.invulnerable=.18;
+   p.dashDirection.copy(dashDir.normalize());p.dashTimer=.18;p.dashCooldown=.62;p.invulnerable=.18;
    loader.play(p.asset,'Dash',{fade:.04,loop:false});
   }
   if(action.type==='dismantle')combat.request(p,'dismantle');
@@ -150,6 +150,7 @@ function updateHud(){
  document.querySelector('#gojo-ce').style.width=gojoF.ce+'%';document.querySelector('#sukuna-ce').style.width=sukunaF.ce+'%';
  document.querySelector('#gojo-guard').style.width=gojoF.guard+'%';document.querySelector('#sukuna-guard').style.width=sukunaF.guard+'%';
  const player=combat.fighters[0];
+ const dashButton=document.querySelector('[data-action="dash"]');dashButton.disabled=player.dashCooldown>0;dashButton.dataset.cooldown=player.dashCooldown>0?player.dashCooldown.toFixed(1):'';
  const abilityMap={blue:player.id==='gojo'?'blue':'dismantle',red:player.id==='gojo'?'red':'cleave',ultimate:player.id==='gojo'?'purple':'domain',domain:'domain'};
  for(const [action,move] of Object.entries(abilityMap)){
   const button=document.querySelector('[data-action="'+action+'"]');if(!button)continue;

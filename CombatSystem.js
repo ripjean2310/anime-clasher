@@ -45,7 +45,9 @@ export class CombatSystem{
  }
  playClip(f,name,loop=false){
   const action=f.asset.actions.get(name);if(!action)return false;
+  if(f.asset.currentAction===name&&action.isRunning())return true;
   for(const [key,other] of f.asset.actions)if(key!==name&&other.isRunning())other.fadeOut(.08);
+  f.asset.currentAction=name;
   action.reset().fadeIn(.08);action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);action.clampWhenFinished=!loop;action.play();return true;
  }
  clipFor(f,name){

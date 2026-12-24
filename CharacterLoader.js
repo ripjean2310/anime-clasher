@@ -54,8 +54,14 @@ export class CharacterLoader {
     const mixer = new THREE.AnimationMixer(root);
     const actions = new Map();
     for(const [name,clip] of clips) actions.set(name,mixer.clipAction(clip));
-    const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());
-    return {root,mixer,actions,clips,missing,meta:{...(gltf.userData||{}),validation:{meshCount,skinnedMeshes,clipCount:gltf.animations.length,bounds:{x:size.x,y:size.y,z:size.z}}}};
+    const bounds=new THREE.Box3().setFromObject(root),sourceSize=bounds.getSize(new THREE.Vector3());
+    if(requireRig&&(sourceSize.y<.6||sourceSize.y>4.5))throw new Error(label+' tiene una altura inválida ('+sourceSize.y.toFixed(2)+' unidades). Se esperaba un personaje humanoide.');
+    const normalization=requireRig?1.8/sourceSize.y:1;
+    if(requireRig)root.scale.setScalar(normalization);
+    const groundOffset=requireRig?-bounds.min.y*normalization:0;
+    root.position.y=groundOffset;
+    const size=sourceSize.multiplyScalar(normalization);
+    return {root,mixer,actions,clips,missing,meta:{...(gltf.userData||{}),groundOffset,normalization,validation:{meshCount,skinnedMeshes,clipCount:gltf.animations.length,bounds:{x:size.x,y:size.y,z:size.z},sourceBounds:{x:sourceSize.x/normalization,y:sourceSize.y/normalization,z:sourceSize.z/normalization}}}};
   }
   play(actor, name, {fade=.12, loop=true}={}){
     const action = actor.actions.get(name);

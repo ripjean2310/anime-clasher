@@ -34,7 +34,7 @@ const vfx=new VFXSystem(scene);
 const input=new InputController(canvas);
 const audio=new AudioSystem();
 const loader=new CharacterLoader();
-let combat=null,gojo=null,sukuna=null,started=false,selectedCharacter='gojo',last=performance.now(),hitstopVisual=0;
+let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,selectedCharacter='gojo',last=performance.now(),hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
 async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
@@ -58,11 +58,10 @@ async function loadAssets(){
  gojo.root.scale.setScalar(1);sukuna.root.scale.setScalar(1);
  gojo.root.position.set(-3,0,0);sukuna.root.position.set(3,0,0);
  gojo.root.rotation.y=Math.PI/2;sukuna.root.rotation.y=-Math.PI/2;
- const a=new Combatant('gojo',gojo,new THREE.Vector3(-3,0,0),'blue');
- const b=new Combatant('sukuna',sukuna,new THREE.Vector3(3,0,0),'red');
+ gojoFighter=new Combatant('gojo',gojo,new THREE.Vector3(-3,0,0),'blue');
+ sukunaFighter=new Combatant('sukuna',sukuna,new THREE.Vector3(3,0,0),'red');
  combat=new CombatSystem(vfx,cameraRig,handleCombatEvent);
- const player=selectedCharacter==='gojo'?a:b,opponent=selectedCharacter==='gojo'?b:a;
- combat.setFighters(player,opponent);
+ combat.setFighters(selectedCharacter==='gojo'?gojoFighter:sukunaFighter,selectedCharacter==='gojo'?sukunaFighter:gojoFighter);
  refreshCharacterControls();
  status.textContent='Modelos cargados. Sistema de combate preparado.';
  if(gojo.missing.length||sukuna.missing.length){
@@ -145,8 +144,8 @@ function refreshCharacterControls(){
  ultimate.textContent=selectedCharacter==='gojo'?'PURPLE':'DOMAIN';
  domain.style.display=selectedCharacter==='gojo'?'':'none';
 }
-document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';refreshCharacterControls();}});
-document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';refreshCharacterControls();}});
+document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';if(combat)combat.setFighters(gojoFighter,sukunaFighter);refreshCharacterControls();}});
+document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';if(combat)combat.setFighters(sukunaFighter,gojoFighter);refreshCharacterControls();}});
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight,false);});

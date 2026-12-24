@@ -42,9 +42,9 @@ button:focus-visible{outline:2px solid #b9f1ff;outline-offset:4px}
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 
-#audio-toggle{position:absolute;top:max(17px,env(safe-area-inset-top));right:3vw;z-index:5;min-width:0;margin:0;padding:7px 11px;font-size:9px;letter-spacing:.12em;color:#e8f7ff;background:rgba(7,18,35,.78);border:1px solid rgba(150,218,255,.48);backdrop-filter:blur(10px)}
+#audio-toggle{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 72px);right:3vw;z-index:5;min-width:0;margin:0;padding:7px 11px;font-size:9px;letter-spacing:.12em;color:#e8f7ff;background:rgba(7,18,35,.78);border:1px solid rgba(150,218,255,.48);backdrop-filter:blur(10px)}
 .actions button[data-action=domain]{background:radial-gradient(circle at 30% 25%,#d1c2ff,#47306f 72%)}
-@media(max-width:700px){#audio-toggle{top:max(13px,env(safe-area-inset-top));right:4vw;padding:6px 9px;font-size:8px}.actions{grid-template-columns:repeat(4,46px);gap:6px}.actions button{height:46px}}
+@media(max-width:700px){#audio-toggle{top:calc(max(13px,env(safe-area-inset-top)) + 68px);right:4vw;padding:6px 9px;font-size:8px}.actions{grid-template-columns:repeat(4,46px);gap:6px}.actions button{height:46px}}
 
 .character-select{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}
 .character-select button{min-width:0;flex:1;max-width:170px;margin:0;padding:10px 12px;color:#d8efff;background:linear-gradient(120deg,#182b49,#0d172b);border:1px solid #78a9d866;font-size:11px}
@@ -53,3 +53,7 @@ button:focus-visible{outline:2px solid #b9f1ff;outline-offset:4px}
 .guard{height:3px;margin-top:3px;opacity:.82}
 .guard i{background:linear-gradient(90deg,#f5cf72,#fff0b0);box-shadow:0 0 8px #f5cf7266}
 .right .guard i{margin-left:auto;background:linear-gradient(90deg,#f2a86d,#ffe1a0)}
+
+.actions button:disabled{opacity:.58;filter:grayscale(.55) brightness(.72)}
+.actions button[data-cooldown]:not([data-cooldown=""]){border-color:#f5d48b}
+.actions button[data-cooldown]:not([data-cooldown=""]):after{content:attr(data-cooldown);position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:rgba(4,9,18,.72);color:#ffe7a8;font-size:10px;font-weight:1000;letter-spacing:.02em}

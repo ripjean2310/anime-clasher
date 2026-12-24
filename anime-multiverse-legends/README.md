@@ -6,7 +6,7 @@ Independent crossover anime combat prototype. Built with JavaScript modules and 
 - Four distinct stylized procedural fighter rigs: Gojo, Sukuna, Luffy Gear Fifth-inspired version, and Goku.
 - Three-character strike team selection, live opponent team, AI, character rotation and automatic KO handoff.
 - Four action-card classes per character, energy costs, cooldowns, support effects, ultimate meter, delayed HP and hitstop.
-- Perfect Vanish, cover-entry protection, responsive battle HUD, mobile touch movement and desktop hotkeys.
+- Perfect Vanish, forward dash with cooldown, cover-entry protection, responsive battle HUD, mobile touch movement and desktop hotkeys (WASD, 1–4 cards, Q switch, K guard, Space Vanish, L dash, U ultimate).
 - Summon prototype with x1/x10 pulls, transparent rates, pity, local test wallet and history state.
 
 ## Run

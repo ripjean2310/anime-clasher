@@ -88,8 +88,8 @@ async function loadAssets(){
  scene.add(gojo.root,sukuna.root);
  gojo.root.position.set(-3,gojo.meta.groundOffset||0,0);sukuna.root.position.set(3,sukuna.meta.groundOffset||0,0);
  gojo.root.rotation.y=Math.PI/2;sukuna.root.rotation.y=-Math.PI/2;
- gojoFighter=new Combatant('gojo',gojo,new THREE.Vector3(-3,0,0),'blue');
- sukunaFighter=new Combatant('sukuna',sukuna,new THREE.Vector3(3,0,0),'red');
+ gojoFighter=new Combatant('gojo',gojo,new THREE.Vector3(-3,gojo.meta.groundOffset||0,0),'blue');
+ sukunaFighter=new Combatant('sukuna',sukuna,new THREE.Vector3(3,sukuna.meta.groundOffset||0,0),'red');
  combat=new CombatSystem(vfx,cameraRig,handleCombatEvent);
  combat.setFighters(selectedCharacter==='gojo'?gojoFighter:sukunaFighter,selectedCharacter==='gojo'?sukunaFighter:gojoFighter);
  refreshCharacterControls();
@@ -269,7 +269,7 @@ document.querySelector('#start').addEventListener('click',async()=>{
  try{await audio.unlock();}catch(error){console.warn('Audio unlock failed; continuing without sound.',error);}
  started=true;document.querySelector('#loading').classList.add('hidden');
 });
-document.querySelector('#rematch').addEventListener('click',()=>{document.querySelector('#result').classList.add('hidden');combat=new CombatSystem(vfx,cameraRig,handleCombatEvent);combat.setFighters(selectedCharacter==='gojo'?gojoFighter:sukunaFighter,selectedCharacter==='gojo'?sukunaFighter:gojoFighter);for(const f of combat.fighters){f.hp=1000;f.ce=100;f.guard=100;f.state='Neutral';f.move=null;f.cooldowns={};f.buffer=[];f.stunTimer=0;f.knockdownTimer=0;f.getUpTimer=0;f.invulnerable=0;f.parryTimer=0;f.domainClash=null;f.root.position.set(f.id===combat.fighters[0].id?-3:3,0,0);}started=true;});
+document.querySelector('#rematch').addEventListener('click',()=>{document.querySelector('#result').classList.add('hidden');combat=new CombatSystem(vfx,cameraRig,handleCombatEvent);combat.setFighters(selectedCharacter==='gojo'?gojoFighter:sukunaFighter,selectedCharacter==='gojo'?sukunaFighter:gojoFighter);for(const f of combat.fighters){f.hp=1000;f.ce=100;f.guard=100;f.state='Neutral';f.move=null;f.cooldowns={};f.buffer=[];f.stunTimer=0;f.knockdownTimer=0;f.getUpTimer=0;f.invulnerable=0;f.parryTimer=0;f.domainClash=null;f.root.position.set(f.id===combat.fighters[0].id?-3:3,f.asset.meta?.groundOffset||0,0);}started=true;});
 function refreshCharacterControls(){
  const gojoButton=document.querySelector('#select-gojo'),sukunaButton=document.querySelector('#select-sukuna');
  if(!gojoButton||!sukunaButton)return;

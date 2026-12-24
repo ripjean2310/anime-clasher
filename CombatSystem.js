@@ -6,7 +6,7 @@ export class Combatant{
   this.id=id;this.asset=asset;this.root=asset.root;this.root.position.copy(spawn);this.team=team;
   this.hp=1000;this.ce=100;this.guard=100;this.state='Neutral';this.move=null;this.frame=0;this.hitstop=0;
   this.cooldowns={};this.buffer=[];this.combo=0;this.comboTimer=0;this.invulnerable=0;
-  this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.attackSequence=0;this.lightChainIndex=0;this.lightChainTimer=0;this.dashTimer=0;this.dashCooldown=0;this.dashDirection=new THREE.Vector3();
+  this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.knockdownTimer=0;this.getUpTimer=0;this.attackSequence=0;this.lightChainIndex=0;this.lightChainTimer=0;this.dashTimer=0;this.dashCooldown=0;this.dashDirection=new THREE.Vector3();
  }
  get position(){return this.root.position;}
 }
@@ -69,8 +69,19 @@ export class CombatSystem{
    if(f.move)this.tickMove(f,f===a?b:a,dt);
    if(this.ended)return;
    if(f.invulnerable>0)f.invulnerable=Math.max(0,f.invulnerable-dt);
-   if(f.stunTimer>0){f.stunTimer=Math.max(0,f.stunTimer-dt);if(f.stunTimer===0&&!f.move)f.state=f.guardHeld?'Guard':'Neutral';}
-   if(!f.move&&f.stunTimer<=0){
+   if(f.knockdownTimer>0){
+    f.knockdownTimer=Math.max(0,f.knockdownTimer-dt);
+    if(f.knockdownTimer===0&&f.hp>0){f.state='GetUp';f.getUpTimer=.55;this.playClip(f,'GetUp',false);this.onEvent({type:'getUpStart',fighter:f});}
+   }else if(f.state==='GetUp'&&f.getUpTimer>0){
+    f.getUpTimer=Math.max(0,f.getUpTimer-dt);
+    if(f.getUpTimer===0){f.state=f.guardHeld?'Guard':'Neutral';this.onEvent({type:'getUpEnd',fighter:f});}
+   }
+   if(f.stunTimer>0){
+    f.stunTimer=Math.max(0,f.stunTimer-dt);
+    if(f.stunTimer===0&&!f.move&&f.state!=='Knockdown'&&f.state!=='GetUp')f.state=f.guardHeld?'Guard':'Neutral';
+   }
+   const canAct=!f.move&&f.stunTimer<=0&&f.knockdownTimer<=0&&f.getUpTimer<=0&&f.state!=='Knockdown'&&f.state!=='GetUp';
+   if(canAct){
     f.state=f.guardHeld?'Guard':'Neutral';
     if(f.buffer.length&&!f.guardHeld){const queued=f.buffer.shift();this.request(f,queued.moveName);}
    }
@@ -108,12 +119,17 @@ export class CombatSystem{
     if(guarding)target.guard=Math.max(0,target.guard-guardCost);
     if(guardBreak)target.guardHeld=false;
     const damage=blocked?Math.max(1,d.damage*.08):d.damage;
-    target.hp=Math.max(0,target.hp-damage);target.state=blocked?'Blockstun':'Hitstun';this.playClip(target,blocked?'Guard':'HitHeavy',false);
+    const knockdown=!blocked&&(guardBreak||['red','purple','cleave'].includes(m.name)||(m.name==='light'&&f.lightChainIndex===3));
+    target.hp=Math.max(0,target.hp-damage);
+    target.state=blocked?'Blockstun':knockdown?'Knockdown':'Hitstun';
+    const reactionClip=blocked?'Guard':knockdown?'Knockdown':(['light','dismantle'].includes(m.name)?'HitLight':'HitHeavy');
+    this.playClip(target,reactionClip,false);
     const stop=blocked ? 0.045 : d.hitstop;this.globalHitstop=Math.max(this.globalHitstop,stop);
-    target.stunTimer=blocked ? 0.16 : guardBreak ? 0.78 : 0.32;
+    target.knockdownTimer=knockdown?.62:0;target.getUpTimer=0;
+    target.stunTimer=blocked ? 0.16 : knockdown ? 1.17 : 0.32;
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
     target.position.addScaledVector(away,blocked ? 0.12 : guardBreak ? 0.08 : (d.knockback||.6)*0.12);
-    target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : 0.18;
+    target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : knockdown ? .42 : 0.18;
     f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'dismantle'})[m.name];
     if(vfxName){
@@ -123,7 +139,7 @@ export class CombatSystem{
     }
     this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,.08,0)),new THREE.Vector3(0,1,0));
     this.cameraRig.impact(blocked ? 0.45 : guardBreak ? 1.5 : 1.2);
-    this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked,guardBreak});
+    this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked,guardBreak,knockdown});
     if(target.hp<=0)this.finish(f);
    }
   }else if(m.frame<=d.startup+d.active+d.recovery)f.state='Recovery';

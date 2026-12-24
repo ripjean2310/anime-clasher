@@ -30,7 +30,7 @@ const purpleFragment = `
 uniform float uTime; uniform float uStrength; varying vec2 vUv;
 void main(){
  vec2 p=vUv-.5; float r=length(p);
- float band=exp(-abs(p.x+.12*sin(p.y*12.0+uTime*3.0))*.0-abs(r-.24)*30.0);
+ float band=exp(-abs(p.x+.12*sin(p.y*12.0+uTime*3.0))*42.0)*smoothstep(.52,.06,abs(p.y));
  float core=1.0-smoothstep(.015,.29,r);
  float split=smoothstep(-.04,.04,p.x+.035*sin(p.y*18.0-uTime*2.0));
  vec3 c=mix(vec3(.08,.42,1.0),vec3(.72,.16,1.0),split);

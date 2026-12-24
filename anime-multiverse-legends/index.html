@@ -12,11 +12,11 @@
 <body>
 <main id="game">
   <canvas id="arena"></canvas>
-  <div class="grain"></div>
+  <div class="grain"></div><div class="impact-flash" id="impact-flash"></div>
   <header class="battle-hud">
-    <section class="fighter-hud player-hud"><div class="fighter-name"><span id="player-label">GOJO SATORU</span><small id="player-tag">SPECIAL GRADE</small></div><div class="health-track"><i id="player-hp"></i><b id="player-delayed"></b></div><div class="resource-row"><span>ENERGY</span><div class="energy-track"><i id="player-energy"></i></div><span id="player-energy-text">100</span></div><div class="team-pips" id="player-pips"></div></section>
+    <section class="fighter-hud player-hud"><div class="fighter-name"><span id="player-label">GOJO SATORU</span><small id="player-tag">SPECIAL GRADE</small></div><div class="health-track"><i id="player-hp"></i><b id="player-delayed"></b></div><div class="resource-row"><span>ENERGY</span><div class="energy-track"><i id="player-energy"></i></div><span id="player-energy-text">100</span></div><div class="resource-row guard-row"><span>GUARD</span><div class="energy-track"><i id="player-guard"></i></div></div><div class="team-pips" id="player-pips"></div></section>
     <div class="match-clock"><span>ARENA</span><strong id="timer">180</strong><small>RANKED MATCH</small></div>
-    <section class="fighter-hud enemy-hud"><div class="fighter-name"><small id="enemy-tag">CURSE KING</small><span id="enemy-label">RYOMEN SUKUNA</span></div><div class="health-track"><i id="enemy-hp"></i><b id="enemy-delayed"></b></div><div class="resource-row"><span>ENERGY</span><div class="energy-track"><i id="enemy-energy"></i></div><span id="enemy-energy-text">100</span></div><div class="team-pips enemy-pips" id="enemy-pips"></div></section>
+    <section class="fighter-hud enemy-hud"><div class="fighter-name"><small id="enemy-tag">CURSE KING</small><span id="enemy-label">RYOMEN SUKUNA</span></div><div class="health-track"><i id="enemy-hp"></i><b id="enemy-delayed"></b></div><div class="resource-row"><span>ENERGY</span><div class="energy-track"><i id="enemy-energy"></i></div><span id="enemy-energy-text">100</span></div><div class="resource-row guard-row"><span>GUARD</span><div class="energy-track"><i id="enemy-guard"></i></div></div><div class="team-pips enemy-pips" id="enemy-pips"></div></section>
   </header>
   <div class="battle-callout" id="callout"></div>
   <div class="combo-readout" id="combo"></div>

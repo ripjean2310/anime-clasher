@@ -4,3 +4,8 @@
 @media(max-height:520px) and (orientation:landscape){.battle-hud{top:6px}.fighter-hud{padding:5px 9px}.health-track{margin-top:4px;height:9px}.resource-row{margin-top:3px}.team-pips{margin-top:3px}.combat-controls{bottom:6px}.action-card,.ultimate-button{height:53px}.switch-row{margin-bottom:4px}.touch-move{bottom:6px}.top-actions{top:63px}}
 
 .utility-button.guarding{border-color:#f4d78c;background:#46351b;color:#fff0c2;box-shadow:0 0 16px #f0ce7455}
+
+.guard-row{margin-top:4px}.guard-row .energy-track i{background:linear-gradient(90deg,#d4a75b,#fff0b0)}.enemy-hud .guard-row .energy-track i{background:linear-gradient(90deg,#c47b56,#ffe2a4)}
+.impact-flash{position:absolute;z-index:8;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 48%,rgba(229,248,255,.55),rgba(255,255,255,0) 62%);mix-blend-mode:screen}
+.impact-flash.active{animation:impact-frame .12s steps(2,end)}@keyframes impact-frame{0%{opacity:.72}45%{opacity:.08}100%{opacity:0}}
+@media(max-width:720px){.guard-row{margin-top:2px}.guard-row .resource-row{font-size:6px}}

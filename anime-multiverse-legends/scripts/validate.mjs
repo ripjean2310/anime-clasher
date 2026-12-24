@@ -4,7 +4,7 @@ import {SummonEngine,SUMMON_RATES} from '../SummonEngine.js';
 const root=new URL('../',import.meta.url);
 const read=p=>fs.readFileSync(new URL(p,root),'utf8');
 const html=read('index.html'),main=read('main.js'),combat=read('CombatEngine.js'),roster=read('CharacterRoster.js'),summons=read('SummonEngine.js'),css=read('style.css');
-for(const id of ['arena','main-menu','roster-grid','team-slots','start-battle','card-hand','vanish','switch','guard','ultimate','result-screen','summon-screen'])assert.match(html,new RegExp('id="'+id+'"'),'Missing DOM id '+id);
+for(const id of ['arena','main-menu','roster-grid','team-slots','start-battle','card-hand','vanish','switch','guard','ultimate','player-guard','enemy-guard','impact-flash','result-screen','summon-screen'])assert.match(html,new RegExp('id="'+id+'"'),'Missing DOM id '+id);
 for(const token of ['new CombatEngine','engine.useCard','engine.useUltimate','engine.vanish','switchPlayer','SummonEngine','makeFighter','requestAnimationFrame','updateMovement(dt)','engine.setGuard'])assert.ok(main.includes(token),'Missing runtime integration '+token);
 for(const token of ['setup(playerTeam,enemyTeam)','useCard(index)','resolveHit','launchProjectile','updateProjectiles','ultimateClash','switchPlayer(index)','vanish()','updateAI(dt)','checkKO()','setGuard(f,active)'])assert.ok(combat.includes(token),'Missing combat behavior '+token);
 for(const id of ['gojo','sukuna','luffy','goku'])assert.ok(roster.includes("id:'"+id+"'"),'Missing roster member '+id);

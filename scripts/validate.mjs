@@ -37,8 +37,11 @@ const combat = readFileSync('CombatSystem.js', 'utf8');
 const vfx = readFileSync('VFXSystem.js', 'utf8');
 const characterFactory = readFileSync('CharacterFactory.js', 'utf8');
 const audio = readFileSync('AudioSystem.js', 'utf8');
+const stageImpacts = readFileSync('StageImpactSystem.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
+  [mainSource.includes('stageImpacts.create(e.target.position') && mainSource.includes('stageImpacts.update(dt)') && mainSource.includes('stageImpacts.clear()'), 'Ground impact fractures must spawn on heavy confirmed hits, update every frame and clear on rematch.'],
+  [stageImpacts.includes('RingGeometry') && stageImpacts.includes('TetrahedronGeometry') && stageImpacts.includes('this.limit=mobile?5:9'), 'Arena impact feedback must combine expanding ground fractures and bounded debris.'],
   [html.includes('id="impact-flash"') && html.includes('id="combo-count"') && html.includes('id="round-label"'), 'Fighting HUD must expose impact flash, combo count and round marker.'],
   [mainSource.includes("impactFlash(e.moveName==='light'?'hit':'heavy')") && mainSource.includes('cameraRig.technique(e.moveName)'), 'Confirmed hits and signature techniques must trigger visual impact and camera feedback.'],
   [readFileSync('CameraRig.js','utf8').includes('dashPulse()') && readFileSync('CameraRig.js','utf8').includes('technique(name)'), 'Camera must provide dedicated dash and technique FOV pulses.'],

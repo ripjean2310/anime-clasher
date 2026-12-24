@@ -25,7 +25,7 @@ export class StageImpactSystem{
   const ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),ringMaterial);ring.rotation.x=-Math.PI/2;ring.position.y=.025;group.add(ring);
   const shardMaterial=new THREE.MeshBasicMaterial({color:0xb7c4d7,transparent:true,opacity:0,depthWrite:false});
   const shards=[];
-  for(let i=0;i<14;i++){const mesh=new THREE.Mesh(this.sharedShardGeometry,shardMaterial);mesh.visible=false;group.add(mesh);shards.push(mesh);}
+  for(let i=0;i<14;i++){const mesh=new THREE.Mesh(this.sharedShardGeometry,shardMaterial);mesh.visible=false;mesh.userData.velocity=new THREE.Vector3();group.add(mesh);shards.push(mesh);}
   this.scene.add(group);group.visible=false;
   return {group,lines,lineMaterial,ring,ringMaterial,shards,shardMaterial,active:false,t:0,duration:0,style:null};
  }

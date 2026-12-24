@@ -80,7 +80,7 @@ function handleCombatEvent(e){
  if(e.type==='moveInterrupted'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='roundEnd')domainEnvironment.deactivate();
  if(e.type==='hit'&&e.guardBreak)audio.guardBreak();
- if(e.type==='hit'){if(e.infinityBlock)audio.infinity();else audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=e.guardBreak?'GUARD BREAK':`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`;document.querySelector('#combo').style.opacity='1';clearTimeout(comboHideTimer);comboHideTimer=setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
+ if(e.type==='hit'){if(e.infinityBlock)audio.infinity();else audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=e.infinityBlock?'INFINITY NULLIFIED':e.guardBreak?'GUARD BREAK':e.blocked?'BLOCKED':`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`;document.querySelector('#combo').style.opacity='1';clearTimeout(comboHideTimer);comboHideTimer=setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
  if(e.type==='roundEnd'){document.querySelector('#result-title').textContent=e.winner.id.toUpperCase()+' WINS';document.querySelector('#result').classList.remove('hidden');started=false;}
 }
 function updatePlayer(dt){

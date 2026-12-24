@@ -46,7 +46,7 @@ export class CombatSystem{
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
    if((moveName==='purple'||moveName==='dismantle')&&spawnedEffect){
     this.vfx.setPersistent(spawnedEffect);
-    f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0,hit:false};
+    f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0,hit:false,trailClock:0};
    }
    if(moveName==='purple'||moveName==='domain'){
     this.cameraRig.impact(.45);
@@ -123,6 +123,11 @@ export class CombatSystem{
    const step=Math.min(m.projectile.speed*dt,d.range-m.projectile.distance);
    m.projectile.object.position.addScaledVector(m.projectile.direction,step);
    m.projectile.distance+=step;
+   m.projectile.trailClock=(m.projectile.trailClock||0)+dt;
+   while(m.projectile.trailClock>=.075){
+    m.projectile.trailClock-=.075;
+    this.vfx.spawn(m.name==='purple'?'purpleTrail':'slashTrail',m.projectile.object.position.clone(),m.projectile.direction);
+   }
   }
   if(m.name==='domain'&&m.frame>d.startup&&!m.domainLoopStarted){this.playClip(f,'Domain_Loop',true);m.domainLoopStarted=true;}
   if(m.frame<=d.startup)f.state='Startup';

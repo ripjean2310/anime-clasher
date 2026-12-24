@@ -85,3 +85,13 @@ El entorno de respaldo ya no es un círculo con pilares: `StageBuilder.js` const
 - Fighters use a small separation constraint to prevent character rigs overlapping during close-range movement.
 - The VFX manager limits simultaneously active effects and caches spinning objects, reducing per-frame traversal and runaway effect buildup on mobile hardware.
 - Domain environment materials are blended during activation and restoration; initialization captures the original scene and light state before transitions begin.
+
+## Combat fidelity pass
+
+- Gojo's Infinity now automatically nullifies eligible incoming techniques while consuming cursed energy and entering a short recharge window. Domain sure-hit effects and Hollow Purple bypass this passive defense; manual guard remains separate.
+- Gojo's Unlimited Void uses its own blue-white sure-hit pulse instead of Sukuna's slash impact visual. The arena transition is restored when the caster is interrupted or the round ends.
+- Hollow Purple and Sukuna's Dismantle travel through the arena as projectiles and resolve collision against the moving opponent rather than applying a full-range instant hit.
+- Confirmed hits interrupt the defender's current action, clear stale buffered inputs, apply recovery and technique cooldowns, and trigger a distinct gold guard-break burst when defense is exhausted.
+- Combat simulation stops immediately on round end while victory animation continues to render.
+- Gojo's Infinity state is surfaced in the HUD; blocked hits and nullified techniques have distinct combat feedback and audio.
+- The domain environment caches its animated objects instead of traversing the full shrine scene every frame.

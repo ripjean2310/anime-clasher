@@ -55,7 +55,7 @@ export class CombatSystem{
   if(this.globalHitstop>0){this.globalHitstop=Math.max(0,this.globalHitstop-dt);for(const f of this.fighters)f.hitstop=this.globalHitstop;return;}
   this.time=Math.max(0,this.time-dt);
   for(const f of this.fighters){
-   f.ce=Math.min(100,f.ce+dt*2.6);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
+   f.ce=Math.min(100,f.ce+dt*2.6);if(!f.guardHeld&&f.stunTimer<=0)f.guard=Math.min(100,f.guard+dt*17);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
    for(const entry of f.buffer)entry.expires-=dt*60;
    f.buffer=f.buffer.filter(entry=>entry.expires>0);
    for(const k of Object.keys(f.cooldowns))f.cooldowns[k]=Math.max(0,f.cooldowns[k]-dt);
@@ -91,7 +91,7 @@ export class CombatSystem{
     target.stunTimer=blocked?.16:.32;
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
     target.position.addScaledVector(away,blocked?.12:(d.knockback||.6)*.12);
-    target.invulnerable=blocked?.08:.18;
+    target.invulnerable=blocked?.08:guardBreak?.38:.18;
     f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'dismantle'})[m.name];
     if(vfxName){

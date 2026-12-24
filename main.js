@@ -124,9 +124,14 @@ function updatePlayer(dt){
   if(!enemy.move){
    enemy.aiGuardTimer=Math.max(0,(enemy.aiGuardTimer||0)-dt);
    if(enemy.aiGuardTimer===0)enemy.guardHeld=false;
-   if(p.move&&p.move.frame>=Math.max(1,p.move.def.startup*.72)&&p.move.frame<=p.move.def.startup+p.move.def.active&&dist<Math.min(p.move.def.range,7)&&!enemy.guardHeld){
-    const guardChance=enemy.id==='gojo' ? 0.64 : 0.48;
-    if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=.22+Math.random()*.2;}
+   const incoming=p.move;
+   const impactInFrames=incoming?incoming.def.startup-incoming.frame:Infinity;
+   const threatRange=incoming?Math.min(incoming.def.range,incoming.projectile?12:7):0;
+   const reactionWindow=enemy.hp<280?14:10;
+   const telegraphed=incoming&&incoming.frame<=incoming.def.startup+incoming.def.active&&impactInFrames<=reactionWindow&&dist<threatRange;
+   if(telegraphed&&!enemy.guardHeld){
+    const guardChance=(enemy.id==='gojo' ? 0.68 : 0.54)+(enemy.hp<280?0.12:0);
+    if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=Math.max(.16,Math.max(0,impactInFrames)/60+.12);}
    }
    if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);loader.play(enemy.asset,'Run',{fade:.2});}
    else if(enemy.guardHeld)loader.play(enemy.asset,'Guard',{fade:.12});

@@ -62,3 +62,7 @@ La sintaxis de los módulos JavaScript se ha comprobado después de estos cambio
 - Validación automatizada de sintaxis, selectores DOM y controles táctiles en GitHub Actions.
 
 La validación está configurada en GitHub Actions; todavía no hay una ejecución confirmada del workflow en esta revisión. La comprobación estática de sintaxis realizada durante el desarrollo no sustituye las pruebas de juego real en Safari/iPhone.
+
+## Escenario Shinjuku
+
+El entorno de respaldo ya no es un círculo con pilares: `StageBuilder.js` construye una intersección urbana destruida con edificios perimetrales, ventanas instanciadas, escombros, barreras, farolas, marcas de carretera y grietas. El escenario GLB de producción sigue teniendo prioridad y oculta el entorno de respaldo cuando carga correctamente.

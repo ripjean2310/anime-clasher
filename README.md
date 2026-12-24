@@ -32,3 +32,17 @@ No se ha compilado en Safari/iPhone desde este entorno ni se han validado los GL
 ## Estado de esta revisión
 
 Esta revisión refuerza el hitstop global (incluye pausa de movimiento y mixers), estados de guardia y stun, daño/knockback, animaciones de impacto, órbita de cámara con arrastre y lectura inmediata de acciones de teclado. Sigue siendo una base de desarrollo: no contiene los GLB reales de Gojo/Sukuna ni se ha validado todavía en Safari iOS.
+
+## Sistemas añadidos en esta iteración
+
+- Selección previa entre Gojo y Sukuna; el personaje no elegido pasa a ser controlado por la IA.
+- Mapeo de técnicas por personaje: Blue/Red/Purple/Unlimited Void para Gojo y Dismantle/Cleave/Malevolent Shrine para Sukuna.
+- Expansiones de dominio diferenciadas visualmente y con pulsos de daño repetidos durante la ventana activa.
+- Medidor de guardia, regeneración, daño reducido al bloquear y ruptura de guardia.
+- Indicadores de cooldown y energía en los botones táctiles.
+- Simulación de combate a paso fijo de 60 Hz para reducir variaciones por caídas de FPS.
+- Tratamiento toon/cel-shading y rim light aplicado a materiales GLTF compatibles.
+- Carga opcional del escenario GLB de Shinjuku; el entorno temporal solo se usa como fallback.
+- Ambiente sonoro procedural, botón de silencio y señal de ruptura de guardia.
+
+La sintaxis de los módulos JavaScript se ha comprobado después de estos cambios. Esto no sustituye una prueba de ejecución WebGL en Safari: los GLB reales siguen siendo necesarios para iniciar el combate y validar animaciones/materiales en el dispositivo.

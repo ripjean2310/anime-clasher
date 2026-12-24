@@ -138,12 +138,14 @@ export class CombatSystem{
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&((target.guardHeld&&target.guard>0&&target.stunTimer<=0)||infinityBlock);
-    const guardCost=Math.max(8,d.damage*.16);
+    const comboScale=Math.max(.58,1-f.combo*.055);
+    const scaledDamage=d.damage*comboScale;
+    const guardCost=Math.max(8,scaledDamage*.16);
     const guardBreak=guarding&&!infinityBlock&&target.guard<=guardCost;
     const blocked=guarding&&!guardBreak;
     if(guarding&&!infinityBlock)target.guard=Math.max(0,target.guard-guardCost);
     if(guardBreak)target.guardHeld=false;
-    const damage=infinityBlock?0:blocked?Math.max(1,d.damage*.08):d.damage;
+    const damage=infinityBlock?0:blocked?Math.max(1,scaledDamage*.08):scaledDamage;
     const knockdown=!blocked&&(guardBreak||['red','purple','cleave'].includes(m.name)||(m.name==='light'&&f.lightChainIndex===3));
     target.hp=Math.max(0,target.hp-damage);
     // A confirmed hit interrupts the defender's current action and clears stale buffered inputs.

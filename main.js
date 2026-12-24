@@ -113,14 +113,30 @@ function updatePlayer(dt){
  if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Blockstun'&&enemy.state!=='Knockdown'&&enemy.state!=='GetUp'&&enemy.knockdownTimer<=0&&enemy.getUpTimer<=0&&enemy.stunTimer<=0){
   enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
   enemy.aiClock=(enemy.aiClock||0)-dt;
-  if(enemy.aiClock<=0){enemy.aiClock=rand(.25,.75);if(dist<2.6&&Math.random()<.55)combat.request(enemy,'light');
-   else if(enemy.id==='sukuna'&&dist<9&&Math.random()<.25)combat.request(enemy,'dismantle');
-   else if(enemy.id==='sukuna'&&dist<5&&Math.random()<.16)combat.request(enemy,'cleave');
-   else if(enemy.id==='gojo'&&dist<10&&Math.random()<.18)combat.request(enemy,'blue');
-   else if(enemy.id==='gojo'&&dist<8&&Math.random()<.10)combat.request(enemy,'red');
-   else if(enemy.id==='gojo'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');
-   else if(enemy.id==='gojo'&&dist<16&&enemy.ce>=55&&Math.random()<.025)combat.request(enemy,'purple');
-   else if(enemy.id==='sukuna'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');}
+  if(enemy.aiClock<=0){
+   enemy.aiClock=rand(.22,.38);
+   const punishWindow=p.state==='Recovery'||p.state==='Blockstun'||p.state==='GetUp';
+   const lowPlayer=p.hp<320,lowEnemy=enemy.hp<320;
+   const ready=name=>(enemy.cooldowns[name]||0)<=0&&enemy.ce>=CONFIG.moves[name].cost;
+   const candidates=[];
+   const add=(name,score,maxRange,minRange=0)=>{if(ready(name)&&dist<=maxRange&&dist>=minRange)candidates.push({name,score:score+(Math.random()-.5)*.12});};
+   if(dist<=2.8)add('light',2.25+(punishWindow?.75:0)+(p.guardHeld?-.5:0),2.8);
+   if(enemy.id==='gojo'){
+    add('blue',1.25+(dist>3.2?.65:0)+(punishWindow?.35:0),10,2.2);
+    add('red',1.1+(dist<5?.35:0)+(p.guardHeld?-.25:0),8,2.8);
+    add('purple',.55+(p.hp<420?1.15:0)+(punishWindow?.5:0),15,5.5);
+   }else{
+    add('dismantle',1.35+(dist>4?.45:0)+(punishWindow?.35:0),9,2.4);
+    add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);
+   }
+   if(ready('domain')&&dist<13&&enemy.ce>=78&&((lowPlayer&&p.hp<500)||lowEnemy||punishWindow)){
+    candidates.push({name:'domain',score:1.05+(lowPlayer?.55:0)+(punishWindow?.35:0)+(Math.random()-.5)*.08});
+   }
+   candidates.sort((a,b)=>b.score-a.score);
+   const best=candidates[0];
+   const aggression=enemy.hp<250?.82:.68;
+   if(best&&Math.random()<aggression&&best.score>1.35)combat.request(enemy,best.name);
+  }
   if(!enemy.move){
    enemy.aiGuardTimer=Math.max(0,(enemy.aiGuardTimer||0)-dt);
    if(enemy.aiGuardTimer===0)enemy.guardHeld=false;

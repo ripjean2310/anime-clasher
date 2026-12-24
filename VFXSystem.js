@@ -180,5 +180,7 @@ export class VFXSystem{
  disposeEffect(e){
   this.scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh||o.isPoints){if(o.geometry!==this.sharedSphere)o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material!==this.blue&&o.material!==this.red&&o.material!==this.purple)o.material?.dispose();}});
  }
+ setPersistent(group){const effect=this.effects.find(item=>item.group===group);if(effect)effect.duration=Infinity;return !!effect;}
+ remove(group){const index=this.effects.findIndex(item=>item.group===group);if(index<0)return false;this.disposeEffect(this.effects[index]);this.effects.splice(index,1);return true;}
  clear(){for(const e of this.effects)this.disposeEffect(e);this.effects.length=0;}
 }

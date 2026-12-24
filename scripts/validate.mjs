@@ -41,13 +41,13 @@ const inputInvariants = [
   [input.includes("document.addEventListener('visibilitychange'") && input.includes('if (document.hidden) this.releaseAll()'), 'Hiding the page must release all held mobile and keyboard inputs.'],
   [input.includes("window.addEventListener('pagehide', () => this.releaseAll())") && input.includes("window.addEventListener('blur', () => this.releaseAll())"), 'Page hide and window blur must release held inputs.'],
   [input.includes("stick.addEventListener('lostpointercapture', releaseStick)") && input.includes("btn.addEventListener('lostpointercapture', e => release(e))"), 'Lost pointer capture must release joystick and action buttons.'],
-  [(input.match(/if \(activePointer !== null\) return;/g) || []).length >= 2, 'Joystick/action controls must reject a second simultaneous pointer.'],
+  [input.includes('if (stickPointer !== null) return;') && input.includes('if (activePointer !== null) return;'), 'Joystick/action controls must reject a second simultaneous pointer.'],
   [input.includes("this.actions.push({ type: 'guard', down: false })") && input.includes('this.actions.length = 0'), 'Input reset must clear stale actions and neutralize guard.']
 ];
 for (const [ok, message] of inputInvariants) {
   if (!ok) {
     failed = true;
-    process.stderr.write(`Input lifecycle invariant failed: ${message}\\n`);
+    process.stderr.write(`Input lifecycle invariant failed: ${message}\n`);
   }
 }
 const invariants = [
@@ -72,5 +72,5 @@ for (const [ok, message] of invariants) {
     process.stderr.write(`Combat/VFX invariant failed: ${message}\n`);
   }
 }
-if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants.\n`);
+if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions, ${invariants.length} combat/VFX invariants and ${inputInvariants.length} input lifecycle invariants.\n`);
 process.exitCode = failed ? 1 : 0;

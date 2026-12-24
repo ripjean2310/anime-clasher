@@ -44,7 +44,7 @@ export class CombatSystem{
    const origin=moveName==='domain'?f.position.clone().add(new THREE.Vector3(0,.08,0)):this.socketPosition(f,'Socket_Hand_R',1.45);
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
-   if((moveName==='purple'||moveName==='dismantle')&&spawnedEffect){
+   if(['blue','red','purple','dismantle'].includes(moveName)&&spawnedEffect){
     this.vfx.setPersistent(spawnedEffect);
     f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0,hit:false,trailClock:0,previousPosition:origin.clone()};
    }
@@ -109,7 +109,7 @@ export class CombatSystem{
   const forwardDistance=facing.dot(toward);
   const lateralDistance=Math.abs(facing.x*toward.z-facing.z*toward.x);
   if(moveName==='domain')return toward.length()<=def.range;
-  if((moveName==='purple'||moveName==='dismantle')&&f.move?.projectile){
+  if(['blue','red','purple','dismantle'].includes(moveName)&&f.move?.projectile){
    const projectile=f.move.projectile;
    const projectileTarget=target.position.clone().add(new THREE.Vector3(0,1.25,0));
    const start=projectile.previousPosition||projectile.object.position;
@@ -126,7 +126,7 @@ export class CombatSystem{
  }
  tickMove(f,target,dt){
   const m=f.move;m.frame+=dt*60;const d=m.def;
-  if((m.name==='purple'||m.name==='dismantle')&&m.projectile&&!m.projectile.hit&&m.frame>d.startup&&m.projectile.distance<d.range){
+  if(['blue','red','purple','dismantle'].includes(m.name)&&m.projectile&&!m.projectile.hit&&m.frame>d.startup&&m.projectile.distance<d.range){
    const step=Math.min(m.projectile.speed*dt,d.range-m.projectile.distance);
    m.projectile.previousPosition.copy(m.projectile.object.position);
    m.projectile.object.position.addScaledVector(m.projectile.direction,step);
@@ -136,7 +136,8 @@ export class CombatSystem{
    let emitted=0;
    while(m.projectile.trailClock>=.075&&emitted<2){
     m.projectile.trailClock-=.075;emitted++;
-    this.vfx.spawn(m.name==='purple'?'purpleTrail':'slashTrail',m.projectile.object.position.clone(),m.projectile.direction);
+    const trailType=m.name==='purple'?'purpleTrail':m.name==='blue'?'blueTrail':m.name==='red'?'redTrail':'slashTrail';
+    this.vfx.spawn(trailType,m.projectile.object.position.clone(),m.projectile.direction);
    }
    if(emitted===2&&m.projectile.trailClock>.15)m.projectile.trailClock=.075;
   }
@@ -150,7 +151,7 @@ export class CombatSystem{
    const canHit=insideHitbox && notHit && target.invulnerable<=0;
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
-    if((m.name==='purple'||m.name==='dismantle')&&m.projectile){m.projectile.hit=true;this.vfx.remove(m.projectile.object);}
+    if(m.projectile){m.projectile.hit=true;this.vfx.remove(m.projectile.object);}
     const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0;
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
@@ -186,7 +187,7 @@ export class CombatSystem{
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
     if(m.name==='blue'&&!blocked&&!guardBreak){
      // Blue compresses distance and drags the opponent toward the attraction core.
-     target.position.addScaledVector(away,-Math.min(1.2,(d.knockback||.6)*.17));
+     target.position.addScaledVector(away,-Math.min(1.8,(d.knockback||.6)*.26));
     }else{
      target.position.addScaledVector(away,blocked ? 0.12 : guardBreak ? 0.08 : (d.knockback||.6)*0.12);
     }

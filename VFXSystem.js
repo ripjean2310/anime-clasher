@@ -171,7 +171,7 @@ export class VFXSystem{
   if(this.effects.length>=this.maxEffects){
    // Persistent projectiles must not be evicted by cosmetic bursts.
    const disposable=this.effects.findIndex(effect=>Number.isFinite(effect.duration));
-   if(disposable<0)return null;
+   if(disposable<0){this.disposeEffect({group});return null;}
    const [oldest]=this.effects.splice(disposable,1);this.disposeEffect(oldest);
   }
   this.scene.add(group);this.effects.push({group,primary,particles,duration,t:0,type,spinObjects});return group;

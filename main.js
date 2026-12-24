@@ -108,7 +108,7 @@ function updatePlayer(dt){
  p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
  // Lightweight opponent decision layer; both characters still use the same combat command interface.
  const dist=p.position.distanceTo(enemy.position);
- if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Blockstun'&&enemy.state!=='Knockdown'&&enemy.stunTimer<=0){
+ if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Blockstun'&&enemy.state!=='Knockdown'&&enemy.state!=='GetUp'&&enemy.knockdownTimer<=0&&enemy.getUpTimer<=0&&enemy.stunTimer<=0){
   enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
   enemy.aiClock=(enemy.aiClock||0)-dt;
   if(enemy.aiClock<=0){enemy.aiClock=rand(.25,.75);if(dist<2.6&&Math.random()<.55)combat.request(enemy,'light');

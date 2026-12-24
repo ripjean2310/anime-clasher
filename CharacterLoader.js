@@ -51,6 +51,9 @@ export class CharacterLoader {
     const required=requiredClips||[...BASE_REQUIRED,...(CHARACTER_REQUIRED[label]||[])];
     const missing = required.filter(n=>!clips.has(n));
     if(requireRig&&missing.length)throw new Error(label+' no cumple el contrato de animaciones. Faltan: '+missing.join(', '));
+    const sockets={};
+    const socketNames=new Set(['Socket_Hand_R','Socket_Hand_L','Socket_Chest','Socket_Head','Socket_FX_Center']);
+    root.traverse(o=>{if(socketNames.has(o.name))sockets[o.name]=o;});
     const mixer = new THREE.AnimationMixer(root);
     const actions = new Map();
     for(const [name,clip] of clips) actions.set(name,mixer.clipAction(clip));
@@ -62,7 +65,7 @@ export class CharacterLoader {
     const groundOffset=requireRig?-(bounds.min.y-sourceRootY)*normalization:0;
     root.position.y=groundOffset;
     const size=sourceSize.multiplyScalar(normalization);
-    return {root,mixer,actions,clips,missing,meta:{...(gltf.userData||{}),groundOffset,normalization,validation:{meshCount,skinnedMeshes,clipCount:gltf.animations.length,bounds:{x:size.x,y:size.y,z:size.z},sourceBounds:{x:sourceSize.x/normalization,y:sourceSize.y/normalization,z:sourceSize.z/normalization}}}};
+    return {root,mixer,actions,clips,missing,sockets,meta:{...(gltf.userData||{}),groundOffset,normalization,validation:{meshCount,skinnedMeshes,clipCount:gltf.animations.length,bounds:{x:size.x,y:size.y,z:size.z},sourceBounds:{x:sourceSize.x/normalization,y:sourceSize.y/normalization,z:sourceSize.z/normalization}}}};
   }
   play(actor, name, {fade=.12, loop=true}={}){
     const action = actor.actions.get(name);

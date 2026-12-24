@@ -241,9 +241,12 @@ document.querySelector('#start').addEventListener('click',async()=>{
 });
 document.querySelector('#rematch').addEventListener('click',()=>location.reload());
 function refreshCharacterControls(){
- const gojoButton=document.querySelector('#select-gojo'),sukunaButton=document.querySelector('#select-sukuna');
- if(!gojoButton||!sukunaButton)return;
- gojoButton.classList.toggle('selected',selectedCharacter==='gojo');sukunaButton.classList.toggle('selected',selectedCharacter==='sukuna');
+ const slots=document.querySelectorAll('[data-character]');
+ for(const button of slots){
+  const isSelected=button.dataset.character===selectedCharacter;
+  button.classList.toggle('selected',isSelected);
+  button.setAttribute('aria-pressed',String(isSelected));
+ }
  const blue=document.querySelector('[data-action="blue"]'),red=document.querySelector('[data-action="red"]');
  const ultimate=document.querySelector('[data-action="ultimate"]'),domain=document.querySelector('[data-action="domain"]');
  blue.textContent=selectedCharacter==='gojo'?'BLUE':'DISMANTLE';
@@ -251,8 +254,16 @@ function refreshCharacterControls(){
  ultimate.textContent=selectedCharacter==='gojo'?'PURPLE':'DOMAIN';
  domain.style.display=selectedCharacter==='gojo'?'':'none';
 }
-document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';if(combat)combat.setFighters(gojoFighter,sukunaFighter);refreshCharacterControls();}});
-document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';if(combat)combat.setFighters(sukunaFighter,gojoFighter);refreshCharacterControls();}});
+for(const button of document.querySelectorAll('[data-character]')){
+ button.addEventListener('click',()=>{
+  if(started||button.disabled)return;
+  const id=button.dataset.character;
+  if(id!=='gojo'&&id!=='sukuna')return;
+  selectedCharacter=id;
+  if(combat)combat.setFighters(id==='gojo'?gojoFighter:sukunaFighter,id==='gojo'?sukunaFighter:gojoFighter);
+  refreshCharacterControls();
+ });
+}
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resizeRenderer();});

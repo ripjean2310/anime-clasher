@@ -158,7 +158,7 @@ export class CombatSystem{
     const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0&&facingAttack;
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
-    const guarding=m.name!=='domain'&&((target.guardHeld&&target.guard>0&&target.stunTimer<=0)||infinityBlock);
+    const guarding=m.name!=='domain'&&(manualGuardActive||infinityBlock);
     const comboScale=Math.max(.58,1-f.combo*.055);
     const scaledDamage=d.damage*comboScale;
     const guardCost=Math.max(8,scaledDamage*.16);

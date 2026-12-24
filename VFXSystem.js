@@ -64,7 +64,8 @@ export class VFXSystem{
  }
  spawn(type,position,direction=V(0,0,1)){
   const group=new THREE.Group();group.position.copy(position);
-  const dir=direction.clone().normalize();group.quaternion.setFromUnitVectors(V(0,0,1),dir);
+  const dir=direction.clone().normalize();
+  if(['blue','red','purple','dismantle','cleave'].includes(type))group.quaternion.setFromUnitVectors(V(0,0,1),dir);
   let duration=1,particles=null,primary=null;
   if(type==='blue'||type==='red'||type==='purple'){
    const isBlue=type==='blue',isRed=type==='red';

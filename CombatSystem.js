@@ -66,6 +66,7 @@ export class CombatSystem{
   action.reset().fadeIn(.08);action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);action.clampWhenFinished=!loop;action.play();return true;
  }
  clipFor(f,name){
+  if(name==='light')return 'AttackLight_0'+(f.lightChainIndex||1);
   return f.definition.moveClips[name]||'Idle';
  }
  update(dt){

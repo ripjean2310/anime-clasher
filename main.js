@@ -89,7 +89,7 @@ function updatePlayer(dt){
  const axis=input.axis();
  const playerRecovering=p.state==='GetUp'||p.knockdownTimer>0||p.getUpTimer>0;
  if(!p.move&&!p.guardHeld&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
- if(p.dashTimer>0){
+ if(p.dashTimer>0&&!playerRecovering&&p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0){
   const dashNext=p.position.clone().addScaledVector(p.dashDirection,dt*13);
   const fromEnemy=dashNext.clone().sub(enemy.position);fromEnemy.y=0;
   if(fromEnemy.length()<1.15){if(fromEnemy.lengthSq()<.001)fromEnemy.copy(p.dashDirection).negate();dashNext.copy(enemy.position).addScaledVector(fromEnemy.normalize(),1.15);}

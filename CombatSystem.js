@@ -6,7 +6,7 @@ export class Combatant{
   this.id=id;this.asset=asset;this.root=asset.root;this.root.position.copy(spawn);this.team=team;
   this.hp=1000;this.ce=100;this.guard=100;this.state='Neutral';this.move=null;this.frame=0;this.hitstop=0;
   this.cooldowns={};this.buffer=[];this.combo=0;this.comboTimer=0;this.invulnerable=0;
-  this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.attackSequence=0;this.lightChainIndex=0;this.lightChainTimer=0;
+  this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.attackSequence=0;this.lightChainIndex=0;this.lightChainTimer=0;this.dashTimer=0;this.dashDirection=new THREE.Vector3();
  }
  get position(){return this.root.position;}
 }
@@ -60,7 +60,7 @@ export class CombatSystem{
   if(this.globalHitstop>0){this.globalHitstop=Math.max(0,this.globalHitstop-dt);for(const f of this.fighters)f.hitstop=this.globalHitstop;return;}
   this.time=Math.max(0,this.time-dt);
   for(const f of this.fighters){
-   f.ce=Math.min(100,f.ce+dt*2.6);if(!f.guardHeld&&f.stunTimer<=0)f.guard=Math.min(100,f.guard+dt*17);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
+   f.dashTimer=Math.max(0,f.dashTimer-dt);f.ce=Math.min(100,f.ce+dt*2.6);if(!f.guardHeld&&f.stunTimer<=0)f.guard=Math.min(100,f.guard+dt*17);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
    for(const entry of f.buffer)entry.expires-=dt*60;
    f.buffer=f.buffer.filter(entry=>entry.expires>0);
    for(const k of Object.keys(f.cooldowns))f.cooldowns[k]=Math.max(0,f.cooldowns[k]-dt);

@@ -70,7 +70,8 @@ function createPlaceholderAsset(id){
  const box=new THREE.Box3().setFromObject(root);
  return {root,mixer,actions,clips:new Map(),missing:[],sockets:{Socket_Hand_R:socket,Socket_FX_Center:center},meta:{groundOffset:-box.min.y,placeholder:true}};
 }
-\nasync function loadAssets(){
+
+async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
  const results=await Promise.allSettled([
   loader.load(CONFIG.assets.gojo,'GOJO'),
@@ -93,14 +94,17 @@ function createPlaceholderAsset(id){
  combat.setFighters(selectedCharacter==='gojo'?gojoFighter:sukunaFighter,selectedCharacter==='gojo'?sukunaFighter:gojoFighter);
  refreshCharacterControls();
  status.textContent=failures.length?'Combate listo · RIGS PROVISIONALES':'Modelos cargados. Sistema de combate preparado.';
- if(failures.length){errors.innerHTML=failures.join('<br>')+'<br><br>El combate ya puede iniciarse con maniquíes provisionales.';}\n if(gojo.missing.length||sukuna.missing.length){
+ if(failures.length){errors.innerHTML=failures.join('<br>')+'<br><br>El combate ya puede iniciarse con maniquíes provisionales.';}
+ if(gojo.missing.length||sukuna.missing.length){
   errors.innerHTML='Clips base ausentes: '+[...gojo.missing.map(x=>'Gojo/'+x),...sukuna.missing.map(x=>'Sukuna/'+x)].join(', ');
  }
  startBtn.disabled=false;startBtn.textContent='ENTER THE BATTLE';
 }
 function handleCombatEvent(e){
  if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
- if(e.type==='moveStart'&&e.moveName==='domain')domainEnvironment.activate(e.fighter.id);\n if(e.type==='domainClashStart'){document.querySelector('#notice').textContent='DOMAIN CLASH · MASH SPACE';document.querySelector('#notice').style.opacity='1';}\n if(e.type==='domainClashEnd'){document.querySelector('#notice').textContent=e.winner.id.toUpperCase()+' DOMAIN PREVAILS';setTimeout(()=>document.querySelector('#notice').style.opacity='0',1500);}
+ if(e.type==='moveStart'&&e.moveName==='domain')domainEnvironment.activate(e.fighter.id);
+ if(e.type==='domainClashStart'){document.querySelector('#notice').textContent='DOMAIN CLASH · MASH SPACE';document.querySelector('#notice').style.opacity='1';}
+ if(e.type==='domainClashEnd'){document.querySelector('#notice').textContent=e.winner.id.toUpperCase()+' DOMAIN PREVAILS';setTimeout(()=>document.querySelector('#notice').style.opacity='0',1500);}
  if(e.type==='moveEnd'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='moveInterrupted'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='roundEnd')domainEnvironment.deactivate();
@@ -151,7 +155,7 @@ function updatePlayer(dt){
     add('purple',.55+(p.hp<420?1.15:0)+(punishWindow?.5:0),15,5.5);
    }else{
     add('dismantle',1.35+(dist>4?.45:0)+(punishWindow?.35:0),9,2.4);
-    add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);
+    add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);\n    add('fuga',.75+(p.hp<420?1.05:0)+(punishWindow?.45:0),13,4.5);
    }
    if(ready('domain')&&dist<13&&enemy.ce>=78&&((lowPlayer&&p.hp<500)||lowEnemy||punishWindow)){
     candidates.push({name:'domain',score:1.05+(lowPlayer?.55:0)+(punishWindow?.35:0)+(Math.random()-.5)*.08});
@@ -197,7 +201,7 @@ function updatePlayer(dt){
   if(action.type==='blue')combat.request(p,p.id==='gojo'?'blue':'dismantle');
   if(action.type==='red')combat.request(p,p.id==='gojo'?'red':'cleave');
   if(action.type==='ultimate')combat.request(p,p.id==='gojo'?'purple':'fuga');
-  if(action.type==='domain'&&p.id==='gojo')combat.request(p,'domain');
+  if(action.type==='domain')combat.request(p,'domain');
   if(action.type==='dash'&&!playerRecovering&&p.state!=='Hitstun'&&p.state!=='Blockstun'&&!p.move&&p.stunTimer<=0&&p.dashTimer<=0&&p.dashCooldown<=0&&!p.guardHeld){
    audio.dash();
    const forward=enemy.position.clone().sub(p.position);forward.y=0;forward.normalize();
@@ -207,7 +211,8 @@ function updatePlayer(dt){
    p.dashDirection.copy(dashDir.normalize());p.dashTimer=.18;p.dashCooldown=.62;p.invulnerable=.18;
    loader.play(p.asset,'Dash',{fade:.04,loop:false});
   }
-  if(action.type==='dismantle')combat.request(p,'dismantle');\n  if(action.type==='clash')combat.clashTap(p);
+  if(action.type==='dismantle')combat.request(p,'dismantle');
+  if(action.type==='clash')combat.clashTap(p);
   if(action.type==='cleave')combat.request(p,'cleave');
  }
 }
@@ -227,7 +232,8 @@ function updateHud(){
   button.dataset.cooldown=remaining>0?remaining.toFixed(1):lowEnergy?'LOW CE':'';
  }
  const gojoStatus=document.querySelector('#gojo-status');if(gojoStatus)gojoStatus.textContent=gojoF.infinityCooldown>0?'INFINITY RECHARGING':gojoF.ce>=7?'INFINITY READY':'LOW CURSED ENERGY';
- document.querySelector('#timer').textContent=Math.ceil(combat.time);\n if(combat.domainClash){document.querySelector('#notice').textContent='DOMAIN CLASH · SPACE / TAP CLASH';document.querySelector('#notice').style.opacity='1';}
+ document.querySelector('#timer').textContent=Math.ceil(combat.time);
+ if(combat.domainClash){document.querySelector('#notice').textContent='DOMAIN CLASH · SPACE / TAP CLASH';document.querySelector('#notice').style.opacity='1';}
 }
 function animate(now){
  const rawDt=(now-last)/1000,dt=Math.min(rawDt,.1);last=now;

@@ -43,7 +43,7 @@ function additive(color,opacity=1){return new THREE.MeshBasicMaterial({color,tra
 
 export class VFXSystem{
  constructor(scene){
-  this.scene=scene;this.effects=[];
+  this.scene=scene;this.effects=[];this.maxEffects=20;
   this.blue=shaderMaterial(blueFragment);this.red=shaderMaterial(redFragment);this.purple=shaderMaterial(purpleFragment);
   this.sharedSphere=new THREE.SphereGeometry(1,24,16);
  }
@@ -135,12 +135,14 @@ export class VFXSystem{
    particles=this.addParticles(group,tint,100,7,1.2);duration=4.8;
   }
   if(!primary&&!particles&&type!=='domain')return null;
-  this.scene.add(group);this.effects.push({group,primary,particles,duration,t:0,type});return group;
+  const spinObjects=[];group.traverse(o=>{if(o.userData.spin)spinObjects.push(o);});
+  if(this.effects.length>=this.maxEffects){const oldest=this.effects.shift();this.disposeEffect(oldest);}
+  this.scene.add(group);this.effects.push({group,primary,particles,duration,t:0,type,spinObjects});return group;
  }
  update(dt){
   for(let i=this.effects.length-1;i>=0;i--){
    const e=this.effects[i];e.t+=dt;const k=e.t/e.duration;
-   e.group.traverse(o=>{if(o.userData.spin)o.rotation.z+=o.userData.spin*dt;});
+   for(const object of e.spinObjects)object.rotation.z+=object.userData.spin*dt;
    if(e.primary?.material?.uniforms){e.primary.material.uniforms.uTime.value=e.t;e.primary.material.uniforms.uStrength.value=Math.max(0,1-k)*.98;}
    if(e.particles){
     const attr=e.particles.points.geometry.attributes.position;

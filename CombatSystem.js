@@ -129,6 +129,9 @@ export class CombatSystem{
     if(target.move){
      const interrupted=target.move.name;
      target.move=null;
+     target.lightChainIndex=0;target.lightChainTimer=0;
+     const interruptCooldown=interrupted==='purple'?8:interrupted==='domain'?16:['blue','red','cleave'].includes(interrupted)?2.5:interrupted==='dismantle'?1.2:0;
+     if(interruptCooldown)target.cooldowns[interrupted]=Math.max(target.cooldowns[interrupted]||0,interruptCooldown);
      this.onEvent({type:'moveInterrupted',fighter:target,moveName:interrupted,by:f});
     }
     target.buffer.length=0;

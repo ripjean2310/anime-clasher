@@ -25,5 +25,13 @@ for (const id of new Set(selectors)) {
     process.stderr.write(`Missing HTML element referenced by main.js: #${id}\n`);
   }
 }
-if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules and ${new Set(selectors).size} DOM selectors.\n`);
+const actions = new Set([...html.matchAll(/data-action="([^"]+)"/g)].map(match => match[1]));
+const handledActions = new Set([...main.matchAll(/action\.type==='([^']+)'/g)].map(match => match[1]));
+for (const action of actions) {
+  if (!handledActions.has(action)) {
+    failed = true;
+    process.stderr.write(`No main.js handler found for data-action="${action}"\n`);
+  }
+}
+if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors and ${actions.size} touch actions.\n`);
 process.exitCode = failed ? 1 : 0;

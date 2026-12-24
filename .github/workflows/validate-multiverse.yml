@@ -25,5 +25,6 @@ jobs:
           node --check anime-multiverse-legends/CharacterRoster.js
           node --check anime-multiverse-legends/CombatEngine.js
           node --check anime-multiverse-legends/SummonEngine.js
+          node --check anime-multiverse-legends/server/SummonService.mjs
       - name: Validate game systems
         run: npm run validate:multiverse

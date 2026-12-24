@@ -200,6 +200,7 @@ function animate(now){
    combat.update(step);
    if(!frozen)for(const f of combat.fighters)f.asset.mixer.update(step);
    simAccumulator-=step;
+   if(!started||combat.ended){simAccumulator=0;break;}
   }
   vfx.update(dt);cameraRig.update(dt,...combat.fighters.map(f=>f.root));
   updateHud();

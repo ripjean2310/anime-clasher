@@ -33,5 +33,21 @@ for (const action of actions) {
     process.stderr.write(`No main.js handler found for data-action="${action}"\n`);
   }
 }
-if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors and ${actions.size} touch actions.\n`);
+const combat = readFileSync('CombatSystem.js', 'utf8');
+const vfx = readFileSync('VFXSystem.js', 'utf8');
+const invariants = [
+  [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
+  [combat.includes('closest.distanceTo(projectileTarget)'), 'Fast projectiles must use swept collision.'],
+  [combat.includes('emitted<2'), 'Projectile trails must cap emissions after frame stalls.'],
+  [vfx.includes('Number.isFinite(effect.duration)'), 'VFX pressure must preserve persistent projectile effects.'],
+  [vfx.includes('setPersistent(group)'), 'Projectile effects must support explicit persistence.'],
+  [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.']
+];
+for (const [ok, message] of invariants) {
+  if (!ok) {
+    failed = true;
+    process.stderr.write(`Combat/VFX invariant failed: ${message}\n`);
+  }
+}
+if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants.\n`);
 process.exitCode = failed ? 1 : 0;

@@ -77,6 +77,7 @@ function handleCombatEvent(e){
  if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
  if(e.type==='moveStart'&&e.moveName==='domain')domainEnvironment.activate(e.fighter.id);
  if(e.type==='moveEnd'&&e.moveName==='domain')domainEnvironment.deactivate();
+ if(e.type==='moveInterrupted'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='roundEnd')domainEnvironment.deactivate();
  if(e.type==='hit'&&e.guardBreak)audio.guardBreak();
  if(e.type==='hit'){audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=e.guardBreak?'GUARD BREAK':`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`;document.querySelector('#combo').style.opacity='1';clearTimeout(comboHideTimer);comboHideTimer=setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}

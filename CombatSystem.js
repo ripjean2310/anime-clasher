@@ -30,7 +30,12 @@ export class CombatSystem{
   if(chargeType){
    const origin=f.position.clone().add(new THREE.Vector3(0,moveName==='domain'?.08:1.45,0));
    this.vfx.spawn(chargeType,origin,facing);
-   if(moveName==='purple'||moveName==='domain')this.cameraRig.impact(.45);
+   if(moveName==='purple'||moveName==='domain'){
+    this.cameraRig.impact(.45);
+    const cameraPos=f.position.clone().addScaledVector(facing,-6.2).add(new THREE.Vector3(moveName==='domain'?2.2:0,3.4,0));
+    const lookAt=f.position.clone().add(new THREE.Vector3(0,1.35,0));
+    this.cameraRig.playCinematic({position:cameraPos.toArray(),lookAt:lookAt.toArray(),duration:moveName==='domain'?1.35:1.05});
+   }
   }
   this.onEvent({type:'moveStart',fighter:f,moveName});return true;
  }

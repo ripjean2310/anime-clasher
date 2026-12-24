@@ -17,13 +17,52 @@ export function createAnimeFighter(id){
  const torso=bone('Rig_Torso',pelvis,0,.16,0);cap(torso,m.cloth,[0,.31,0],[.37,.52,.24]);sph(torso,m.hi,[0,.58,0],[.38,.22,.24]);mesh(torso,g.cylinder,m.hi,V(0,.73,0),[.28,.12,.28]);cap(torso,m.cloth,[0,.84,0],[.18,.24,.18]);
  if(gojo){box(torso,m.hi, V(-.24,.4,.02),[.12,.48,.28],[0,0,-.22]);box(torso,m.hi,V(.24,.4,.02),[.12,.48,.28],[0,0,.22]);}
  else{box(torso,m.skin,V(0,.43,.22),[.25,.32,.025]);for(let i=0;i<5;i++){box(torso,m.mark,V(-.17,.3+i*.045,.24),[.045,.016,.012],[0,0,-.3]);box(torso,m.mark,V(.17,.3+i*.045,.24),[.045,.016,.012],[0,0,.3]);}}
+
+ // Character-specific silhouette details: Gojo's high collar / blindfold, Sukuna's robes / markings.
+ if(gojo){
+  box(torso,m.cloth,V(0,.82,.13),[.46,.2,.22],[0,0,0]);
+  box(torso,m.hi,V(-.12,.72,.2),[.12,.22,.06],[0,0,-.32]);
+  box(torso,m.hi,V(.12,.72,.2),[.12,.22,.06],[0,0,.32]);
+ }else{
+  box(torso,m.mark,V(0,.12,.255),[.48,.12,.035]);
+  box(torso,m.accent,V(0,.07,.279),[.5,.045,.018]);
+  box(torso,m.hi,V(-.27,.45,.02),[.1,.56,.28],[0,0,-.16]);
+  box(torso,m.hi,V(.27,.45,.02),[.1,.56,.28],[0,0,.16]);
+  for(const side of [-1,1]){
+   box(torso,m.mark,V(side*.22,.53,.17),[.025,.28,.025],[0,0,side*.25]);
+   box(torso,m.mark,V(side*.3,.34,.09),[.022,.2,.025],[0,0,side*-.35]);
+  }
+ }
  const neck=bone('Rig_Neck',torso,0,.78,0);mesh(neck,g.cylinder,m.skin,V(0,.08,0),[.105,.18,.105]);
  const head=bone('Rig_Head',neck,0,.19,0);sph(head,m.skin,[0,.12,0],[.225,.285,.205]);sph(head,m.skin,[0,-.01,.04],[.17,.15,.17]);sph(head,m.skin,[-.22,.12,0],[.045,.07,.05]);sph(head,m.skin,[.22,.12,0],[.045,.07,.05]);sph(head,m.skin,[0,.1,.2],[.03,.04,.03]);
  for(const s of [-1,1]){sph(head,m.mark,[s*.09,.155,.18],[.052,.025,.012]);sph(head,m.eye,[s*.09,.155,.195],[.026,.012,.009]);box(head,m.mark,V(s*.09,.198,.18),[.075,.018,.014],[0,0,s*-.12]);}
- if(gojo){box(head,m.mark,V(0,.16,.204),[.39,.105,.05]);box(head,m.hi,V(0,.16,.232),[.32,.025,.012]);}
- else{for(const s of [-1,1]){box(head,m.mark,V(s*.145,.12,.185),[.018,.12,.012],[0,0,s*.18]);box(head,m.mark,V(s*.09,.04,.196),[.09,.018,.012],[0,0,s*.3]);box(head,m.mark,V(s*.19,.22,.15),[.018,.07,.012],[0,0,s*.35]);}box(head,m.mark,V(0,.27,.175),[.12,.018,.012]);}
+ if(gojo){box(head,m.mark,V(0,.16,.204),[.405,.115,.052]);box(head,m.hi,V(0,.16,.235),[.33,.022,.014]);box(head,m.mark,V(-.205,.16,.035),[.035,.105,.34],[0,0,-.08]);box(head,m.mark,V(.205,.16,.035),[.035,.105,.34],[0,0,.08]);}
+ else{for(const s of [-1,1]){box(head,m.mark,V(s*.145,.12,.185),[.022,.14,.014],[0,0,s*.18]);box(head,m.mark,V(s*.09,.04,.196),[.105,.022,.014],[0,0,s*.3]);box(head,m.mark,V(s*.19,.22,.15),[.022,.08,.014],[0,0,s*.35]);box(head,m.mark,V(s*.055,.25,.178),[.018,.07,.012],[0,0,s*-.28]);}box(head,m.mark,V(0,.27,.175),[.14,.022,.014]);box(head,m.mark,V(0,.08,.205),[.16,.018,.012]);}
  const hair=bone('Rig_Hair',head,0,.31,-.015);sph(hair,m.hair,[0,.01,0],[.235,.18,.215]);
  for(let i=0;i<(gojo?10:12);i++){const a=i/(gojo?10:12)*Math.PI*2;const cone=mesh(hair,new THREE.ConeGeometry(1,1,7),i%3?m.hair:m.hair2,V(Math.cos(a)*.15,.19,Math.sin(a)*.14),[.075,gojo?.3:.27,.075],[Math.sin(a)*.25,0,-Math.cos(a)*.5]);cone.position.y+=.1;}
+
+ // Distinct fringe shapes make the two silhouettes readable even at arena camera distance.
+ const spikeGeo=new THREE.ConeGeometry(1,1,7);
+ if(gojo){
+  for(let i=0;i<7;i++){
+   const x=-.18+i*.06;
+   const spike=mesh(hair,spikeGeo,i%2?m.hair:m.hair2,V(x,.11,.16),[.055,.22,.052],[.42,0,(i-3)*-.12]);
+   spike.position.z+=.025;
+  }
+  for(let i=0;i<5;i++){
+   const x=-.19+i*.095;
+   mesh(hair,spikeGeo,m.hair,V(x,.27,-.015),[.07,.2,.07],[0,0,(i-2)*-.22]);
+  }
+ }else{
+  for(let i=0;i<5;i++){
+   const x=-.17+i*.085;
+   mesh(hair,spikeGeo,i%2?m.hair:m.hair2,V(x,.09,.17),[.06,.19,.055],[.52,0,(i-2)*-.16]);
+  }
+  for(let i=0;i<4;i++){
+   const x=-.18+i*.12;
+   mesh(hair,spikeGeo,m.hair,V(x,.24,-.035),[.075,.16,.07],[0,0,(i-1.5)*-.24]);
+  }
+ }
  const armL=bone('Rig_UpperArm_L',torso,-.42,.62,0),armR=bone('Rig_UpperArm_R',torso,.42,.62,0);
  for(const [s,a] of [[-1,armL],[1,armR]]){cap(a,m.cloth,[0,-.19,0],[.135,.31,.14],[0,0,s*-.18]);sph(a,m.hi,[0,-.37,0],[.14,.15,.14]);const f=bone(s<0?'Rig_Forearm_L':'Rig_Forearm_R',a,0,-.39,0);cap(f,m.cloth,[0,-.19,0],[.115,.29,.12]);sph(f,m.skin,[0,-.39,.015],[.095,.105,.095]);const h=bone(s<0?'Rig_Hand_L':'Rig_Hand_R',f,0,-.43,.025);sph(h,m.skin,[0,0,0],[.09,.105,.065]);for(let j=0;j<4;j++)cap(h,m.skin,[-.055+j*.037,-.095,.015],[.018,.075,.02]);rig[s<0?'Socket_Hand_L':'Socket_Hand_R']=h;if(!gojo)box(f,m.mark,V(0,-.15,.105),[.025,.14,.012],[0,0,s*.3]);}
  const legL=bone('Rig_Thigh_L',pelvis,-.19,-.1,0),legR=bone('Rig_Thigh_R',pelvis,.19,-.1,0);

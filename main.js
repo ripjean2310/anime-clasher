@@ -85,7 +85,10 @@ function updatePlayer(dt){
  const axis=input.axis();
  if(!p.move&&!p.guardHeld&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
  if(p.dashTimer>0){
-  p.position.addScaledVector(p.dashDirection,dt*13);
+  const dashNext=p.position.clone().addScaledVector(p.dashDirection,dt*13);
+  const fromEnemy=dashNext.clone().sub(enemy.position);fromEnemy.y=0;
+  if(fromEnemy.length()<1.15)dashNext.copy(enemy.position).addScaledVector(fromEnemy.normalize(),1.15);
+  p.position.copy(dashNext);
   loader.play(p.asset,'Dash',{fade:.04,loop:false});
  }else if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move&&!p.guardHeld){
   const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
@@ -178,7 +181,11 @@ function animate(now){
  renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(animate);
-document.querySelector('#start').addEventListener('click',async()=>{if(!combat)return;await audio.unlock();started=true;document.querySelector('#loading').classList.add('hidden');});
+document.querySelector('#start').addEventListener('click',async()=>{
+ if(!combat)return;
+ try{await audio.unlock();}catch(error){console.warn('Audio unlock failed; continuing without sound.',error);}
+ started=true;document.querySelector('#loading').classList.add('hidden');
+});
 document.querySelector('#rematch').addEventListener('click',()=>location.reload());
 function refreshCharacterControls(){
  const gojoButton=document.querySelector('#select-gojo'),sukunaButton=document.querySelector('#select-sukuna');

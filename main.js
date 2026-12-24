@@ -5,6 +5,7 @@ import { CharacterLoader } from './CharacterLoader.js';
 import { CameraRig } from './CameraRig.js';
 import { VFXSystem } from './VFXSystem.js';
 import { Combatant, CombatSystem } from './CombatSystem.js';
+import { CombatAI } from './CombatAI.js';
 import { InputController } from './InputController.js';
 import { AudioSystem } from './AudioSystem.js';
 import { buildShinjukuStage } from './StageBuilder.js';
@@ -34,7 +35,7 @@ const domainEnvironment=new DomainEnvironment(scene,{hemi,key,rim,redRim});
 const fallbackStage=buildShinjukuStage();
 scene.add(fallbackStage);
 const atmosphere=new StageAtmosphere(scene);
-function rand(a,b){return a+Math.random()*(b-a);}
+const combatAI = new CombatAI();
 const cameraRig=new CameraRig(camera,new THREE.Vector3());
 const vfx=new VFXSystem(scene);
 const input=new InputController(canvas);
@@ -109,54 +110,7 @@ function updatePlayer(dt){
  if(!playerRecovering&&p.guardHeld&&!p.move&&p.stunTimer<=0)loader.play(p.asset,'Guard',{fade:.12});
  if(!p.move&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
  p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
- // Lightweight opponent decision layer; both characters still use the same combat command interface.
- const dist=p.position.distanceTo(enemy.position);
- if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Blockstun'&&enemy.state!=='Knockdown'&&enemy.state!=='GetUp'&&enemy.knockdownTimer<=0&&enemy.getUpTimer<=0&&enemy.stunTimer<=0){
-  enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
-  enemy.aiClock=(enemy.aiClock||0)-dt;
-  if(enemy.aiClock<=0){
-   enemy.aiClock=rand(.22,.38);
-   const punishWindow=p.state==='Recovery'||p.state==='Blockstun'||p.state==='GetUp';
-   const lowPlayer=p.hp<320,lowEnemy=enemy.hp<320;
-   const ready=name=>(enemy.cooldowns[name]||0)<=0&&enemy.ce>=CONFIG.moves[name].cost;
-   const candidates=[];
-   const add=(name,score,maxRange,minRange=0)=>{if(ready(name)&&dist<=maxRange&&dist>=minRange)candidates.push({name,score:score+(Math.random()-.5)*.12});};
-   if(dist<=2.8)add('light',2.25+(punishWindow?.75:0)+(p.guardHeld?-.5:0),2.8);
-   if(enemy.id==='gojo'){
-    add('blue',1.25+(dist>3.2?.65:0)+(punishWindow?.35:0),10,2.2);
-    add('red',1.1+(dist<5?.35:0)+(p.guardHeld?-.25:0),8,2.8);
-    add('purple',.55+(p.hp<420?1.15:0)+(punishWindow?.5:0),15,5.5);
-   }else{
-    add('dismantle',1.35+(dist>4?.45:0)+(punishWindow?.35:0),9,2.4);
-    add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);
-   }
-   if(ready('domain')&&dist<13&&enemy.ce>=78&&((lowPlayer&&p.hp<500)||lowEnemy||punishWindow)){
-    candidates.push({name:'domain',score:1.05+(lowPlayer?.55:0)+(punishWindow?.35:0)+(Math.random()-.5)*.08});
-   }
-   candidates.sort((a,b)=>b.score-a.score);
-   const best=candidates[0];
-   const aggression=enemy.hp<250?.82:.68;
-   if(best&&Math.random()<aggression&&best.score>1.35)combat.request(enemy,best.name);
-  }
-  if(!enemy.move){
-   enemy.aiGuardTimer=Math.max(0,(enemy.aiGuardTimer||0)-dt);
-   if(enemy.aiGuardTimer===0)enemy.guardHeld=false;
-   const incoming=p.move;
-   const impactInFrames=incoming?incoming.def.startup-incoming.frame:Infinity;
-   const threatRange=incoming?Math.min(incoming.def.range,incoming.projectile?12:7):0;
-   const reactionWindow=enemy.hp<280?14:10;
-   const telegraphed=incoming&&incoming.frame<=incoming.def.startup+incoming.def.active&&impactInFrames<=reactionWindow&&dist<threatRange;
-   if(telegraphed&&!enemy.guardHeld){
-    const guardChance=(enemy.id==='gojo' ? 0.68 : 0.54)+(enemy.hp<280?0.12:0);
-    if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=Math.max(.16,Math.max(0,impactInFrames)/60+.12);}
-   }
-   if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);loader.play(enemy.asset,'Run',{fade:.2});}
-   else if(enemy.guardHeld)loader.play(enemy.asset,'Guard',{fade:.12});
-   else loader.play(enemy.asset,'Idle',{fade:.2});
-   if(dist<2.1&&!enemy.guardHeld&&Math.random()<dt*.7){const away=enemy.position.clone().sub(p.position).normalize();enemy.position.addScaledVector(away,dt*1.2);}
-   enemy.position.x=THREE.MathUtils.clamp(enemy.position.x,-18,18);enemy.position.z=THREE.MathUtils.clamp(enemy.position.z,-13,13);
-  }
- }
+ combatAI.update(p,enemy,dt,combat,loader);
  // Keep both fighters physically separated so movement and dash never stack the character rigs.
  const separation=enemy.position.clone().sub(p.position);separation.y=0;
  const separationDistance=separation.length(),minimumSpacing=1.28;

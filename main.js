@@ -87,9 +87,10 @@ function updatePlayer(dt){
   const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward).normalize();
   const move=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
-  if(move.lengthSq()>0.001){move.normalize();p.position.addScaledVector(move,dt*5.2);p.root.rotation.y=Math.atan2(move.x,move.z);loader.play(p.asset,axis.length()>.7?'Run':'Walk',{fade:.16});}
+  if(move.lengthSq()>0.001){move.normalize();p.position.addScaledVector(move,dt*5.2);loader.play(p.asset,axis.length()>.7?'Run':'Walk',{fade:.16});}
   else if(p.state!=='Guard')loader.play(p.asset,'Idle',{fade:.2});
  }
+ if(!p.move&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
  p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
  // Lightweight opponent decision layer; both characters still use the same combat command interface.
  const dist=p.position.distanceTo(enemy.position);

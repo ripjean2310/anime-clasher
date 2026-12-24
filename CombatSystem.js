@@ -25,6 +25,13 @@ export class CombatSystem{
    return false;
   }
   f.ce-=def.cost;f.move={name:moveName,frame:0,hitSet:new Set(),def,sequence:++f.attackSequence};f.state='Startup';this.playClip(f,this.clipFor(f,moveName),false);
+  const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
+  const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain'})[moveName];
+  if(chargeType){
+   const origin=f.position.clone().add(new THREE.Vector3(0,moveName==='domain'?.08:1.45,0));
+   this.vfx.spawn(chargeType,origin,moveName==='domain'?new THREE.Vector3(0,1,0):facing);
+   if(moveName==='purple'||moveName==='domain')this.cameraRig.impact(.45);
+  }
   this.onEvent({type:'moveStart',fighter:f,moveName});return true;
  }
  playClip(f,name,loop=false){
@@ -79,6 +86,7 @@ export class CombatSystem{
     f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'domain'})[m.name];
     if(vfxName)this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
+    this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,.08,0)),new THREE.Vector3(0,1,0));
     else this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     this.cameraRig.impact(blocked?.45:1.2);
     this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked});

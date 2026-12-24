@@ -7,7 +7,7 @@ export class InputController{
   canvas.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY,pointerId:e.pointerId};});
   window.addEventListener('pointerup',e=>{if(!this.drag||this.drag.pointerId===e.pointerId)this.drag=null;});
   window.addEventListener('pointercancel',()=>{this.drag=null;});
-  window.addEventListener('blur',()=>{this.keys={};this.move.set(0,0);});
+  window.addEventListener('blur',()=>{this.keys={};this.move.set(0,0);this.actions.push({type:'guard',down:false});});
   window.addEventListener('pointermove',e=>{if(this.drag&&this.drag.pointerId===e.pointerId){this.actions.push({type:'orbit',dx:e.clientX-this.drag.x,dy:e.clientY-this.drag.y});this.drag.x=e.clientX;this.drag.y=e.clientY;}});
   const stick=document.getElementById('stick'),nub=stick.querySelector('span');let pid=null;
   stick.addEventListener('pointerdown',e=>{pid=e.pointerId;stick.setPointerCapture(pid);this.updateStick(e,stick,nub);});

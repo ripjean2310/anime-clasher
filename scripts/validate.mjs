@@ -25,6 +25,17 @@ for (const id of new Set(selectors)) {
     process.stderr.write(`Missing HTML element referenced by main.js: #${id}\n`);
   }
 }
+const rosterSlots = [...html.matchAll(/class="roster-slot ([^"]+)"/g)];
+const playableSlots = rosterSlots.filter(match => match[1].includes('playable'));
+const lockedSlots = rosterSlots.filter(match => match[1].includes('locked'));
+if (rosterSlots.length !== 12 || playableSlots.length !== 2 || lockedSlots.length !== 10) {
+  failed = true;
+  process.stderr.write(`Character roster must contain 12 slots: 2 playable and 10 locked. Found ${rosterSlots.length}/${playableSlots.length}/${lockedSlots.length}.\\n`);
+}
+if (!html.includes('id="select-gojo"') || !html.includes('id="select-sukuna"') || !html.includes('aria-pressed="true"') || !html.includes('disabled aria-label="Slot 03')) {
+  failed = true;
+  process.stderr.write('Initial character roster must expose accessible Gojo/Sukuna selection and disabled future slots.\\n');
+}
 const actions = new Set([...html.matchAll(/data-action="([^"]+)"/g)].map(match => match[1]));
 const handledActions = new Set([...main.matchAll(/action\.type==='([^']+)'/g)].map(match => match[1]));
 for (const action of actions) {
@@ -39,6 +50,7 @@ const roster = readFileSync('CharacterRoster.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [roster.includes('export const CHARACTER_ROSTER')&&roster.includes('export function getCharacterDefinition'), 'Character content must be defined in a reusable roster registry.'],
+  [mainSource.includes("document.querySelectorAll('[data-character]')")&&mainSource.includes("id!=='gojo'&&id!=='sukuna'"), 'Only implemented roster characters may be selected; future slots remain inert.'],
   [mainSource.includes("import { CHARACTER_ROSTER } from './CharacterRoster.js'")&&mainSource.includes('CHARACTER_ROSTER.gojo.requiredClips')&&mainSource.includes('CHARACTER_ROSTER.sukuna.requiredClips'), 'Initial fighters must load their assets and animation contracts from the roster registry.'],
   [roster.includes('requiredClips: Object.freeze')&&roster.includes('moveClips: Object.freeze'), 'Every roster entry must declare its required animation contract and move-to-clip mapping.'],
   [!combat.includes("if(f.id==='gojo')")&&!combat.includes("f.id==='gojo'?'void':'domain'")&&combat.includes('f.definition.moveClips[name]'), 'Combat animation and domain identity must come from character definitions, not character ID branches.'],

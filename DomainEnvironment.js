@@ -8,7 +8,7 @@ export class DomainEnvironment{
   this.base={bg:scene.background.clone(),fog:scene.fog?.color.clone()||new THREE.Color(0x10182a),density:scene.fog?.density||.018,hemi:lights.hemi.intensity,key:lights.key.intensity,rim:lights.rim.intensity,red:lights.redRim.intensity,rimColor:lights.rim.color.clone(),redColor:lights.redRim.color.clone()};
   this.colors={voidBg:new THREE.Color(0x02051d),shrineBg:new THREE.Color(0x17030b),voidFog:new THREE.Color(0x111b58),shrineFog:new THREE.Color(0x4a0718),voidRim:new THREE.Color(0x4e8cff),shrineRim:new THREE.Color(0xff1b4d),voidRed:new THREE.Color(0x68bfff),shrineRed:new THREE.Color(0xff1b4d)};
   this.void=this.makeVoid();this.shrine=this.makeShrine();scene.add(this.void,this.shrine);
-  this.voidMaterials=this.materials(this.void);this.shrineMaterials=this.materials(this.shrine);this.voidSpin=this.spinners(this.void);this.shrineSpin=this.spinners(this.shrine);
+  this.voidMaterials=this.materials(this.void);this.shrineMaterials=this.materials(this.shrine);this.voidSpin=this.spinners(this.void);this.shrineSpin=this.spinners(this.shrine);this.shrineAnimated=this.animated(this.shrine);
  }
  mesh(g,geo,mat,p=V(),r=V(),s=V(1,1,1)){const m=new THREE.Mesh(geo,mat);m.position.copy(p);m.rotation.set(r.x,r.y,r.z);m.scale.copy(s);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
  makeVoid(){
@@ -44,6 +44,7 @@ export class DomainEnvironment{
  }
  materials(g){const out=[];g.traverse(o=>{if(o.isMesh||o.isPoints){const list=Array.isArray(o.material)?o.material:[o.material];for(const m of list)if(m&&'opacity'in m)out.push({material:m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite});}});return out;}
  spinners(g){const out=[];g.traverse(o=>{if(o.userData.spin)out.push(o);});return out;}
+ animated(g){const out=[];g.traverse(o=>{if(o.userData.sway||o.userData.pulse)out.push(o);});return out;}
  activate(character){this.mode=character==='gojo'?'void':'shrine';this.target=1;this.void.visible=this.mode==='void';this.shrine.visible=this.mode==='shrine';}
  deactivate(){this.target=0;}
  update(dt){
@@ -57,7 +58,7 @@ export class DomainEnvironment{
   for(const e of (voidMode?this.voidMaterials:this.shrineMaterials)){const fading=w<.999;e.material.opacity=e.opacity*w;e.material.transparent=e.transparent||fading;e.material.depthWrite=fading?false:e.depthWrite;}
   for(const o of (voidMode?this.voidSpin:this.shrineSpin))o.rotation.z+=o.userData.spin*dt;
   if(this.shrine.userData.aura)this.shrine.userData.aura.intensity=voidMode?0:34*w;
-  this.shrine.traverse(o=>{if(o.userData.sway)o.rotation.z=Math.sin(this.clock*1.7+o.position.x)*.035;if(o.userData.pulse&&o.material)o.material.opacity=(.38+Math.sin(this.clock*2+o.userData.pulse)*.18)*w;});
+  for(const o of this.shrineAnimated){if(o.userData.sway)o.rotation.z=Math.sin(this.clock*1.7+o.position.x)*.035;if(o.userData.pulse&&o.material)o.material.opacity=(.38+Math.sin(this.clock*2+o.userData.pulse)*.18)*w;}
   if(w<.002&&this.target===0){this.mode=null;this.void.visible=false;this.shrine.visible=false;}
  }
  dispose(){this.scene.remove(this.void,this.shrine);for(const g of [this.void,this.shrine])g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});}

@@ -42,7 +42,7 @@ export class DomainEnvironment{
   const embers=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xff3157,size:.085,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));embers.geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));g.add(embers);
   const aura=new THREE.PointLight(0xff1747,0,38,2);aura.position.set(0,5,0);g.add(aura);g.userData.aura=aura;return g;
  }
- materials(g){const out=[];g.traverse(o=>{if(o.isMesh||o.isPoints){const list=Array.isArray(o.material)?o.material:[o.material];for(const m of list)if(m&&'opacity'in m){m.transparent=true;m.depthWrite=false;out.push({material:m,opacity:m.opacity});}}});return out;}
+ materials(g){const out=[];g.traverse(o=>{if(o.isMesh||o.isPoints){const list=Array.isArray(o.material)?o.material:[o.material];for(const m of list)if(m&&'opacity'in m)out.push({material:m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite});}});return out;}
  spinners(g){const out=[];g.traverse(o=>{if(o.userData.spin)out.push(o);});return out;}
  activate(character){this.mode=character==='gojo'?'void':'shrine';this.target=1;this.void.visible=this.mode==='void';this.shrine.visible=this.mode==='shrine';}
  deactivate(){this.target=0;}
@@ -54,7 +54,7 @@ export class DomainEnvironment{
   l.rim.color.copy(this.base.rimColor).lerp(voidMode?c.voidRim:c.shrineRim,w);l.rim.intensity=THREE.MathUtils.lerp(this.base.rim,voidMode?4.8:1.15,w);
   l.redRim.color.copy(this.base.redColor).lerp(voidMode?c.voidRed:c.shrineRed,w);l.redRim.intensity=THREE.MathUtils.lerp(this.base.red,voidMode?3:34,w);
   this.void.visible=voidMode&&w>.015;this.shrine.visible=!voidMode&&w>.015;
-  for(const e of (voidMode?this.voidMaterials:this.shrineMaterials))e.material.opacity=e.opacity*w;
+  for(const e of (voidMode?this.voidMaterials:this.shrineMaterials)){const fading=w<.999;e.material.opacity=e.opacity*w;e.material.transparent=e.transparent||fading;e.material.depthWrite=fading?false:e.depthWrite;}
   for(const o of (voidMode?this.voidSpin:this.shrineSpin))o.rotation.z+=o.userData.spin*dt;
   if(this.shrine.userData.aura)this.shrine.userData.aura.intensity=voidMode?0:34*w;
   this.shrine.traverse(o=>{if(o.userData.sway)o.rotation.z=Math.sin(this.clock*1.7+o.position.x)*.035;if(o.userData.pulse&&o.material)o.material.opacity=(.38+Math.sin(this.clock*2+o.userData.pulse)*.18)*w;});

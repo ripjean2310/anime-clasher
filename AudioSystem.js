@@ -73,4 +73,5 @@ export class AudioSystem {
  }
  dash(){this.noise(.18,.07,3200);this.tone(320,110,.16,'sine',.06);}
  guard(){this.tone(170,220,.08,'triangle',.035);}
+ guardBreak(){this.tone(88,28,.42,'sawtooth',.22);this.noise(.38,.24,720);this.tone(520,95,.3,'square',.08,.03);}
 }

@@ -50,6 +50,7 @@ export class CharacterLoader {
     const clips = new Map(gltf.animations.map(c=>[c.name,c]));
     const required=requiredClips||[...BASE_REQUIRED,...(CHARACTER_REQUIRED[label]||[])];
     const missing = required.filter(n=>!clips.has(n));
+    if(requireRig&&missing.length)throw new Error(label+' no cumple el contrato de animaciones. Faltan: '+missing.join(', '));
     const mixer = new THREE.AnimationMixer(root);
     const actions = new Map();
     for(const [name,clip] of clips) actions.set(name,mixer.clipAction(clip));

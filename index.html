@@ -17,12 +17,12 @@
     <header class="top">
       <section class="fighter left">
         <div class="identity"><b>GOJO</b><span>THE HONORED ONE</span></div>
-        <div class="bar hp"><i id="gojo-hp"></i></div><div class="bar ce"><i id="gojo-ce"></i></div><div class="bar guard"><i id="gojo-guard"></i></div><div class="fighter-status" id="gojo-status">INFINITY READY</div>
+        <div class="bar hp"><i id="gojo-hp-ghost" class="damage"></i><i id="gojo-hp"></i></div><div class="bar ce"><i id="gojo-ce"></i></div><div class="bar guard"><i id="gojo-guard"></i></div><div class="fighter-status" id="gojo-status">INFINITY READY</div>
       </section>
-      <section class="match"><strong id="timer">99</strong><small>ROUND 01</small></section>
+      <section class="match"><strong id="timer">99</strong><small>SHINJUKU SHOWDOWN</small></section>
       <section class="fighter right">
         <div class="identity"><span>KING OF CURSES</span><b>SUKUNA</b></div>
-        <div class="bar hp"><i id="sukuna-hp"></i></div><div class="bar ce"><i id="sukuna-ce"></i></div><div class="bar guard"><i id="sukuna-guard"></i></div>
+        <div class="bar hp"><i id="sukuna-hp-ghost" class="damage"></i><i id="sukuna-hp"></i></div><div class="bar ce"><i id="sukuna-ce"></i></div><div class="bar guard"><i id="sukuna-guard"></i></div>
       </section>
     </header>
     <button id="audio-toggle" type="button" aria-pressed="true">SOUND ON</button>
@@ -30,16 +30,16 @@
     <div id="notice">LOCK-ON ACTIVE</div>
     <div id="loading" class="overlay">
       <div class="panel">
-        <div class="eyebrow">3D ANIME ARENA FIGHTER</div>
+        <div class="eyebrow">CURSED ENERGY // COMBAT PROTOCOL</div>
         <h1>ANIME <em>CLASH</em></h1>
-        <p id="load-status">Cargando motor gráfico…</p>
+        <p id="load-status">Preparando la arena y los combatientes…</p>
         <div class="character-select"><button id="select-gojo" class="selected" type="button">GOJO</button><button id="select-sukuna" type="button">SUKUNA</button></div>
         <div id="asset-errors"></div>
         <button id="start" disabled>PREPARANDO COMBATE</button>
-        <small>Si faltan modelos, se usarán maniquíes provisionales para iniciar el combate.</small>
+        <small>GOJO SATORU vs RYOMEN SUKUNA<br>Un duelo. Dos técnicas malditas. Ninguna retirada.</small>
       </div>
     </div>
-    <div id="result" class="overlay hidden"><div class="panel"><div class="eyebrow">BATTLE RESULT</div><h2 id="result-title">VICTORY</h2><button id="rematch">REMATCH</button></div></div>
+    <div id="result" class="overlay hidden"><div class="panel"><div class="eyebrow">END OF ROUND // RESULT</div><h2 id="result-title">VICTORY</h2><button id="rematch">REMATCH</button></div></div>
     <div id="touch">
       <div id="stick"><span></span></div>
       <div class="actions">

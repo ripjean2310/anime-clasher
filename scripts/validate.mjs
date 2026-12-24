@@ -35,6 +35,7 @@ for (const action of actions) {
 }
 const combat = readFileSync('CombatSystem.js', 'utf8');
 const vfx = readFileSync('VFXSystem.js', 'utf8');
+const characterFactory = readFileSync('CharacterFactory.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
@@ -50,7 +51,13 @@ const invariants = [
   [mainSource.includes('add(\'purple\'')&&mainSource.includes('add(\'cleave\'')&&mainSource.includes('ready(\'domain\')'), 'Opponent move selection must cover both character kits and domain resource checks.'],
   [vfx.includes('Number.isFinite(effect.duration)'), 'VFX pressure must preserve persistent projectile effects.'],
   [vfx.includes('setPersistent(group)'), 'Projectile effects must support explicit persistence.'],
-  [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.']
+  [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.'],
+  [vfx.includes('particlePool.findIndex') && vfx.includes('maxPooledParticles') && vfx.includes('poolKey'), 'Transient particle buffers must be reused from a bounded object pool.'],
+  [characterFactory.includes('MeshToonMaterial') && characterFactory.includes('gradientMap:ramp') && characterFactory.includes('side:THREE.BackSide'), 'Procedural fighters must use banded toon materials and inverted-hull outlines.'],
+  [characterFactory.includes('Rig_Head') && characterFactory.includes('Rig_UpperArm_L') && characterFactory.includes('Rig_Thigh_L'), 'Procedural fighters must expose a humanoid articulated rig.'],
+  [characterFactory.includes('AttackLight_03') && characterFactory.includes('Skill_Purple') && characterFactory.includes('Domain_Activate'), 'Procedural rigs must include combat-specific animation clips.'],
+  [characterFactory.includes('Socket_Hand_R') && characterFactory.includes('Socket_Chest') && characterFactory.includes('Socket_FX_Center'), 'Procedural rigs must expose required VFX sockets.'],
+  [mainSource.includes("createAnimeFighter('gojo')") && mainSource.includes("createAnimeFighter('sukuna')") && !mainSource.includes('createPlaceholderAsset'), 'Missing production GLBs must fall back to the anime-styled articulated rigs, not block mannequins.']
 ];
 for (const [ok, message] of invariants) {
   if (!ok) {

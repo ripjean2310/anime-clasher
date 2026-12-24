@@ -159,7 +159,7 @@ export class CombatSystem{
     const facingAttack=toAttacker.lengthSq()<1e-6||guardForward.dot(toAttacker.normalize())>.18;
     const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0&&facingAttack;
     const perfectParry=manualGuardActive&&(target.parryTimer||0)>0;
-    if(perfectParry){target.parryTimer=0;target.ce=Math.min(100,target.ce+18);f.stunTimer=Math.max(f.stunTimer,.72);f.state='Hitstun';}
+    if(perfectParry){target.parryTimer=0;target.ce=Math.min(100,target.ce+18);f.stunTimer=Math.max(f.stunTimer,.72);f.state='Hitstun';this.onEvent({type:'parry',fighter:target,target:f});}
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&(manualGuardActive||infinityBlock);

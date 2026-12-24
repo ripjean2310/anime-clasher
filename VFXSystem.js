@@ -43,7 +43,7 @@ function additive(color,opacity=1){return new THREE.MeshBasicMaterial({color,tra
 
 export class VFXSystem{
  constructor(scene){
-  this.scene=scene;this.effects=[];this.maxEffects=20;
+  this.scene=scene;this.effects=[];this.maxEffects=20;this.particlePool=[];this.maxPooledParticles=18;
   this.blue=shaderMaterial(blueFragment);this.red=shaderMaterial(redFragment);this.purple=shaderMaterial(purpleFragment);
   this.sharedSphere=new THREE.SphereGeometry(1,24,16);
  }
@@ -58,9 +58,21 @@ export class VFXSystem{
    positions[i*3]=d.x*radius;positions[i*3+1]=d.y*radius;positions[i*3+2]=d.z*radius;
    velocities.push(d.multiplyScalar(speed*(.45+Math.random())));
   }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
-  const mat=new THREE.PointsMaterial({color,size:.075,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
-  const points=new THREE.Points(geo,mat);group.add(points);return {points,velocities,initial:positions.slice()};
+  const poolKey=count+':'+color;
+  const pooledIndex=this.particlePool.findIndex(item=>item.key===poolKey);
+  let points;
+  if(pooledIndex>=0){
+   points=this.particlePool.splice(pooledIndex,1)[0].points;
+   points.geometry.attributes.position.array.set(positions);
+   points.geometry.attributes.position.needsUpdate=true;
+   points.material.opacity=.95;points.visible=true;
+  }else{
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+   const mat=new THREE.PointsMaterial({color,size:.075,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+   points=new THREE.Points(geo,mat);
+  }
+  points.userData.poolKey=poolKey;group.add(points);
+  return {points,velocities,initial:positions.slice()};
  }
  spawn(type,position,direction=V(0,0,1)){
   const group=new THREE.Group();group.position.copy(position);
@@ -206,7 +218,8 @@ export class VFXSystem{
   }
  }
  disposeEffect(e){
-  this.scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh||o.isPoints){if(o.geometry!==this.sharedSphere)o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material!==this.blue&&o.material!==this.red&&o.material!==this.purple)o.material?.dispose();}});
+  this.scene.remove(e.group);const pooled=[];e.group.traverse(o=>{if(o.isPoints)pooled.push(o);else if(o.isMesh){if(o.geometry!==this.sharedSphere)o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material!==this.blue&&o.material!==this.red&&o.material!==this.purple)o.material?.dispose();}});
+  for(const points of pooled){points.parent?.remove(points);points.visible=false;if(this.particlePool.length<this.maxPooledParticles)this.particlePool.push({key:points.userData.poolKey,points});else{points.geometry.dispose();points.material.dispose();}}
  }
  setPersistent(group){const effect=this.effects.find(item=>item.group===group);if(effect)effect.duration=Infinity;return !!effect;}
  remove(group){const index=this.effects.findIndex(item=>item.group===group);if(index<0)return false;this.disposeEffect(this.effects[index]);this.effects.splice(index,1);return true;}

@@ -8,6 +8,8 @@ export class CameraRig {
     this.desired=new THREE.Vector3();
     this.shake=0;
     this.shakeSeed=0;
+    this.baseFov=camera.fov;
+    this.fovPulse=0;
     this.mode='combat';
     this.cinematic=null;
     this.orbitYaw=0;
@@ -21,6 +23,7 @@ export class CameraRig {
   impact(strength=1){
     this.shake=Math.max(this.shake,strength);
     this.shakeSeed+=17.13;
+    this.fovPulse=Math.max(this.fovPulse,Math.min(3.2,strength*2.4));
   }
   orbit(dx,dy){
     this.orbitYaw-=dx*.004;
@@ -49,6 +52,9 @@ export class CameraRig {
     this.mode='cinematic';
   }
   update(dt,a,b){
+    const nextFov=this.baseFov+this.fovPulse;
+    if(Math.abs(this.camera.fov-nextFov)>.015){this.camera.fov=nextFov;this.camera.updateProjectionMatrix();}
+    this.fovPulse=Math.max(0,this.fovPulse-dt*8.5);
     const mid=new THREE.Vector3().addVectors(a.position,b.position).multiplyScalar(.5);
     const distance=a.position.distanceTo(b.position);
     if(this.mode==='cinematic'&&this.cinematic){

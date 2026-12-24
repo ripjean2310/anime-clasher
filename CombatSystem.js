@@ -38,7 +38,10 @@ export class CombatSystem{
   if(chargeType){
    const origin=f.position.clone().add(new THREE.Vector3(0,moveName==='domain'?.08:1.45,0));
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
-   this.vfx.spawn(domainType,origin,facing);
+   const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
+   if(moveName==='purple'&&spawnedEffect){
+    f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0};
+   }
    if(moveName==='purple'||moveName==='domain'){
     this.cameraRig.impact(.45);
     const cameraPos=f.position.clone().addScaledVector(facing,-6.2).add(new THREE.Vector3(moveName==='domain'?2.2:0,3.4,0));
@@ -100,12 +103,21 @@ export class CombatSystem{
   const forwardDistance=facing.dot(toward);
   const lateralDistance=Math.abs(facing.x*toward.z-facing.z*toward.x);
   if(moveName==='domain')return toward.length()<=def.range;
+  if(moveName==='purple'&&f.move?.projectile){
+   const projectileTarget=target.position.clone().add(new THREE.Vector3(0,1.25,0));
+   return f.move.projectile.object.position.distanceTo(projectileTarget)<=1.85;
+  }
   const widths={light:.92,blue:1.85,red:2.35,purple:2.8,dismantle:.82,cleave:1.18};
   const width=widths[moveName]??.9;
   return forwardDistance>=-.15&&forwardDistance<=def.range&&lateralDistance<=width;
  }
  tickMove(f,target,dt){
   const m=f.move;m.frame+=dt*60;const d=m.def;
+  if(m.name==='purple'&&m.projectile&&m.frame>d.startup&&m.projectile.distance<d.range){
+   const step=Math.min(m.projectile.speed*dt,d.range-m.projectile.distance);
+   m.projectile.object.position.addScaledVector(m.projectile.direction,step);
+   m.projectile.distance+=step;
+  }
   if(m.name==='domain'&&m.frame>d.startup&&!m.domainLoopStarted){this.playClip(f,'Domain_Loop',true);m.domainLoopStarted=true;}
   if(m.frame<=d.startup)f.state='Startup';
   else if(m.frame<=d.startup+d.active){

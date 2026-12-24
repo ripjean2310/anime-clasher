@@ -179,6 +179,7 @@ function updateHud(){
   button.disabled=remaining>0||lowEnergy;
   button.dataset.cooldown=remaining>0?remaining.toFixed(1):lowEnergy?'LOW CE':'';
  }
+ const gojoStatus=document.querySelector('#gojo-status');if(gojoStatus)gojoStatus.textContent=gojoF.infinityCooldown>0?'INFINITY RECHARGING':gojoF.ce>=7?'INFINITY READY':'LOW CURSED ENERGY';
  document.querySelector('#timer').textContent=Math.ceil(combat.time);
 }
 function animate(now){

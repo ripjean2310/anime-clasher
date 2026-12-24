@@ -7,6 +7,7 @@ import { Combatant, CombatSystem } from './CombatSystem.js';
 import { InputController } from './InputController.js';
 import { AudioSystem } from './AudioSystem.js';
 import { buildShinjukuStage } from './StageBuilder.js';
+import { DomainEnvironment } from './DomainEnvironment.js';
 
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -21,6 +22,7 @@ const hemi=new THREE.HemisphereLight(0x9fcaff,0x16101b,1.45);scene.add(hemi);
 const key=new THREE.DirectionalLight(0xffe4d0,3.4);key.position.set(-7,13,8);key.castShadow=true;key.shadow.mapSize.setScalar(matchMedia('(pointer: coarse)').matches?1024:2048);scene.add(key);
 const rim=new THREE.DirectionalLight(0x397dff,3.1);rim.position.set(8,7,-9);scene.add(rim);
 const redRim=new THREE.PointLight(0xff3154,22,22,2);redRim.position.set(0,4,-3);scene.add(redRim);
+const domainEnvironment=new DomainEnvironment(scene,{hemi,key,rim,redRim});
 
 // Production GLB replaces this detailed Shinjuku ruins environment when available.
 const fallbackStage=buildShinjukuStage();
@@ -69,6 +71,9 @@ async function loadAssets(){
 }
 function handleCombatEvent(e){
  if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
+ if(e.type==='moveStart'&&e.moveName==='domain')domainEnvironment.activate(e.fighter.id);
+ if(e.type==='moveEnd'&&e.moveName==='domain')domainEnvironment.deactivate();
+ if(e.type==='roundEnd')domainEnvironment.deactivate();
  if(e.type==='hit'&&e.guardBreak)audio.guardBreak();
  if(e.type==='hit'){audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=e.guardBreak?'GUARD BREAK':`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`;document.querySelector('#combo').style.opacity='1';clearTimeout(comboHideTimer);comboHideTimer=setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
  if(e.type==='roundEnd'){document.querySelector('#result-title').textContent=e.winner.id.toUpperCase()+' WINS';document.querySelector('#result').classList.remove('hidden');started=false;}
@@ -161,6 +166,7 @@ function updateHud(){
 }
 function animate(now){
  const dt=Math.min((now-last)/1000,.1);last=now;
+ domainEnvironment.update(dt);
  if(started&&combat){
   simAccumulator=Math.min(simAccumulator+dt,.1);
   const step=CONFIG.combat.fixedStep;

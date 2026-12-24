@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
 <meta name="theme-color" content="#080b16">
 <title>ANIME CLASH — 3D Combat</title>
 <link rel="stylesheet" href="./style.css">
@@ -13,42 +13,44 @@
 <body>
 <div id="app">
   <canvas id="view"></canvas>
+  <div id="impact-flash" aria-hidden="true"></div>
   <div id="hud">
     <header class="top">
       <section class="fighter left">
-        <div class="identity"><b>GOJO</b><span>THE HONORED ONE</span></div>
-        <div class="bar hp"><i id="gojo-hp"></i></div><div class="bar ce"><i id="gojo-ce"></i></div><div class="bar guard"><i id="gojo-guard"></i></div><div class="fighter-status" id="gojo-status">INFINITY READY</div>
+        <div class="identity"><span class="portrait gojo-portrait" aria-hidden="true">五</span><b>GOJO</b><span>THE HONORED ONE</span><i class="round-pips"><b></b><b></b><b></b></i></div>
+        <div class="bar hp"><i id="gojo-hp-ghost" class="damage"></i><i id="gojo-hp"></i></div><div class="bar ce"><i id="gojo-ce"></i></div><div class="bar guard"><i id="gojo-guard"></i></div><div class="fighter-status" id="gojo-status">INFINITY READY</div>
       </section>
-      <section class="match"><strong id="timer">99</strong><small>ROUND 01</small></section>
+      <section class="match"><strong id="timer">99</strong><small>SHINJUKU SHOWDOWN</small><b id="round-label">ROUND 01</b></section>
       <section class="fighter right">
-        <div class="identity"><span>KING OF CURSES</span><b>SUKUNA</b></div>
-        <div class="bar hp"><i id="sukuna-hp"></i></div><div class="bar ce"><i id="sukuna-ce"></i></div><div class="bar guard"><i id="sukuna-guard"></i></div>
+        <div class="identity"><span class="round-pips"><b></b><b></b><b></b></span><span>KING OF CURSES</span><b>SUKUNA</b><span class="portrait sukuna-portrait" aria-hidden="true">宿</span></div>
+        <div class="bar hp"><i id="sukuna-hp-ghost" class="damage"></i><i id="sukuna-hp"></i></div><div class="bar ce"><i id="sukuna-ce"></i></div><div class="bar guard"><i id="sukuna-guard"></i></div><div class="fighter-status" id="sukuna-status">CURSED TECHNIQUE READY</div>
       </section>
     </header>
     <button id="audio-toggle" type="button" aria-pressed="true">SOUND ON</button>
-    <div id="combo"></div>
+    <div id="combo" aria-live="polite"><strong id="combo-count"></strong><span id="combo-detail"></span></div>
     <div id="notice">LOCK-ON ACTIVE</div>
+    <div id="clash-meter" class="hidden"><div class="clash-label"><b id="clash-a-name">GOJO</b><b id="clash-b-name">SUKUNA</b></div><div class="clash-track"><i id="clash-a-score"></i><i id="clash-b-score"></i></div><small>DOMAIN STRUGGLE · KEEP TAPPING CLASH</small></div>
     <div id="loading" class="overlay">
       <div class="panel">
-        <div class="eyebrow">3D ANIME ARENA FIGHTER</div>
+        <div class="eyebrow">CURSED ENERGY // COMBAT PROTOCOL</div>
         <h1>ANIME <em>CLASH</em></h1>
-        <p id="load-status">Cargando motor gráfico…</p>
+        <p id="load-status">Preparando la arena y los combatientes…</p>
         <div class="character-select"><button id="select-gojo" class="selected" type="button">GOJO</button><button id="select-sukuna" type="button">SUKUNA</button></div>
         <div id="asset-errors"></div>
         <button id="start" disabled>PREPARANDO COMBATE</button>
-        <small>Se requieren los modelos GLB reales de Gojo y Sukuna para iniciar.</small>
+        <small>GOJO SATORU vs RYOMEN SUKUNA<br>Un duelo. Dos técnicas malditas. Ninguna retirada.</small>
       </div>
     </div>
-    <div id="result" class="overlay hidden"><div class="panel"><div class="eyebrow">BATTLE RESULT</div><h2 id="result-title">VICTORY</h2><button id="rematch">REMATCH</button></div></div>
+    <div id="result" class="overlay hidden"><div class="panel"><div class="eyebrow">END OF ROUND // RESULT</div><h2 id="result-title">VICTORY</h2><button id="rematch">REMATCH</button></div></div>
     <div id="touch">
       <div id="stick"><span></span></div>
       <div class="actions">
         <button data-action="guard">GUARD</button><button data-action="dash">DASH</button>
         <button data-action="light">ATTACK</button>
-        <button data-action="blue">BLUE</button><button data-action="red">RED</button><button data-action="ultimate">ULT</button><button data-action="domain">DOMAIN</button>
+        <button data-action="blue">BLUE</button><button data-action="red">RED</button><button data-action="ultimate">ULT</button><button data-action="domain">DOMAIN</button><button data-action="clash">CLASH</button>
       </div>
     </div>
-    <div id="desktop-help">WASD: mover · J: ataque · K: defensa · L: dash · U/I/O: técnicas · P: dominio · Mouse: órbita de cámara</div>
+    <div id="desktop-help">PC: WASD mover · J / clic izq.: ataque · K / clic der.: guardia · L: dash · U/I/O: técnicas · P: dominio · Espacio: clash · Arrastrar: cámara</div>
   </div>
 </div>
 <script type="module" src="./main.js"></script>

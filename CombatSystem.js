@@ -188,7 +188,7 @@ export class CombatSystem{
     target.state=blocked?'Blockstun':knockdown?'Knockdown':'Hitstun';
     const reactionClip=blocked?'Guard':knockdown?'Knockdown':(['light','dismantle'].includes(m.name)?'HitLight':'HitHeavy');
     this.playClip(target,reactionClip,false);
-    const stop=blocked ? 0.045 : d.hitstop;this.globalHitstop=Math.max(this.globalHitstop,stop);
+    const stop=blocked ? 0.033 : THREE.MathUtils.clamp(d.hitstop,.033,.083);this.globalHitstop=Math.max(this.globalHitstop,stop);
     target.knockdownTimer=knockdown?.62:0;target.getUpTimer=0;
     target.stunTimer=blocked ? 0.16 : knockdown ? 1.17 : 0.32;
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();

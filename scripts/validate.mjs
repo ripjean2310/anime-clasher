@@ -40,8 +40,11 @@ const audio = readFileSync('AudioSystem.js', 'utf8');
 const stageImpacts = readFileSync('StageImpactSystem.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
-  [mainSource.includes('stageImpacts.create(e.target.position') && mainSource.includes('stageImpacts.update(dt)') && mainSource.includes('stageImpacts.clear()'), 'Ground impact fractures must spawn on heavy confirmed hits, update every frame and clear on rematch.'],
-  [stageImpacts.includes('RingGeometry') && stageImpacts.includes('TetrahedronGeometry') && stageImpacts.includes('this.limit=mobile?5:9'), 'Arena impact feedback must combine expanding ground fractures and bounded debris.'],
+  [mainSource.includes('stageImpacts.create(e.target.position') && mainSource.includes('stageImpacts.update(dt)') && mainSource.includes('stageImpacts.clear()') && stageImpacts.includes('release(slot)'), 'Ground impact fractures must spawn on heavy confirmed hits, update every frame and clear on rematch.'],
+  [stageImpacts.includes('RingGeometry') && stageImpacts.includes('TetrahedronGeometry') && stageImpacts.includes('this.limit=mobile?4:8') && stageImpacts.includes('this.slots=Array.from') && stageImpacts.includes('destroy()'), 'Arena impacts must use bounded reusable slots and dispose shared resources explicitly.'],
+  [mainSource.includes("stageImpacts.create(e.target.position,fractureKind)") && mainSource.includes("stageImpacts.create(center,'domain')") && mainSource.includes("e.moveName==='dismantle'||e.moveName==='cleave'"), 'Red, Purple/Fūga, Dismantle/Cleave and domain clashes must create technique-specific arena fractures.'],
+  [combat.includes('THREE.MathUtils.clamp(d.hitstop,.033,.083)'), 'Confirmed impacts must cap hitstop to a readable two-to-five-frame freeze.'],
+  [mainSource.includes("combo.classList.remove('active');void combo.offsetWidth;combo.classList.add('active')"), 'Combo counter must retrigger its impact animation for every hit.'],
   [html.includes('id="impact-flash"') && html.includes('id="combo-count"') && html.includes('id="round-label"'), 'Fighting HUD must expose impact flash, combo count and round marker.'],
   [mainSource.includes("impactFlash(e.moveName==='light'?'hit':'heavy')") && mainSource.includes('cameraRig.technique(e.moveName)'), 'Confirmed hits and signature techniques must trigger visual impact and camera feedback.'],
   [readFileSync('CameraRig.js','utf8').includes('dashPulse()') && readFileSync('CameraRig.js','utf8').includes('technique(name)'), 'Camera must provide dedicated dash and technique FOV pulses.'],

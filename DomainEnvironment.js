@@ -11,12 +11,18 @@ export class DomainEnvironment{
   this.scene=scene;this.lights=lights;this.mode=null;this.weight=0;this.target=0;this.clock=0;
   this.baseBackground=scene.background.clone();this.baseFog=scene.fog?.color.clone()||new THREE.Color(0x10182a);
   this.baseFogDensity=scene.fog?.density||.018;
-  this.base.bgColor=scene.background.clone();this.base.fogColor=scene.fog?.color.clone()||new THREE.Color(0x10182a);
-  this.base.rimColor=lights.rim.color.clone();this.base.redColor=lights.redRim.color.clone();
+  this.base={
+   bgColor:scene.background.clone(),fogColor:scene.fog?.color.clone()||new THREE.Color(0x10182a),
+   rimColor:lights.rim.color.clone(),redColor:lights.redRim.color.clone(),
+   hemi:lights.hemi.intensity,key:lights.key.intensity,rim:lights.rim.intensity,red:lights.redRim.intensity
+  };
   this.domainBgVoid=new THREE.Color(0x02051d);this.domainBgShrine=new THREE.Color(0x17030b);
   this.domainFogVoid=new THREE.Color(0x111b58);this.domainFogShrine=new THREE.Color(0x4a0718);
-  this.base={hemi:lights.hemi.intensity,key:lights.key.intensity,rim:lights.rim.intensity,red:lights.redRim.intensity};
   this.void=this.createVoid();this.shrine=this.createShrine();scene.add(this.void,this.shrine);
+  this.voidMaterials=this.collectMaterials(this.void);this.shrineMaterials=this.collectMaterials(this.shrine);
+  this.voidSpin=this.collectSpin(this.void);this.shrineSpin=this.collectSpin(this.shrine);
+  this.domainRimVoid=new THREE.Color(0x4e8cff);this.domainRimShrine=new THREE.Color(0xff1b4d);
+  this.domainRedVoid=new THREE.Color(0x68bfff);this.domainRedShrine=new THREE.Color(0xff1b4d);
  }
  createVoid(){
   const g=new THREE.Group();g.visible=false;
@@ -61,6 +67,19 @@ export class DomainEnvironment{
   const aura=new THREE.PointLight(0xff1747,0,34,2);aura.position.set(0,5,0);g.add(aura);g.userData.aura=aura;
   return g;
  }
+ collectMaterials(group){
+  const list=[];
+  group.traverse(o=>{
+   if(o.isMesh||o.isPoints){
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    for(const material of mats)if(material&&material.transparent)list.push({material,opacity:material.opacity});
+   }
+  });
+  return list;
+ }
+ collectSpin(group){
+  const list=[];group.traverse(o=>{if(o.userData.spin)list.push(o);});return list;
+ }
  activate(character){
   this.mode=character==='gojo'?'void':'shrine';this.target=1;
   this.void.visible=this.mode==='void';this.shrine.visible=this.mode==='shrine';
@@ -77,14 +96,15 @@ export class DomainEnvironment{
   const l=this.lights;
   l.hemi.intensity=THREE.MathUtils.lerp(this.base.hemi,voidMode?1.9:.72,w);
   l.key.intensity=THREE.MathUtils.lerp(this.base.key,voidMode?2.1:1.45,w);
-  l.rim.color.copy(this.base.rimColor).lerp(voidMode?new THREE.Color(0x4e8cff):new THREE.Color(0xff1b4d),w);
+  l.rim.color.copy(this.base.rimColor).lerp(voidMode?this.domainRimVoid:this.domainRimShrine,w);
   l.rim.intensity=THREE.MathUtils.lerp(this.base.rim,voidMode?4.8:1.15,w);
-  l.redRim.color.copy(this.base.redColor).lerp(voidMode?new THREE.Color(0x68bfff):new THREE.Color(0xff1b4d),w);
+  l.redRim.color.copy(this.base.redColor).lerp(voidMode?this.domainRedVoid:this.domainRedShrine,w);
   l.redRim.intensity=THREE.MathUtils.lerp(this.base.red,voidMode?3:34,w);
   this.void.visible=voidMode&&w>.015;this.shrine.visible=!voidMode&&w>.015;
-  for(const group of [this.void,this.shrine]){
-   group.traverse(o=>{if(o.isMesh&&o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials){if(o.userData.baseOpacity===undefined)o.userData.baseOpacity=material.opacity;material.transparent=true;material.opacity=o.userData.baseOpacity*w;}}if(o.userData.spin)o.rotation.z+=o.userData.spin*dt;});
-  }
+  const activeMaterials=voidMode?this.voidMaterials:this.shrineMaterials;
+  const activeSpin=voidMode?this.voidSpin:this.shrineSpin;
+  for(const entry of activeMaterials)entry.material.opacity=entry.opacity*w;
+  for(const object of activeSpin)object.rotation.z+=object.userData.spin*dt;
   if(this.shrine.userData.aura)this.shrine.userData.aura.intensity=voidMode?0:34*w;
   if(w<.002&&this.target===0){this.mode=null;this.void.visible=false;this.shrine.visible=false;}
  }

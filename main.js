@@ -34,7 +34,7 @@ const vfx=new VFXSystem(scene);
 const input=new InputController(canvas);
 const audio=new AudioSystem();
 const loader=new CharacterLoader();
-let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,selectedCharacter='gojo',last=performance.now(),hitstopVisual=0;
+let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,selectedCharacter='gojo',last=performance.now(),simAccumulator=0,hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
 async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
@@ -122,15 +122,20 @@ function updateHud(){
 }
 function animate(now){
  requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.033);last=now;
+ const dt=Math.min((now-last)/1000,.1);last=now;
  if(started&&combat){
-  const frozen=combat.globalHitstop>0;
-  if(!frozen)updatePlayer(dt);
-  combat.update(dt);
-  if(!frozen)for(const f of combat.fighters)f.asset.mixer.update(dt);
+  simAccumulator=Math.min(simAccumulator+dt,.1);
+  const step=CONFIG.combat.fixedStep;
+  while(simAccumulator>=step){
+   const frozen=combat.globalHitstop>0;
+   if(!frozen)updatePlayer(step);
+   combat.update(step);
+   if(!frozen)for(const f of combat.fighters)f.asset.mixer.update(step);
+   simAccumulator-=step;
+  }
   vfx.update(dt);cameraRig.update(dt,...combat.fighters.map(f=>f.root));
   updateHud();
- }else{vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
+ }else{simAccumulator=0;vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);

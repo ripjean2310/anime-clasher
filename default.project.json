@@ -1,0 +1,22 @@
+{
+  "name": "AnimeClash",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "$className": "ReplicatedStorage" },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "AnimeClashServer": { "$path": "src/ServerScriptService/AnimeClashServer.server.lua" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "AnimeClashClient": { "$path": "src/StarterPlayer/StarterPlayerScripts/AnimeClashClient.client.lua" }
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "AnimeClashConfig": { "$path": "src/ReplicatedStorage/AnimeClashConfig.lua" }
+    }
+  }
+}

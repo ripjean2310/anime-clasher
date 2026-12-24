@@ -49,3 +49,7 @@ button:focus-visible{outline:2px solid #b9f1ff;outline-offset:4px}
 .character-select{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}
 .character-select button{min-width:0;flex:1;max-width:170px;margin:0;padding:10px 12px;color:#d8efff;background:linear-gradient(120deg,#182b49,#0d172b);border:1px solid #78a9d866;font-size:11px}
 .character-select button.selected{color:#07101e;background:linear-gradient(110deg,#8ceaff,#4b9dff);border-color:#d5f7ff;box-shadow:0 0 20px #4ebfff66}
+
+.guard{height:3px;margin-top:3px;opacity:.82}
+.guard i{background:linear-gradient(90deg,#f5cf72,#fff0b0);box-shadow:0 0 8px #f5cf7266}
+.right .guard i{margin-left:auto;background:linear-gradient(90deg,#f2a86d,#ffe1a0)}

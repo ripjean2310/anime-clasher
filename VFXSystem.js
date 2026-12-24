@@ -98,6 +98,16 @@ export class VFXSystem{
     ring.userData.spin=(i%2?1:-1)*.65;
    }
    particles=this.addParticles(group,0x9ceeff,42,1.8,.8);duration=.8;
+  }else if(type==='slashImpact'){
+   const tint=0xff365d;
+   for(let i=0;i<5;i++){
+    const angle=(i-2)*.24;
+    const length=1.6+Math.random()*1.4;
+    const shard=this.addMesh(group,new THREE.PlaneGeometry(length,.045+Math.random()*.045),additive(i%2?0xffffff:tint,.95),V((Math.random()-.5)*.7,(Math.random()-.5)*.8,.08+i*.012),V(0,0,angle));
+    shard.userData.spin=(i%2?1:-1)*(2+Math.random()*3);
+   }
+   particles=this.addParticles(group,tint,34,1.05,6.8);
+   duration=.48;
   }else if(type==='voidPulse'){
    const tint=0x8deaff;
    primary=this.addMesh(group,new THREE.RingGeometry(.3,.72,56),additive(tint,.95),V(0,0,0),V(-Math.PI/2,0,0));
@@ -173,6 +183,7 @@ export class VFXSystem{
    if(e.type==='impact')e.group.scale.setScalar(.7+k*2.1);
    if(e.type==='guardBreak'){e.group.scale.setScalar(.8+k*2.4);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
    if(e.type==='voidPulse'){e.group.scale.setScalar(.7+k*1.9);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
+   if(e.type==='slashImpact'){e.group.scale.setScalar(.65+k*1.15);}
    if(e.type==='domain')e.group.rotation.y+=dt*.16;
    if(k>=1){this.disposeEffect(e);this.effects.splice(i,1);}
   }

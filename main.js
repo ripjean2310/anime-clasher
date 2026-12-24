@@ -51,9 +51,9 @@ async function loadAssets(){
  if(results[2].status==='fulfilled'){scene.add(results[2].value.root);fallbackStage.visible=false;}
  else{fallbackStage.visible=true;}
  if(failures.length){
-  errors.innerHTML='Faltan los modelos de producción:<br>'+failures.map(x=>'• '+x).join('<br>')+
-   '<br><br>Coloca gojo.glb y sukuna.glb en assets/characters/ según ASSET_CONTRACT.md.';
-  status.textContent='El motor 3D está listo; faltan los modelos de personaje.';
+  errors.innerHTML='No se pudieron validar los assets de producción:<br>'+failures.map(x=>'• '+x).join('<br>')+
+   '<br><br>Revisa los modelos, el esqueleto y los clips requeridos en ASSET_CONTRACT.md.';
+  status.textContent='Faltan modelos riggeados o animaciones requeridas.';
   startBtn.textContent='MODELOS NECESARIOS';return;
  }
  gojo=results[0].value;sukuna=results[1].value;
@@ -87,7 +87,7 @@ function updatePlayer(dt){
  if(p.dashTimer>0){
   const dashNext=p.position.clone().addScaledVector(p.dashDirection,dt*13);
   const fromEnemy=dashNext.clone().sub(enemy.position);fromEnemy.y=0;
-  if(fromEnemy.length()<1.15)dashNext.copy(enemy.position).addScaledVector(fromEnemy.normalize(),1.15);
+  if(fromEnemy.length()<1.15){if(fromEnemy.lengthSq()<.001)fromEnemy.copy(p.dashDirection).negate();dashNext.copy(enemy.position).addScaledVector(fromEnemy.normalize(),1.15);}
   p.position.copy(dashNext);
   loader.play(p.asset,'Dash',{fade:.04,loop:false});
  }else if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move&&!p.guardHeld){

@@ -52,7 +52,9 @@ assert.ok(combatEngine.enemy.hp>guardedHp-100&&combatEngine.enemy.guard<100,'Gua
 combatEngine.setGuard(combatEngine.enemy,false);
 const beforeVanish=combatEngine.player.hp;
 const dashStart=combatEngine.player.root.position.x;assert.equal(combatEngine.dash(),true);assert.notEqual(combatEngine.player.root.position.x,dashStart,'Dash must move the active fighter');assert.equal(combatEngine.dash(),false,'Dash cooldown must prevent repeated activation');
+combatEngine.projectiles.push({owner:combatEngine.enemy,position:combatEngine.player.root.position.clone().add(new THREE.Vector3(0,0,2))});
 assert.equal(combatEngine.performVanish(),true);
+assert.ok(events.some(e=>e.type==='vanish'&&e.perfect),'Vanish must reward a timed incoming projectile evade');
 combatEngine.resolveHit(combatEngine.enemy,combatEngine.player,200,'strike',2);
 assert.equal(combatEngine.player.hp,beforeVanish,'Vanish i-frames must negate the incoming hit');
 assert.equal(combatEngine.switchPlayer(1),true,'Living reserve must be switchable');

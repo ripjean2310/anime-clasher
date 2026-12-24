@@ -83,6 +83,7 @@ function updatePlayer(dt){
  input.keyActions();
  const [p,enemy]=combat.fighters;
  const axis=input.axis();
+ const playerRecovering=p.state==='GetUp'||p.knockdownTimer>0||p.getUpTimer>0;
  if(!p.move&&!p.guardHeld&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
  if(p.dashTimer>0){
   const dashNext=p.position.clone().addScaledVector(p.dashDirection,dt*13);
@@ -90,14 +91,14 @@ function updatePlayer(dt){
   if(fromEnemy.length()<1.15){if(fromEnemy.lengthSq()<.001)fromEnemy.copy(p.dashDirection).negate();dashNext.copy(enemy.position).addScaledVector(fromEnemy.normalize(),1.15);}
   p.position.copy(dashNext);
   loader.play(p.asset,'Dash',{fade:.04,loop:false});
- }else if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move&&!p.guardHeld){
+ }else if(!playerRecovering&&p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move&&!p.guardHeld){
   const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward).normalize();
   const move=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
   if(move.lengthSq()>0.001){move.normalize();p.position.addScaledVector(move,dt*5.2);loader.play(p.asset,axis.length()>.7?'Run':'Walk',{fade:.16});}
   else if(p.state!=='Guard')loader.play(p.asset,'Idle',{fade:.2});
  }
- if(p.guardHeld&&!p.move&&p.stunTimer<=0)loader.play(p.asset,'Guard',{fade:.12});
+ if(!playerRecovering&&p.guardHeld&&!p.move&&p.stunTimer<=0)loader.play(p.asset,'Guard',{fade:.12});
  if(!p.move&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
  p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
  // Lightweight opponent decision layer; both characters still use the same combat command interface.
@@ -113,17 +114,19 @@ function updatePlayer(dt){
    else if(enemy.id==='gojo'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');
    else if(enemy.id==='gojo'&&dist<16&&enemy.ce>=55&&Math.random()<.025)combat.request(enemy,'purple');
    else if(enemy.id==='sukuna'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');}
-  enemy.aiGuardTimer=Math.max(0,(enemy.aiGuardTimer||0)-dt);
-  if(enemy.aiGuardTimer===0)enemy.guardHeld=false;
-  if(p.move&&p.move.frame>=Math.max(1,p.move.def.startup*.72)&&p.move.frame<=p.move.def.startup+p.move.def.active&&dist<Math.min(p.move.def.range,7)&&!enemy.move&&enemy.stunTimer<=0&&!enemy.guardHeld){
-   const guardChance=enemy.id==='gojo' ? 0.64 : 0.48;
-   if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=.22+Math.random()*.2;}
+  if(!enemy.move){
+   enemy.aiGuardTimer=Math.max(0,(enemy.aiGuardTimer||0)-dt);
+   if(enemy.aiGuardTimer===0)enemy.guardHeld=false;
+   if(p.move&&p.move.frame>=Math.max(1,p.move.def.startup*.72)&&p.move.frame<=p.move.def.startup+p.move.def.active&&dist<Math.min(p.move.def.range,7)&&!enemy.guardHeld){
+    const guardChance=enemy.id==='gojo' ? 0.64 : 0.48;
+    if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=.22+Math.random()*.2;}
+   }
+   if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);loader.play(enemy.asset,'Run',{fade:.2});}
+   else if(enemy.guardHeld)loader.play(enemy.asset,'Guard',{fade:.12});
+   else loader.play(enemy.asset,'Idle',{fade:.2});
+   if(dist<2.1&&!enemy.guardHeld&&Math.random()<dt*.7){const away=enemy.position.clone().sub(p.position).normalize();enemy.position.addScaledVector(away,dt*1.2);}
+   enemy.position.x=THREE.MathUtils.clamp(enemy.position.x,-18,18);enemy.position.z=THREE.MathUtils.clamp(enemy.position.z,-13,13);
   }
-  if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);loader.play(enemy.asset,'Run',{fade:.2});}
-  else if(enemy.guardHeld)loader.play(enemy.asset,'Guard',{fade:.12});
-  else if(!enemy.move)loader.play(enemy.asset,'Idle',{fade:.2});
-  if(dist<2.1&&!enemy.move&&!enemy.guardHeld&&Math.random()<dt*.7){const away=enemy.position.clone().sub(p.position).normalize();enemy.position.addScaledVector(away,dt*1.2);}
-  enemy.position.x=THREE.MathUtils.clamp(enemy.position.x,-18,18);enemy.position.z=THREE.MathUtils.clamp(enemy.position.z,-13,13);
  }
  // Keep both fighters physically separated so movement and dash never stack the character rigs.
  const separation=enemy.position.clone().sub(p.position);separation.y=0;
@@ -136,14 +139,14 @@ function updatePlayer(dt){
  }
  for(const action of input.consume()){
   if(action.type==='orbit'){cameraRig.orbit(action.dx,action.dy);continue;}
-  if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down)audio.guard();else if(!p.move&&p.stunTimer<=0)loader.play(p.asset,'Idle');}
+  if(action.type==='guard'){p.guardHeld=!!action.down&&!playerRecovering;if(action.down&&!playerRecovering)audio.guard();else if(!action.down&&!p.move&&p.stunTimer<=0&&!playerRecovering)loader.play(p.asset,'Idle');}
   if(!action.down)continue;
   if(action.type==='light')combat.request(p,'light');
   if(action.type==='blue')combat.request(p,p.id==='gojo'?'blue':'dismantle');
   if(action.type==='red')combat.request(p,p.id==='gojo'?'red':'cleave');
   if(action.type==='ultimate')combat.request(p,p.id==='gojo'?'purple':'domain');
   if(action.type==='domain'&&p.id==='gojo')combat.request(p,'domain');
-  if(action.type==='dash'&&!p.move&&p.stunTimer<=0&&p.dashTimer<=0&&p.dashCooldown<=0&&!p.guardHeld){
+  if(action.type==='dash'&&!playerRecovering&&p.state!=='Hitstun'&&p.state!=='Blockstun'&&!p.move&&p.stunTimer<=0&&p.dashTimer<=0&&p.dashCooldown<=0&&!p.guardHeld){
    audio.dash();
    const forward=enemy.position.clone().sub(p.position);forward.y=0;forward.normalize();
    const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward);

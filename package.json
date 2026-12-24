@@ -1,0 +1,8 @@
+{
+  "name": "anime-multiverse-legends",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate:multiverse": "node anime-multiverse-legends/scripts/validate.mjs"
+  }
+}

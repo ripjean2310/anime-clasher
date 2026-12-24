@@ -71,7 +71,7 @@ async function loadAssets(){
 }
 function handleCombatEvent(e){
  if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
- if(e.type==='hit'){audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`; document.querySelector('#combo').style.opacity='1';setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
+ if(e.type==='hit'){audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=e.guardBreak?'GUARD BREAK':`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`;document.querySelector('#combo').style.opacity='1';setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
  if(e.type==='roundEnd'){document.querySelector('#result-title').textContent=e.winner.id.toUpperCase()+' WINS';document.querySelector('#result').classList.remove('hidden');started=false;}
 }
 function updatePlayer(dt){
@@ -118,6 +118,7 @@ function updateHud(){
  if(!combat)return;const gojoF=combat.fighters.find(f=>f.id==='gojo'),sukunaF=combat.fighters.find(f=>f.id==='sukuna');
  document.querySelector('#gojo-hp').style.width=(gojoF.hp/10)+'%';document.querySelector('#sukuna-hp').style.width=(sukunaF.hp/10)+'%';
  document.querySelector('#gojo-ce').style.width=gojoF.ce+'%';document.querySelector('#sukuna-ce').style.width=sukunaF.ce+'%';
+ document.querySelector('#gojo-guard').style.width=gojoF.guard+'%';document.querySelector('#sukuna-guard').style.width=sukunaF.guard+'%';
  document.querySelector('#timer').textContent=Math.ceil(combat.time);
 }
 function animate(now){

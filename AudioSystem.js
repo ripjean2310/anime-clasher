@@ -12,7 +12,7 @@ export class AudioSystem {
   if(this.unlocked){if(this.ctx?.state==='suspended')await this.ctx.resume();return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   this.ctx=new AC();this.master=this.ctx.createGain();this.sfx=this.ctx.createGain();this.voices=this.ctx.createGain();
-  this.sfx.gain.value=.72;this.voices.gain.value=.9;this.master.gain.value=this.enabled?.8:0;
+  this.sfx.gain.value=.72;this.voices.gain.value=.9;this.master.gain.value=this.enabled ? 0.8 : 0;
   this.sfx.connect(this.master);this.voices.connect(this.master);this.master.connect(this.ctx.destination);
   await this.ctx.resume();this.unlocked=true;this.startAmbience();this.loadVoices();
  }
@@ -69,7 +69,7 @@ export class AudioSystem {
  }
  hit(heavy=false,blocked=false){
   if(blocked){this.tone(420,150,.12,'square',.07);this.noise(.12,.08,1200);return;}
-  this.noise(heavy?.28:.14,heavy?.2:.12,heavy?1000:1800);this.tone(heavy?95:180,heavy?38:70,heavy?.26:.13,'sine',heavy?.18:.1);
+  this.noise(heavy ? 0.28 : 0.14,heavy ? 0.2 : 0.12,heavy ? 1000 : 1800);this.tone(heavy ? 95 : 180,heavy ? 38 : 70,heavy ? 0.26 : 0.13,'sine',heavy ? 0.18 : 0.1);
  }
  dash(){this.noise(.18,.07,3200);this.tone(320,110,.16,'sine',.06);}
  guard(){this.tone(170,220,.08,'triangle',.035);}

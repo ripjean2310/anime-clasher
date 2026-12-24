@@ -104,7 +104,7 @@ function handleCombatEvent(e){
  if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
  if(e.type==='moveStart'&&e.moveName==='domain')domainEnvironment.activate(e.fighter.id);
  if(e.type==='domainClashStart'){document.querySelector('#notice').textContent='DOMAIN CLASH · MASH SPACE';document.querySelector('#notice').style.opacity='1';}
- if(e.type==='domainClashEnd'){document.querySelector('#notice').textContent=e.winner.id.toUpperCase()+' DOMAIN PREVAILS';setTimeout(()=>document.querySelector('#notice').style.opacity='0',1500);}
+ if(e.type==='domainClashEnd'){domainEnvironment.activate(e.winner.id);document.querySelector('#notice').textContent=e.winner.id.toUpperCase()+' DOMAIN PREVAILS';setTimeout(()=>document.querySelector('#notice').style.opacity='0',1500);}
  if(e.type==='moveEnd'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='moveInterrupted'&&e.moveName==='domain')domainEnvironment.deactivate();
  if(e.type==='roundEnd')domainEnvironment.deactivate();

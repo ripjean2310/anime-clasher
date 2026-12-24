@@ -28,7 +28,13 @@ El motor no fabrica personajes sustitutos. Gojo y Sukuna deben entregarse como m
 
 `Idle`, `Walk`, `Run`, `Dash`, `Guard`, `HitLight`, `HitHeavy`, `Knockdown`, `GetUp`, `AttackLight_01`, `AttackLight_02`, `AttackLight_03`, `Skill_Blue`, `Skill_Red`, `Skill_Purple`, `Skill_Dismantle`, `Skill_Cleave`, `Domain_Activate`, `Domain_Loop`, `Finisher`, `Victory`.
 
-Los clips que no correspondan a un personaje pueden omitirse, pero el motor reportará los faltantes. El rig debe mantener nombres y jerarquía estables para permitir retargeting posterior.
+Los clips que no correspondan a un personaje pueden omitirse, pero el motor reportará los faltantes. Para iniciar, cada GLB de personaje debe contener al menos una malla skinned con esqueleto y clips de animación. El motor valida estos requisitos y rechaza modelos estáticos o sin rig. El escenario puede ser una escena estática sin esqueleto.
+
+**Clips específicos de Gojo:** `Skill_Blue`, `Skill_Red`, `Skill_Purple`, `Domain_Activate`, `Domain_Loop`, `Victory`.
+
+**Clips específicos de Sukuna:** `Skill_Dismantle`, `Skill_Cleave`, `Domain_Activate`, `Domain_Loop`, `Victory`.
+
+El motor exige además los clips base y los tres ataques ligeros numerados. El rig debe mantener nombres y jerarquía estables para permitir retargeting posterior.
 
 ## Material anime
 

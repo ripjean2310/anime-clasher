@@ -57,7 +57,7 @@ export class CharacterLoader {
     const bounds=new THREE.Box3().setFromObject(root),sourceSize=bounds.getSize(new THREE.Vector3());
     if(requireRig&&(sourceSize.y<.6||sourceSize.y>4.5))throw new Error(label+' tiene una altura inválida ('+sourceSize.y.toFixed(2)+' unidades). Se esperaba un personaje humanoide.');
     const normalization=requireRig?1.8/sourceSize.y:1;
-    if(requireRig)root.scale.setScalar(normalization);
+    if(requireRig)root.scale.multiplyScalar(normalization);
     const groundOffset=requireRig?-bounds.min.y*normalization:0;
     root.position.y=groundOffset;
     const size=sourceSize.multiplyScalar(normalization);

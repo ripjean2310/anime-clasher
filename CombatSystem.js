@@ -34,13 +34,13 @@ export class CombatSystem{
   const animationFrames=moveName==='domain'?def.startup:def.startup+def.active+def.recovery;
   if(action&&clipDuration>0&&animationFrames>0)action.setEffectiveTimeScale(THREE.MathUtils.clamp(clipDuration/(animationFrames/60),.25,3.5));
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
-  const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain'})[moveName];
+  const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle'})[moveName];
   if(chargeType){
    const origin=f.position.clone().add(new THREE.Vector3(0,moveName==='domain'?.08:1.45,0));
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
-   if(moveName==='purple'&&spawnedEffect){
-    f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0};
+   if((moveName==='purple'||moveName==='dismantle')&&spawnedEffect){
+    f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0,hit:false};
    }
    if(moveName==='purple'||moveName==='domain'){
     this.cameraRig.impact(.45);
@@ -103,9 +103,9 @@ export class CombatSystem{
   const forwardDistance=facing.dot(toward);
   const lateralDistance=Math.abs(facing.x*toward.z-facing.z*toward.x);
   if(moveName==='domain')return toward.length()<=def.range;
-  if(moveName==='purple'&&f.move?.projectile){
+  if((moveName==='purple'||moveName==='dismantle')&&f.move?.projectile){
    const projectileTarget=target.position.clone().add(new THREE.Vector3(0,1.25,0));
-   return f.move.projectile.object.position.distanceTo(projectileTarget)<=1.85;
+   return f.move.projectile.object.position.distanceTo(projectileTarget)<=(moveName==='purple'?1.85:1.55);
   }
   const widths={light:.92,blue:1.85,red:2.35,purple:2.8,dismantle:.82,cleave:1.18};
   const width=widths[moveName]??.9;
@@ -113,7 +113,7 @@ export class CombatSystem{
  }
  tickMove(f,target,dt){
   const m=f.move;m.frame+=dt*60;const d=m.def;
-  if(m.name==='purple'&&m.projectile&&!m.projectile.hit&&m.frame>d.startup&&m.projectile.distance<d.range){
+  if((m.name==='purple'||m.name==='dismantle')&&m.projectile&&!m.projectile.hit&&m.frame>d.startup&&m.projectile.distance<d.range){
    const step=Math.min(m.projectile.speed*dt,d.range-m.projectile.distance);
    m.projectile.object.position.addScaledVector(m.projectile.direction,step);
    m.projectile.distance+=step;
@@ -128,7 +128,7 @@ export class CombatSystem{
    const canHit=insideHitbox && notHit && target.invulnerable<=0;
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
-    if(m.name==='purple'&&m.projectile)m.projectile.hit=true;
+    if((m.name==='purple'||m.name==='dismantle')&&m.projectile)m.projectile.hit=true;
     const infinityBlock=target.id==='gojo'&&!target.guardHeld&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
     const guarding=m.name!=='domain'&&((target.guardHeld&&target.guard>0&&target.stunTimer<=0)||infinityBlock);
@@ -169,6 +169,8 @@ export class CombatSystem{
     const vfxName=m.name==='domain'?(f.id==='gojo'?'voidPulse':'dismantle'):({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave'})[m.name];
     if(infinityBlock){
      this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
+    }else if(m.name==='dismantle'&&m.projectile){
+     // The travelling slash itself is the impact visual.
     }else if(vfxName){
      this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
     }else{

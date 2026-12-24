@@ -41,7 +41,7 @@ export class CombatSystem{
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
   const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain',dismantle:'dismantle'})[moveName];
   if(chargeType){
-   const origin=moveName==='domain'?this.socketPosition(f,'Socket_FX_Center',.08):this.socketPosition(f,'Socket_Hand_R',1.45);
+   const origin=moveName==='domain'?f.position.clone().add(new THREE.Vector3(0,.08,0)):this.socketPosition(f,'Socket_Hand_R',1.45);
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
    if((moveName==='purple'||moveName==='dismantle')&&spawnedEffect){

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b14">
+<title>ANIME MULTIVERSE LEGENDS</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<main id="game">
+  <canvas id="arena"></canvas>
+  <div class="grain"></div>
+  <header class="battle-hud">
+    <section class="fighter-hud player-hud"><div class="fighter-name"><span id="player-label">GOJO SATORU</span><small id="player-tag">SPECIAL GRADE</small></div><div class="health-track"><i id="player-hp"></i><b id="player-delayed"></b></div><div class="resource-row"><span>ENERGY</span><div class="energy-track"><i id="player-energy"></i></div><span id="player-energy-text">100</span></div><div class="team-pips" id="player-pips"></div></section>
+    <div class="match-clock"><span>ARENA</span><strong id="timer">180</strong><small>RANKED MATCH</small></div>
+    <section class="fighter-hud enemy-hud"><div class="fighter-name"><small id="enemy-tag">CURSE KING</small><span id="enemy-label">RYOMEN SUKUNA</span></div><div class="health-track"><i id="enemy-hp"></i><b id="enemy-delayed"></b></div><div class="resource-row"><span>ENERGY</span><div class="energy-track"><i id="enemy-energy"></i></div><span id="enemy-energy-text">100</span></div><div class="team-pips enemy-pips" id="enemy-pips"></div></section>
+  </header>
+  <div class="battle-callout" id="callout"></div>
+  <div class="combo-readout" id="combo"></div>
+  <section class="combat-controls" id="combat-controls">
+    <div class="switch-row" id="switch-row"></div>
+    <div class="bottom-controls">
+      <div class="utility-controls"><button id="vanish" class="utility-button">VANISH <small>SPACE</small><i id="vanish-fill"></i></button><button id="switch" class="utility-button">SWITCH <small>Q</small></button></div>
+      <div class="card-hand" id="card-hand"></div>
+      <button id="ultimate" class="ultimate-button" disabled><span>ULTIMATE</span><b>READY</b></button>
+    </div>
+  </section>
+  <section class="touch-move" id="touch-move"><div id="move-pad"><i></i></div><button id="touch-dash">DASH</button></section>
+  <div class="top-actions"><button id="sound-toggle" aria-label="Sound">SOUND ON</button><button id="pause">Ⅱ</button></div>
+  <section class="screen-overlay" id="main-menu">
+    <div class="menu-panel">
+      <div class="brand-kicker">A MULTIVERSE COLLISION</div>
+      <h1>ANIME <em>MULTIVERSE</em><strong>LEGENDS</strong></h1>
+      <p class="menu-copy">Cuatro universos. Un campo de batalla. Tu equipo decide el destino.</p>
+      <div class="roster-grid" id="roster-grid"></div>
+      <div class="team-builder"><div><span>YOUR STRIKE TEAM</span><small>Elige 3 combatientes · <b id="team-count">0/3</b></small></div><div id="team-slots"></div></div>
+      <div class="menu-actions"><button id="start-battle" class="primary-button" disabled>ENTER THE ARENA</button><button id="open-summons" class="secondary-button">SUMMONS <span>✦</span></button></div>
+      <div class="menu-foot">DEMO BUILD · ORIGINAL GAME SYSTEMS · 3D REAL-TIME COMBAT</div>
+    </div>
+  </section>
+  <section class="screen-overlay hidden" id="result-screen"><div class="result-panel"><span class="brand-kicker">BATTLE COMPLETE</span><h2 id="result-title">VICTORY</h2><p id="result-copy">Your team dominated the arena.</p><button id="rematch" class="primary-button">REMATCH</button><button id="back-menu" class="secondary-button">TEAM SELECT</button></div></section>
+  <section class="screen-overlay hidden" id="summon-screen"><div class="summon-panel"><button id="close-summons" class="close-button">×</button><span class="brand-kicker">MULTIVERSE GATE</span><h2>SUMMON <em>PORTAL</em></h2><div class="banner-art"><div class="portal-ring"></div><div><small>FEATURED ARRIVALS</small><strong>FOUR WORLDS<br>ONE DESTINY</strong><span>LIMITED TEST BANNER</span></div></div><div class="summon-rates"><span>LEGENDARY 5% · ELITE 25% · RARE 70%</span><b id="summon-currency">GEMS 1,000</b></div><div class="summon-actions"><button id="summon-one" class="primary-button">SUMMON ×1 <small>100 GEMS</small></button><button id="summon-ten" class="secondary-button">SUMMON ×10 <small>1,000 GEMS</small></button></div><p id="summon-result">Pity: 0 / 20 · Legendary guaranteed at 20 pulls</p></div></section>
+  <div id="toast" role="status"></div>
+</main>
+<script type="module" src="./main.js"></script>
+</body></html>

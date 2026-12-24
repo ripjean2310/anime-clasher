@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+const root=new URL('../',import.meta.url);
+const read=p=>fs.readFileSync(new URL(p,root),'utf8');
+const html=read('index.html'),main=read('main.js'),combat=read('CombatEngine.js'),roster=read('CharacterRoster.js'),summons=read('SummonEngine.js'),css=read('style.css');
+for(const id of ['arena','main-menu','roster-grid','team-slots','start-battle','card-hand','vanish','switch','ultimate','result-screen','summon-screen'])assert.match(html,new RegExp('id="'+id+'"'),'Missing DOM id '+id);
+for(const token of ['new CombatEngine','engine.useCard','engine.useUltimate','engine.vanish','switchPlayer','SummonEngine','makeFighter','requestAnimationFrame'])assert.ok(main.includes(token),'Missing runtime integration '+token);
+for(const token of ['setup(playerTeam,enemyTeam)','useCard(index)','resolveHit','switchPlayer(index)','vanish()','updateAI(dt)','checkKO()'])assert.ok(combat.includes(token),'Missing combat behavior '+token);
+for(const id of ['gojo','sukuna','luffy','goku'])assert.ok(roster.includes("id:'"+id+"'"),'Missing roster member '+id);
+for(const token of ['SUMMON_RATES','pity','pull(count=1)','Not enough gems'])assert.ok(summons.includes(token),'Missing summon logic '+token);
+for(const token of ['@media(max-width:720px)','touch-move','.action-card','.fighter-hud'])assert.ok(css.includes(token),'Missing responsive UI '+token);
+assert.ok(summons.includes('server-authoritative'),'Summon security boundary must be explicit');
+console.log('ANIME MULTIVERSE LEGENDS validation passed.');

@@ -45,6 +45,7 @@ export class CombatSystem{
    const domainType=moveName==='domain'?(f.id==='gojo'?'void':'domain'):chargeType;
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
    if((moveName==='purple'||moveName==='dismantle')&&spawnedEffect){
+    this.vfx.setPersistent(spawnedEffect);
     f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0,hit:false};
    }
    if(moveName==='purple'||moveName==='domain'){
@@ -133,7 +134,7 @@ export class CombatSystem{
    const canHit=insideHitbox && notHit && target.invulnerable<=0;
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
-    if((m.name==='purple'||m.name==='dismantle')&&m.projectile)m.projectile.hit=true;
+    if((m.name==='purple'||m.name==='dismantle')&&m.projectile){m.projectile.hit=true;this.vfx.remove(m.projectile.object);}
     const manualGuardActive=target.guardHeld&&target.guard>0&&target.stunTimer<=0;
     const infinityBlock=target.id==='gojo'&&!manualGuardActive&&target.ce>=7&&target.infinityCooldown<=0&&m.name!=='domain'&&m.name!=='purple';
     if(infinityBlock){target.ce-=7;target.infinityCooldown=.75;}
@@ -151,6 +152,7 @@ export class CombatSystem{
     // A confirmed hit interrupts the defender's current action and clears stale buffered inputs.
     if(target.move){
      const interrupted=target.move.name;
+     if(target.move.projectile)this.vfx.remove(target.move.projectile.object);
      target.move=null;
      target.lightChainIndex=0;target.lightChainTimer=0;
      const interruptCooldown=interrupted==='purple'?8:interrupted==='domain'?16:['blue','red','cleave'].includes(interrupted)?2.5:interrupted==='dismantle'?1.2:0;
@@ -191,7 +193,7 @@ export class CombatSystem{
     if(target.hp<=0)this.finish(f);
    }
   }else if(m.frame<=d.startup+d.active+d.recovery)f.state='Recovery';
-  else{f.move=null;f.state=f.guardHeld?'Guard':'Neutral';f.cooldowns[m.name]=m.name==='light'?0:m.name==='purple'?8:m.name==='domain'?16:m.name==='blue'||m.name==='red'||m.name==='cleave'?2.5:1.2;this.onEvent({type:'moveEnd',fighter:f});}
+  else{if(m.projectile)this.vfx.remove(m.projectile.object);f.move=null;f.state=f.guardHeld?'Guard':'Neutral';f.cooldowns[m.name]=m.name==='light'?0:m.name==='purple'?8:m.name==='domain'?16:m.name==='blue'||m.name==='red'||m.name==='cleave'?2.5:1.2;this.onEvent({type:'moveEnd',fighter:f});}
  }
- finish(winner){if(this.ended)return;this.ended=true;for(const f of this.fighters){f.move=null;if(f===winner)this.playClip(f,'Victory',true);}this.onEvent({type:'roundEnd',winner});}
+ finish(winner){if(this.ended)return;this.ended=true;for(const f of this.fighters){if(f.move?.projectile)this.vfx.remove(f.move.projectile.object);f.move=null;if(f===winner)this.playClip(f,'Victory',true);}this.onEvent({type:'roundEnd',winner});}
 }

@@ -29,7 +29,7 @@ export class CombatSystem{
   const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain'})[moveName];
   if(chargeType){
    const origin=f.position.clone().add(new THREE.Vector3(0,moveName==='domain'?.08:1.45,0));
-   this.vfx.spawn(chargeType,origin,moveName==='domain'?new THREE.Vector3(0,1,0):facing);
+   this.vfx.spawn(chargeType,origin,facing);
    if(moveName==='purple'||moveName==='domain')this.cameraRig.impact(.45);
   }
   this.onEvent({type:'moveStart',fighter:f,moveName});return true;

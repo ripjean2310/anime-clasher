@@ -6,7 +6,7 @@ export class Combatant{
   this.id=id;this.asset=asset;this.root=asset.root;this.root.position.copy(spawn);this.team=team;
   this.hp=1000;this.ce=100;this.guard=100;this.state='Neutral';this.move=null;this.frame=0;this.hitstop=0;
   this.cooldowns={};this.buffer=[];this.combo=0;this.comboTimer=0;this.invulnerable=0;
-  this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.attackSequence=0;
+  this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.attackSequence=0;this.lightChainIndex=0;this.lightChainTimer=0;
  }
  get position(){return this.root.position;}
 }
@@ -24,7 +24,10 @@ export class CombatSystem{
    if(f.buffer.length>3)f.buffer.shift();
    return false;
   }
-  f.ce-=def.cost;f.move={name:moveName,frame:0,hitSet:new Set(),def,sequence:++f.attackSequence};f.state='Startup';this.playClip(f,this.clipFor(f,moveName),false);
+  f.ce-=def.cost;
+  if(moveName==='light'){f.lightChainIndex=f.lightChainIndex%3+1;f.lightChainTimer=1.05;}
+  const moveDef=moveName==='light'?{...def,damage:[45,54,68][f.lightChainIndex-1],knockback:[3,4,6][f.lightChainIndex-1],hitstop:[.065,.075,.105][f.lightChainIndex-1]}:def;
+  f.move={name:moveName,frame:0,hitSet:new Set(),def:moveDef,sequence:++f.attackSequence};f.state='Startup';this.playClip(f,this.clipFor(f,moveName),false);
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
   const chargeType=({blue:'blue',red:'red',purple:'purple',domain:'domain'})[moveName];
   if(chargeType){
@@ -46,8 +49,8 @@ export class CombatSystem{
   action.reset().fadeIn(.08);action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);action.clampWhenFinished=!loop;action.play();return true;
  }
  clipFor(f,name){
-  if(f.id==='gojo'){return ({light:'AttackLight_01',blue:'Skill_Blue',red:'Skill_Red',purple:'Skill_Purple',domain:'Domain_Activate'})[name]||'Idle';}
-  return ({light:'AttackLight_01',dismantle:'Skill_Dismantle',cleave:'Skill_Cleave',domain:'Domain_Activate'})[name]||'Idle';
+  if(f.id==='gojo'){return ({light:'AttackLight_0'+(f.lightChainIndex||1),blue:'Skill_Blue',red:'Skill_Red',purple:'Skill_Purple',domain:'Domain_Activate'})[name]||'Idle';}
+  return ({light:'AttackLight_0'+(f.lightChainIndex||1),dismantle:'Skill_Dismantle',cleave:'Skill_Cleave',domain:'Domain_Activate'})[name]||'Idle';
  }
  update(dt){
   if(this.ended||this.fighters.length!==2)return;
@@ -59,6 +62,7 @@ export class CombatSystem{
    for(const entry of f.buffer)entry.expires-=dt*60;
    f.buffer=f.buffer.filter(entry=>entry.expires>0);
    for(const k of Object.keys(f.cooldowns))f.cooldowns[k]=Math.max(0,f.cooldowns[k]-dt);
+   f.lightChainTimer=Math.max(0,f.lightChainTimer-dt);if(f.lightChainTimer===0)f.lightChainIndex=0;
    if(f.move)this.tickMove(f,f===a?b:a,dt);
    if(f.invulnerable>0)f.invulnerable=Math.max(0,f.invulnerable-dt);
    if(f.stunTimer>0){f.stunTimer=Math.max(0,f.stunTimer-dt);if(f.stunTimer===0&&!f.move)f.state=f.guardHeld?'Guard':'Neutral';}

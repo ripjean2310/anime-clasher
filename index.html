@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<title>ANIME CLASH — 3D Combat</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <header class="top">
+      <section class="fighter left">
+        <div class="identity"><b>GOJO</b><span>THE HONORED ONE</span></div>
+        <div class="bar hp"><i id="gojo-hp"></i></div><div class="bar ce"><i id="gojo-ce"></i></div>
+      </section>
+      <section class="match"><strong id="timer">99</strong><small>ROUND 01</small></section>
+      <section class="fighter right">
+        <div class="identity"><span>KING OF CURSES</span><b>SUKUNA</b></div>
+        <div class="bar hp"><i id="sukuna-hp"></i></div><div class="bar ce"><i id="sukuna-ce"></i></div>
+      </section>
+    </header>
+    <div id="combo"></div>
+    <div id="notice">LOCK-ON ACTIVE</div>
+    <div id="loading" class="overlay">
+      <div class="panel">
+        <div class="eyebrow">3D ANIME ARENA FIGHTER</div>
+        <h1>ANIME <em>CLASH</em></h1>
+        <p id="load-status">Cargando motor gráfico…</p>
+        <div id="asset-errors"></div>
+        <button id="start" disabled>PREPARANDO COMBATE</button>
+        <small>Se requieren los modelos GLB reales de Gojo y Sukuna para iniciar.</small>
+      </div>
+    </div>
+    <div id="result" class="overlay hidden"><div class="panel"><div class="eyebrow">BATTLE RESULT</div><h2 id="result-title">VICTORY</h2><button id="rematch">REMATCH</button></div></div>
+    <div id="touch">
+      <div id="stick"><span></span></div>
+      <div class="actions">
+        <button data-action="guard">GUARD</button><button data-action="dash">DASH</button>
+        <button data-action="light">ATTACK</button>
+        <button data-action="blue">BLUE</button><button data-action="red">RED</button><button data-action="ultimate">ULT</button>
+      </div>
+    </div>
+    <div id="desktop-help">WASD: mover · J: ataque · K: defensa · L: dash · U/I/O: técnicas · Mouse: órbita de cámara</div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

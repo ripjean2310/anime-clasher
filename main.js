@@ -1,0 +1,125 @@
+import * as THREE from 'three';
+import { CONFIG } from './config.js';
+import { CharacterLoader } from './CharacterLoader.js';
+import { CameraRig } from './CameraRig.js';
+import { VFXSystem } from './VFXSystem.js';
+import { Combatant, CombatSystem } from './CombatSystem.js';
+import { InputController } from './InputController.js';
+
+const canvas=document.querySelector('#view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight,false);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f20);scene.fog=new THREE.FogExp2(0x10182a,.018);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);camera.position.set(0,7,16);
+const hemi=new THREE.HemisphereLight(0x9fcaff,0x16101b,1.45);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xffe4d0,3.4);key.position.set(-7,13,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const rim=new THREE.DirectionalLight(0x397dff,3.1);rim.position.set(8,7,-9);scene.add(rim);
+const redRim=new THREE.PointLight(0xff3154,22,22,2);redRim.position.set(0,4,-3);scene.add(redRim);
+
+// Stage environment is built from architectural meshes; these are environment assets, never character stand-ins.
+const floor=new THREE.Mesh(new THREE.CircleGeometry(23,96),new THREE.MeshStandardMaterial({color:0x202638,roughness:.78,metalness:.16}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(46,46,0x4c6387,0x28364e);grid.position.y=.015;grid.material.transparent=true;grid.material.opacity=.24;scene.add(grid);
+const arenaRing=new THREE.Mesh(new THREE.TorusGeometry(13,.08,12,128),new THREE.MeshBasicMaterial({color:0x5278a9,transparent:true,opacity:.48}));arenaRing.rotation.x=Math.PI/2;arenaRing.position.y=.04;scene.add(arenaRing);
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const pillar=new THREE.Mesh(new THREE.BoxGeometry(.65,rand(3,6),.65),new THREE.MeshStandardMaterial({color:0x252c3d,roughness:.9}));pillar.position.set(Math.cos(a)*18,pillar.geometry.parameters.height/2,Math.sin(a)*18);pillar.rotation.y=a;pillar.castShadow=true;scene.add(pillar);}
+function rand(a,b){return a+Math.random()*(b-a);}
+const cameraRig=new CameraRig(camera,new THREE.Vector3());
+const vfx=new VFXSystem(scene);
+const input=new InputController(canvas);
+const loader=new CharacterLoader();
+let combat=null,gojo=null,sukuna=null,started=false,last=performance.now(),hitstopVisual=0;
+const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
+async function loadAssets(){
+ status.textContent='Cargando modelos 3D de personaje y escenario…';
+ const results=await Promise.allSettled([
+  loader.load(CONFIG.assets.gojo,'GOJO'),
+  loader.load(CONFIG.assets.sukuna,'SUKUNA')
+ ]);
+ const failures=[];
+ results.forEach((r,i)=>{if(r.status==='rejected')failures.push((i===0?'Gojo':'Sukuna')+': '+r.reason.message);});
+ if(failures.length){
+  errors.innerHTML='Faltan los modelos de producción:<br>'+failures.map(x=>'• '+x).join('<br>')+
+   '<br><br>Coloca gojo.glb y sukuna.glb en assets/characters/ según ASSET_CONTRACT.md.';
+  status.textContent='El motor 3D está listo; faltan los modelos de personaje.';
+  startBtn.textContent='MODELOS NECESARIOS';return;
+ }
+ gojo=results[0].value;sukuna=results[1].value;
+ scene.add(gojo.root,sukuna.root);
+ gojo.root.scale.setScalar(1);sukuna.root.scale.setScalar(1);
+ gojo.root.position.set(-3,0,0);sukuna.root.position.set(3,0,0);
+ gojo.root.rotation.y=Math.PI/2;sukuna.root.rotation.y=-Math.PI/2;
+ const a=new Combatant('gojo',gojo,new THREE.Vector3(-3,0,0),'blue');
+ const b=new Combatant('sukuna',sukuna,new THREE.Vector3(3,0,0),'red');
+ combat=new CombatSystem(vfx,cameraRig,handleCombatEvent);combat.setFighters(a,b);
+ status.textContent='Modelos cargados. Sistema de combate preparado.';
+ if(gojo.missing.length||sukuna.missing.length){
+  errors.innerHTML='Clips base ausentes: '+[...gojo.missing.map(x=>'Gojo/'+x),...sukuna.missing.map(x=>'Sukuna/'+x)].join(', ');
+ }
+ startBtn.disabled=false;startBtn.textContent='ENTER THE BATTLE';
+}
+function handleCombatEvent(e){
+ if(e.type==='hit'){document.querySelector('#combo').textContent=`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`; document.querySelector('#combo').style.opacity='1';setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
+ if(e.type==='roundEnd'){document.querySelector('#result-title').textContent=e.winner.id.toUpperCase()+' WINS';document.querySelector('#result').classList.remove('hidden');started=false;}
+}
+function updatePlayer(dt){
+ if(!combat)return;
+ input.keyActions();
+ const [p,enemy]=combat.fighters;
+ const axis=input.axis();
+ if(p.state!=='Hitstun'&&p.state!=='Knockdown'&&!p.move){
+  const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
+  const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+  const move=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
+  if(move.lengthSq()>0.001){move.normalize();p.position.addScaledVector(move,dt*5.2);p.root.rotation.y=Math.atan2(move.x,move.z);loader.play(p.asset,axis.length()>.7?'Run':'Walk',{fade:.16});}
+  else if(p.state!=='Guard')loader.play(p.asset,'Idle',{fade:.2});
+ }
+ p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
+ // Lightweight opponent decision layer; both characters still use the same combat command interface.
+ const dist=p.position.distanceTo(enemy.position);
+ if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Knockdown'){
+  enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
+  enemy.aiClock=(enemy.aiClock||0)-dt;
+  if(enemy.aiClock<=0){enemy.aiClock=rand(.25,.75);if(dist<2.6&&Math.random()<.55)combat.request(enemy,'light');else if(dist<9&&Math.random()<.25)combat.request(enemy,'dismantle');else if(dist<5&&Math.random()<.16)combat.request(enemy,'cleave');}
+  if(dist>3.4){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);}
+ }
+ for(const action of input.consume()){
+  if(action.type==='orbit'){cameraRig.orbit(action.dx,action.dy);continue;}
+  if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down&&p.state==='Neutral')loader.play(p.asset,'Guard');else if(!action.down&&!p.move)loader.play(p.asset,'Idle');}
+  if(!action.down)continue;
+  if(action.type==='light')combat.request(p,'light');
+  if(action.type==='blue'&&p.id==='gojo')combat.request(p,'blue');
+  if(action.type==='red'&&p.id==='gojo')combat.request(p,'red');
+  if(action.type==='ultimate'&&p.id==='gojo')combat.request(p,'purple');
+  if(action.type==='dash'&&!p.move&&p.stunTimer<=0){const dir=p.position.clone().sub(enemy.position);dir.y=0;if(dir.lengthSq()<.001)dir.set(-1,0,0);dir.normalize();p.position.addScaledVector(dir,-2.3);p.invulnerable=.18;loader.play(p.asset,'Dash',{loop:false});}
+  if(action.type==='dismantle')combat.request(p,'dismantle');
+  if(action.type==='cleave')combat.request(p,'cleave');
+ }
+}
+
+function updateHud(){
+ if(!combat)return;const [a,b]=combat.fighters;
+ document.querySelector('#gojo-hp').style.width=(a.hp/10)+'%';document.querySelector('#sukuna-hp').style.width=(b.hp/10)+'%';
+ document.querySelector('#gojo-ce').style.width=a.ce+'%';document.querySelector('#sukuna-ce').style.width=b.ce+'%';
+ document.querySelector('#timer').textContent=Math.ceil(combat.time);
+}
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.033);last=now;
+ if(started&&combat){
+  const frozen=combat.globalHitstop>0;
+  if(!frozen)updatePlayer(dt);
+  combat.update(dt);
+  if(!frozen)for(const f of combat.fighters)f.asset.mixer.update(dt);
+  vfx.update(dt);cameraRig.update(dt,...combat.fighters.map(f=>f.root));
+  updateHud();
+ }else{vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+document.querySelector('#start').addEventListener('click',()=>{if(!combat)return;started=true;document.querySelector('#loading').classList.add('hidden');});
+document.querySelector('#rematch').addEventListener('click',()=>location.reload());
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight,false);});
+loadAssets().catch(e=>{status.textContent='Error inicializando recursos 3D.';errors.textContent=e.message;});

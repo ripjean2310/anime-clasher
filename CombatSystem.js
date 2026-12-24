@@ -1,0 +1,76 @@
+import * as THREE from 'three';
+import { CONFIG } from './config.js';
+
+export class Combatant{
+ constructor(id,asset,spawn,team){
+  this.id=id;this.asset=asset;this.root=asset.root;this.root.position.copy(spawn);this.team=team;
+  this.hp=1000;this.ce=100;this.guard=100;this.state='Neutral';this.move=null;this.frame=0;this.hitstop=0;
+  this.cooldowns={};this.buffer=[];this.combo=0;this.comboTimer=0;this.invulnerable=0;
+  this.forward=new THREE.Vector3(0,0,1);this.guardHeld=false;this.stunTimer=0;this.attackSequence=0;
+ }
+ get position(){return this.root.position;}
+}
+export class CombatSystem{
+ constructor(vfx,cameraRig,onEvent=()=>{}){this.vfx=vfx;this.cameraRig=cameraRig;this.onEvent=onEvent;this.fighters=[];this.time=99;this.ended=false;this.acc=0;this.globalHitstop=0;this.roundDuration=99;}
+ setFighters(a,b){this.fighters=[a,b];}
+ request(f,moveName){
+  if(this.ended||f.hp<=0)return false;
+  const def=CONFIG.moves[moveName];if(!def)return false;
+  if(f.state==='Hitstun'||f.state==='Knockdown'||f.state==='Blockstun'){f.buffer.push({moveName,expires:CONFIG.combat.bufferFrames});return false;}
+  if(f.move||f.cooldowns[moveName]>0||f.ce<def.cost)return false;
+  f.ce-=def.cost;f.move={name:moveName,frame:0,hitSet:new Set(),def,sequence:++f.attackSequence};f.state='Startup';this.playClip(f,this.clipFor(f,moveName),false);
+  this.onEvent({type:'moveStart',fighter:f,moveName});return true;
+ }
+ playClip(f,name,loop=false){
+  const action=f.asset.actions.get(name);if(!action)return false;
+  for(const [key,other] of f.asset.actions)if(key!==name&&other.isRunning())other.fadeOut(.08);
+  action.reset().fadeIn(.08);action.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);action.clampWhenFinished=!loop;action.play();return true;
+ }
+ clipFor(f,name){
+  if(f.id==='gojo'){return ({light:'AttackLight_01',blue:'Skill_Blue',red:'Skill_Red',purple:'Skill_Purple',domain:'Domain_Activate'})[name]||'Idle';}
+  return ({light:'AttackLight_01',dismantle:'Skill_Dismantle',cleave:'Skill_Cleave',domain:'Domain_Activate'})[name]||'Idle';
+ }
+ update(dt){
+  if(this.ended||this.fighters.length!==2)return;
+  const [a,b]=this.fighters;
+  if(this.globalHitstop>0){this.globalHitstop=Math.max(0,this.globalHitstop-dt);for(const f of this.fighters)f.hitstop=this.globalHitstop;return;}
+  this.time=Math.max(0,this.time-dt);
+  for(const f of this.fighters){
+   f.ce=Math.min(100,f.ce+dt*2.6);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
+   for(const k of Object.keys(f.cooldowns))f.cooldowns[k]=Math.max(0,f.cooldowns[k]-dt);
+   if(f.move)this.tickMove(f,f===a?b:a,dt);
+   if(f.invulnerable>0)f.invulnerable=Math.max(0,f.invulnerable-dt);
+   if(f.stunTimer>0){f.stunTimer=Math.max(0,f.stunTimer-dt);if(f.stunTimer===0&&!f.move)f.state=f.guardHeld?'Guard':'Neutral';}
+   if(!f.move&&f.stunTimer<=0)f.state=f.guardHeld?'Guard':'Neutral';
+  }
+  if(this.time<=0)this.finish(a.hp>=b.hp?a:b);
+ }
+ tickMove(f,target,dt){
+  const m=f.move;m.frame+=dt*60;const d=m.def;
+  if(m.frame<=d.startup)f.state='Startup';
+  else if(m.frame<=d.startup+d.active){
+   f.state='Active';
+   const dist=f.position.distanceTo(target.position);
+   const canHit=dist<=d.range && !m.hitSet.has(target.id) && target.invulnerable<=0;
+   if(canHit){
+    m.hitSet.add(target.id);const blocked=target.guardHeld && target.stunTimer<=0;
+    const damage=blocked?Math.max(1,d.damage*.08):d.damage;
+    target.hp=Math.max(0,target.hp-damage);target.state=blocked?'Blockstun':'Hitstun';this.playClip(target,blocked?'Guard':'HitHeavy',false);
+    const stop=blocked?.045:d.hitstop;this.globalHitstop=Math.max(this.globalHitstop,stop);
+    target.stunTimer=blocked?.16:.32;
+    const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
+    target.position.addScaledVector(away,blocked?.12:(d.knockback||.6)*.12);
+    target.invulnerable=blocked?.08:.18;
+    target.combo++;target.comboTimer=2.2;
+    const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'domain'})[m.name];
+    if(vfxName)this.vfx.spawn(vfxName,target.position.clone().add(new THREE.Vector3(0,1.4,0)),away);
+    else this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
+    this.cameraRig.impact(blocked?.45:1.2);
+    this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked});
+    if(target.hp<=0)this.finish(f);
+   }
+  }else if(m.frame<=d.startup+d.active+d.recovery)f.state='Recovery';
+  else{f.move=null;f.state=f.guardHeld?'Guard':'Neutral';f.cooldowns[m.name]=m.name==='purple'?8:m.name==='domain'?16:m.name==='blue'||m.name==='red'||m.name==='cleave'?2.5:1.2;this.onEvent({type:'moveEnd',fighter:f});}
+ }
+ finish(winner){if(this.ended)return;this.ended=true;for(const f of this.fighters){f.move=null;if(f===winner)this.playClip(f,'Victory',true);}this.onEvent({type:'roundEnd',winner});}
+}

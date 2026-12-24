@@ -3,26 +3,26 @@ import * as THREE from 'three';
 export const ROSTER = [
  {id:'gojo',name:'GOJO SATORU',tag:'JUJUTSU KAISEN · SPECIAL GRADE',short:'GOJO',initial:'五',color:0x77cfff,accent:0x15253d,hp:1180,energy:100,style:'CONTROL',moves:[
   {id:'strike',name:'Limitless Jab',type:'STRIKE',cost:0,damage:68,range:2.6,cd:.38,desc:'Close pressure'},
-  {id:'blast',name:'Cursed Pulse',type:'BLAST',cost:16,damage:95,range:10,cd:1.0,desc:'Ranged burst'},
-  {id:'special',name:'Blue: Lapse',type:'SPECIAL',cost:28,damage:155,range:9,cd:3.2,desc:'Spatial attraction'},
+  {id:'blast',name:'Cursed Pulse',type:'BLAST',projectile:true,cost:16,damage:95,range:10,cd:1.0,desc:'Ranged burst'},
+  {id:'special',name:'Blue: Lapse',type:'SPECIAL',projectile:true,cost:28,damage:155,range:9,cd:3.2,desc:'Spatial attraction'},
   {id:'support',name:'Infinity',type:'SUPPORT',cost:22,damage:0,range:0,cd:7,desc:'Brief auto-guard'}
  ],ultimate:{name:'Hollow Purple',cost:100,damage:390,range:14}},
  {id:'sukuna',name:'RYOMEN SUKUNA',tag:'JUJUTSU KAISEN · KING OF CURSES',short:'SUKUNA',initial:'呪',color:0xff536d,accent:0x521e35,hp:1260,energy:100,style:'EXECUTION',moves:[
   {id:'strike',name:'Cursed Claw',type:'STRIKE',cost:0,damage:76,range:2.7,cd:.42,desc:'Savage melee'},
-  {id:'blast',name:'Dismantle',type:'BLAST',cost:14,damage:105,range:12,cd:1.1,desc:'Flying slash'},
+  {id:'blast',name:'Dismantle',type:'BLAST',projectile:true,cost:14,damage:105,range:12,cd:1.1,desc:'Flying slash'},
   {id:'special',name:'Cleave',type:'SPECIAL',cost:26,damage:178,range:3.3,cd:3.1,desc:'Adaptive cut'},
   {id:'support',name:'Malevolent Intent',type:'SUPPORT',cost:20,damage:0,range:0,cd:7,desc:'Power up next strike'}
  ],ultimate:{name:'Malevolent Shrine',cost:100,damage:410,range:12}},
  {id:'luffy',name:'MONKEY D. LUFFY',tag:'ONE PIECE · GEAR FIFTH',short:'LUFFY',initial:'麦',color:0xffd16d,accent:0x9a3b37,hp:1320,energy:100,style:'UNPREDICTABLE',moves:[
   {id:'strike',name:'Gum-Gum Pistol',type:'STRIKE',cost:0,damage:82,range:3.5,cd:.38,desc:'Elastic punch'},
-  {id:'blast',name:'Dawn Rocket',type:'BLAST',cost:17,damage:110,range:9,cd:1.1,desc:'Stretching strike'},
+  {id:'blast',name:'Dawn Rocket',type:'BLAST',projectile:true,cost:17,damage:110,range:9,cd:1.1,desc:'Stretching strike'},
   {id:'special',name:'White Star Gun',type:'SPECIAL',cost:30,damage:190,range:4.2,cd:3.4,desc:'Gear Fifth impact'},
   {id:'support',name:'Toon Force',type:'SUPPORT',cost:24,damage:0,range:0,cd:8,desc:'Recover and evade'}
  ],ultimate:{name:'Bajrang Impact',cost:100,damage:430,range:14}},
  {id:'goku',name:'SON GOKU',tag:'DRAGON BALL · SAIYAN WARRIOR',short:'GOKU',initial:'悟',color:0xffa14d,accent:0x2457a3,hp:1240,energy:100,style:'BALANCED',moves:[
   {id:'strike',name:'Dragon Combo',type:'STRIKE',cost:0,damage:74,range:2.8,cd:.36,desc:'Martial arts chain'},
-  {id:'blast',name:'Ki Blast',type:'BLAST',cost:15,damage:100,range:12,cd:.9,desc:'Focused ki shot'},
-  {id:'special',name:'Kamehameha',type:'SPECIAL',cost:30,damage:185,range:14,cd:3.2,desc:'Charged beam'},
+  {id:'blast',name:'Ki Blast',type:'BLAST',projectile:true,cost:15,damage:100,range:12,cd:.9,desc:'Focused ki shot'},
+  {id:'special',name:'Kamehameha',type:'SPECIAL',projectile:true,speed:22,cost:30,damage:185,range:14,cd:3.2,desc:'Charged beam'},
   {id:'support',name:'Instant Transmission',type:'SUPPORT',cost:25,damage:0,range:0,cd:8,desc:'Perfect reposition'}
  ],ultimate:{name:'Spirit Bomb',cost:100,damage:420,range:15}}
 ];

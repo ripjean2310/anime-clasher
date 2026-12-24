@@ -66,6 +66,7 @@ export class CombatSystem{
    for(const k of Object.keys(f.cooldowns))f.cooldowns[k]=Math.max(0,f.cooldowns[k]-dt);
    f.lightChainTimer=Math.max(0,f.lightChainTimer-dt);if(f.lightChainTimer===0)f.lightChainIndex=0;
    if(f.move)this.tickMove(f,f===a?b:a,dt);
+   if(this.ended)return;
    if(f.invulnerable>0)f.invulnerable=Math.max(0,f.invulnerable-dt);
    if(f.stunTimer>0){f.stunTimer=Math.max(0,f.stunTimer-dt);if(f.stunTimer===0&&!f.move)f.state=f.guardHeld?'Guard':'Neutral';}
    if(!f.move&&f.stunTimer<=0){

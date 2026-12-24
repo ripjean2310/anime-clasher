@@ -72,7 +72,7 @@ export class DomainEnvironment{
   group.traverse(o=>{
    if(o.isMesh||o.isPoints){
     const mats=Array.isArray(o.material)?o.material:[o.material];
-    for(const material of mats)if(material&&material.transparent)list.push({material,opacity:material.opacity});
+    for(const material of mats)if(material){material.transparent=true;material.depthWrite=false;list.push({material,opacity:material.opacity});}
    }
   });
   return list;

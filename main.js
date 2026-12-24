@@ -32,7 +32,7 @@ const vfx=new VFXSystem(scene);
 const input=new InputController(canvas);
 const audio=new AudioSystem();
 const loader=new CharacterLoader();
-let combat=null,gojo=null,sukuna=null,started=false,last=performance.now(),hitstopVisual=0;
+let combat=null,gojo=null,sukuna=null,started=false,selectedCharacter='gojo',last=performance.now(),hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
 async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
@@ -55,7 +55,10 @@ async function loadAssets(){
  gojo.root.rotation.y=Math.PI/2;sukuna.root.rotation.y=-Math.PI/2;
  const a=new Combatant('gojo',gojo,new THREE.Vector3(-3,0,0),'blue');
  const b=new Combatant('sukuna',sukuna,new THREE.Vector3(3,0,0),'red');
- combat=new CombatSystem(vfx,cameraRig,handleCombatEvent);combat.setFighters(a,b);
+ combat=new CombatSystem(vfx,cameraRig,handleCombatEvent);
+ const player=selectedCharacter==='gojo'?a:b,opponent=selectedCharacter==='gojo'?b:a;
+ combat.setFighters(player,opponent);
+ refreshCharacterControls();
  status.textContent='Modelos cargados. Sistema de combate preparado.';
  if(gojo.missing.length||sukuna.missing.length){
   errors.innerHTML='Clips base ausentes: '+[...gojo.missing.map(x=>'Gojo/'+x),...sukuna.missing.map(x=>'Sukuna/'+x)].join(', ');
@@ -85,7 +88,11 @@ function updatePlayer(dt){
  if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Knockdown'){
   enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
   enemy.aiClock=(enemy.aiClock||0)-dt;
-  if(enemy.aiClock<=0){enemy.aiClock=rand(.25,.75);if(dist<2.6&&Math.random()<.55)combat.request(enemy,'light');else if(dist<9&&Math.random()<.25)combat.request(enemy,'dismantle');else if(dist<5&&Math.random()<.16)combat.request(enemy,'cleave');}
+  if(enemy.aiClock<=0){enemy.aiClock=rand(.25,.75);if(dist<2.6&&Math.random()<.55)combat.request(enemy,'light');
+   else if(enemy.id==='sukuna'&&dist<9&&Math.random()<.25)combat.request(enemy,'dismantle');
+   else if(enemy.id==='sukuna'&&dist<5&&Math.random()<.16)combat.request(enemy,'cleave');
+   else if(enemy.id==='gojo'&&dist<10&&Math.random()<.18)combat.request(enemy,'blue');
+   else if(enemy.id==='gojo'&&dist<8&&Math.random()<.10)combat.request(enemy,'red');}
   if(dist>3.4){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);}
  }
  for(const action of input.consume()){
@@ -93,10 +100,10 @@ function updatePlayer(dt){
   if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down)audio.guard();if(action.down&&p.state==='Neutral')loader.play(p.asset,'Guard');else if(!action.down&&!p.move)loader.play(p.asset,'Idle');}
   if(!action.down)continue;
   if(action.type==='light')combat.request(p,'light');
-  if(action.type==='blue'&&p.id==='gojo')combat.request(p,'blue');
-  if(action.type==='red'&&p.id==='gojo')combat.request(p,'red');
-  if(action.type==='ultimate'&&p.id==='gojo')combat.request(p,'purple');
-  if(action.type==='domain')combat.request(p,'domain');
+  if(action.type==='blue')combat.request(p,p.id==='gojo'?'blue':'dismantle');
+  if(action.type==='red')combat.request(p,p.id==='gojo'?'red':'cleave');
+  if(action.type==='ultimate')combat.request(p,p.id==='gojo'?'purple':'domain');
+  if(action.type==='domain'&&p.id==='gojo')combat.request(p,'domain');
   if(action.type==='dash'&&!p.move&&p.stunTimer<=0){audio.dash();const dir=p.position.clone().sub(enemy.position);dir.y=0;if(dir.lengthSq()<.001)dir.set(-1,0,0);dir.normalize();p.position.addScaledVector(dir,-2.3);p.invulnerable=.18;loader.play(p.asset,'Dash',{loop:false});}
   if(action.type==='dismantle')combat.request(p,'dismantle');
   if(action.type==='cleave')combat.request(p,'cleave');
@@ -104,9 +111,9 @@ function updatePlayer(dt){
 }
 
 function updateHud(){
- if(!combat)return;const [a,b]=combat.fighters;
- document.querySelector('#gojo-hp').style.width=(a.hp/10)+'%';document.querySelector('#sukuna-hp').style.width=(b.hp/10)+'%';
- document.querySelector('#gojo-ce').style.width=a.ce+'%';document.querySelector('#sukuna-ce').style.width=b.ce+'%';
+ if(!combat)return;const gojoF=combat.fighters.find(f=>f.id==='gojo'),sukunaF=combat.fighters.find(f=>f.id==='sukuna');
+ document.querySelector('#gojo-hp').style.width=(gojoF.hp/10)+'%';document.querySelector('#sukuna-hp').style.width=(sukunaF.hp/10)+'%';
+ document.querySelector('#gojo-ce').style.width=gojoF.ce+'%';document.querySelector('#sukuna-ce').style.width=sukunaF.ce+'%';
  document.querySelector('#timer').textContent=Math.ceil(combat.time);
 }
 function animate(now){
@@ -125,6 +132,16 @@ function animate(now){
 requestAnimationFrame(animate);
 document.querySelector('#start').addEventListener('click',async()=>{if(!combat)return;await audio.unlock();started=true;document.querySelector('#loading').classList.add('hidden');});
 document.querySelector('#rematch').addEventListener('click',()=>location.reload());
+function refreshCharacterControls(){
+ const gojoButton=document.querySelector('#select-gojo'),sukunaButton=document.querySelector('#select-sukuna');
+ if(!gojoButton||!sukunaButton)return;
+ gojoButton.classList.toggle('selected',selectedCharacter==='gojo');sukunaButton.classList.toggle('selected',selectedCharacter==='sukuna');
+ const ultimate=document.querySelector('[data-action="ultimate"]'),domain=document.querySelector('[data-action="domain"]');
+ ultimate.textContent=selectedCharacter==='gojo'?'PURPLE':'DOMAIN';
+ domain.style.display=selectedCharacter==='gojo'?'':'none';
+}
+document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';refreshCharacterControls();}});
+document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';refreshCharacterControls();}});
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight,false);});

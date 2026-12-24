@@ -1,7 +1,11 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 
-const REQUIRED = ['Idle','Walk','Run','Dash','Guard','HitLight','HitHeavy','Knockdown','GetUp'];
+const BASE_REQUIRED = ['Idle','Walk','Run','Dash','Guard','HitLight','HitHeavy','Knockdown','GetUp','AttackLight_01','AttackLight_02','AttackLight_03'];
+const CHARACTER_REQUIRED = {
+ GOJO:['Skill_Blue','Skill_Red','Skill_Purple','Domain_Activate','Domain_Loop','Victory'],
+ SUKUNA:['Skill_Dismantle','Skill_Cleave','Domain_Activate','Domain_Loop','Victory']
+};
 function applyAnimeMaterial(material){
   if(!material || !(material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) || material.userData?.animeToonApplied)return;
   material.userData={...material.userData,animeToonApplied:true};
@@ -23,8 +27,14 @@ outgoingLight+=uAnimeRimColor*animeRim*uAnimeRimStrength;`);
 }
 export class CharacterLoader {
   constructor(){ this.loader = new GLTFLoader(); }
-  async load(url, label){
+  async load(url, label, {requireRig=true,requiredClips=null}={}){
     const gltf = await this.loader.loadAsync(url);
+    let meshCount=0,skinnedMeshes=0;
+    gltf.scene.traverse(o=>{if(o.isMesh)meshCount++;if(o.isSkinnedMesh)skinnedMeshes++;});
+    if(meshCount===0)throw new Error(label+' GLB no contiene geometría de malla.');
+    if(requireRig&&skinnedMeshes===0)throw new Error(label+' necesita un modelo 3D riggeado con SkinnedMesh y esqueleto.');
+    if(requireRig&&gltf.animations.length===0)throw new Error(label+' no contiene clips de animación.');
+
     const root = gltf.scene;
     root.name = label;
     root.traverse(o=>{
@@ -38,11 +48,13 @@ export class CharacterLoader {
       }
     });
     const clips = new Map(gltf.animations.map(c=>[c.name,c]));
-    const missing = REQUIRED.filter(n=>!clips.has(n));
+    const required=requiredClips||[...BASE_REQUIRED,...(CHARACTER_REQUIRED[label]||[])];
+    const missing = required.filter(n=>!clips.has(n));
     const mixer = new THREE.AnimationMixer(root);
     const actions = new Map();
     for(const [name,clip] of clips) actions.set(name,mixer.clipAction(clip));
-    return {root,mixer,actions,clips,missing,meta:gltf.userData||{}};
+    const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());
+    return {root,mixer,actions,clips,missing,meta:{...(gltf.userData||{}),validation:{meshCount,skinnedMeshes,clipCount:gltf.animations.length,bounds:{x:size.x,y:size.y,z:size.z}}}};
   }
   play(actor, name, {fade=.12, loop=true}={}){
     const action = actor.actions.get(name);

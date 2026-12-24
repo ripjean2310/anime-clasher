@@ -42,6 +42,7 @@ const invariants = [
   [combat.includes("['blue','red','purple','dismantle'].includes(moveName)&&spawnedEffect"), 'Blue, Red, Purple and Dismantle must create travelling projectiles.'],
   [combat.includes("['blue','red','purple','dismantle'].includes(m.name)&&m.projectile"), 'All travelling techniques must advance projectile motion.'],
   [combat.includes('guardForward.dot(toAttacker.normalize())>.18'), 'Manual guard must respect the defender facing direction.'],
+  [combat.includes("m.name!=='domain'&&(manualGuardActive||infinityBlock)"), 'Only a correctly facing manual guard may block a normal attack.'],
   [vfx.includes('blueTrail')&&vfx.includes('redTrail'), 'Blue and Red must have dedicated energy trails.'],
   [vfx.includes('Number.isFinite(effect.duration)'), 'VFX pressure must preserve persistent projectile effects.'],
   [vfx.includes('setPersistent(group)'), 'Projectile effects must support explicit persistence.'],

@@ -11,6 +11,10 @@ export class DomainEnvironment{
   this.scene=scene;this.lights=lights;this.mode=null;this.weight=0;this.target=0;this.clock=0;
   this.baseBackground=scene.background.clone();this.baseFog=scene.fog?.color.clone()||new THREE.Color(0x10182a);
   this.baseFogDensity=scene.fog?.density||.018;
+  this.base.bgColor=scene.background.clone();this.base.fogColor=scene.fog?.color.clone()||new THREE.Color(0x10182a);
+  this.base.rimColor=lights.rim.color.clone();this.base.redColor=lights.redRim.color.clone();
+  this.domainBgVoid=new THREE.Color(0x02051d);this.domainBgShrine=new THREE.Color(0x17030b);
+  this.domainFogVoid=new THREE.Color(0x111b58);this.domainFogShrine=new THREE.Color(0x4a0718);
   this.base={hemi:lights.hemi.intensity,key:lights.key.intensity,rim:lights.rim.intensity,red:lights.redRim.intensity};
   this.void=this.createVoid();this.shrine=this.createShrine();scene.add(this.void,this.shrine);
  }
@@ -66,20 +70,20 @@ export class DomainEnvironment{
   this.clock+=dt;
   const speed=1.35;this.weight=THREE.MathUtils.damp(this.weight,this.target,speed,dt);
   const w=this.weight,voidMode=this.mode==='void';
-  const bg=voidMode?new THREE.Color(0x02051d):new THREE.Color(0x17030b);
-  const fog=voidMode?new THREE.Color(0x111b58):new THREE.Color(0x4a0718);
-  const target=bg.clone().lerp(this.baseBackground,1-w);
-  const fogTarget=fog.clone().lerp(this.baseFog,1-w);
-  this.scene.background.copy(target);
-  if(this.scene.fog){this.scene.fog.color.copy(fogTarget);this.scene.fog.density=THREE.MathUtils.lerp(this.baseFogDensity,voidMode?.009:.032,w);}
+  const bg=voidMode?this.domainBgVoid:this.domainBgShrine;
+  const fog=voidMode?this.domainFogVoid:this.domainFogShrine;
+  this.scene.background.copy(this.base.bgColor).lerp(bg,w);
+  if(this.scene.fog){this.scene.fog.color.copy(this.base.fogColor).lerp(fog,w);this.scene.fog.density=THREE.MathUtils.lerp(this.baseFogDensity,voidMode?.009:.032,w);}
   const l=this.lights;
   l.hemi.intensity=THREE.MathUtils.lerp(this.base.hemi,voidMode?1.9:.72,w);
   l.key.intensity=THREE.MathUtils.lerp(this.base.key,voidMode?2.1:1.45,w);
-  l.rim.color.set(voidMode?0x4e8cff:0xff1b4d);l.rim.intensity=THREE.MathUtils.lerp(this.base.rim,voidMode?4.8:1.15,w);
+  l.rim.color.copy(this.base.rimColor).lerp(voidMode?new THREE.Color(0x4e8cff):new THREE.Color(0xff1b4d),w);
+  l.rim.intensity=THREE.MathUtils.lerp(this.base.rim,voidMode?4.8:1.15,w);
+  l.redRim.color.copy(this.base.redColor).lerp(voidMode?new THREE.Color(0x68bfff):new THREE.Color(0xff1b4d),w);
   l.redRim.intensity=THREE.MathUtils.lerp(this.base.red,voidMode?3:34,w);
   this.void.visible=voidMode&&w>.015;this.shrine.visible=!voidMode&&w>.015;
   for(const group of [this.void,this.shrine]){
-   group.traverse(o=>{if(o.isMesh&&o.material?.transparent&&o.material!==l.redRim){const base=o.userData.baseOpacity??o.material.opacity;o.userData.baseOpacity=base;o.material.opacity=base*w;}if(o.userData.spin)o.rotation.z+=o.userData.spin*dt;});
+   group.traverse(o=>{if(o.isMesh&&o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials){if(o.userData.baseOpacity===undefined)o.userData.baseOpacity=material.opacity;material.transparent=true;material.opacity=o.userData.baseOpacity*w;}}if(o.userData.spin)o.rotation.z+=o.userData.spin*dt;});
   }
   if(this.shrine.userData.aura)this.shrine.userData.aura.intensity=voidMode?0:34*w;
   if(w<.002&&this.target===0){this.mode=null;this.void.visible=false;this.shrine.visible=false;}

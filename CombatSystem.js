@@ -157,6 +157,7 @@ export class CombatSystem{
     }else{
      this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     }
+    if(guardBreak)this.vfx.spawn('guardBreak',target.position.clone().add(new THREE.Vector3(0,1.1,0)),away);
     this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,.08,0)),new THREE.Vector3(0,1,0));
     this.cameraRig.impact(blocked ? 0.45 : guardBreak ? 1.5 : 1.2);
     this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked,guardBreak,knockdown});

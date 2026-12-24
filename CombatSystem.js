@@ -46,7 +46,7 @@ export class CombatSystem{
    const spawnedEffect=this.vfx.spawn(domainType,origin,facing);
    if((moveName==='purple'||moveName==='dismantle')&&spawnedEffect){
     this.vfx.setPersistent(spawnedEffect);
-    f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0,hit:false,trailClock:0};
+    f.move.projectile={object:spawnedEffect,direction:facing.clone(),speed:def.range/(def.active/60),distance:0,hit:false,trailClock:0,previousPosition:origin.clone()};
    }
    if(moveName==='purple'||moveName==='domain'){
     this.cameraRig.impact(.45);
@@ -110,8 +110,15 @@ export class CombatSystem{
   const lateralDistance=Math.abs(facing.x*toward.z-facing.z*toward.x);
   if(moveName==='domain')return toward.length()<=def.range;
   if((moveName==='purple'||moveName==='dismantle')&&f.move?.projectile){
+   const projectile=f.move.projectile;
    const projectileTarget=target.position.clone().add(new THREE.Vector3(0,1.25,0));
-   return f.move.projectile.object.position.distanceTo(projectileTarget)<=(moveName==='purple'?1.85:1.55);
+   const start=projectile.previousPosition||projectile.object.position;
+   const end=projectile.object.position;
+   const segment=end.clone().sub(start);
+   const lengthSq=segment.lengthSq();
+   const along=lengthSq>1e-8?THREE.MathUtils.clamp(projectileTarget.clone().sub(start).dot(segment)/lengthSq,0,1):0;
+   const closest=start.clone().addScaledVector(segment,along);
+   return closest.distanceTo(projectileTarget)<=(moveName==='purple'?1.85:1.55);
   }
   const widths={light:.92,blue:1.85,red:2.35,purple:2.8,dismantle:.82,cleave:1.18};
   const width=widths[moveName]??.9;
@@ -121,6 +128,7 @@ export class CombatSystem{
   const m=f.move;m.frame+=dt*60;const d=m.def;
   if((m.name==='purple'||m.name==='dismantle')&&m.projectile&&!m.projectile.hit&&m.frame>d.startup&&m.projectile.distance<d.range){
    const step=Math.min(m.projectile.speed*dt,d.range-m.projectile.distance);
+   m.projectile.previousPosition.copy(m.projectile.object.position);
    m.projectile.object.position.addScaledVector(m.projectile.direction,step);
    m.projectile.distance+=step;
    m.projectile.trailClock=(m.projectile.trailClock||0)+dt;

@@ -60,35 +60,3 @@ button:focus-visible{outline:2px solid #b9f1ff;outline-offset:4px}
 
 .fighter-status{margin-top:5px;font-size:8px;font-weight:900;letter-spacing:.18em;color:#9feaff;text-shadow:0 0 10px rgba(92,200,255,.55)}
 .fighter.right .fighter-status{text-align:right;color:#ff9caa}
-
-
-/* Device-specific input presentation: touch controls on touch devices, clean HUD on PC. */
-@media (pointer:fine) and (min-width:701px){
- #touch{display:none}
- #desktop-help{
-  bottom:max(14px,env(safe-area-inset-bottom));
-  padding:9px 16px;
-  max-width:min(92vw,1100px);
-  white-space:normal;
-  text-align:center;
-  line-height:1.6;
-  border:1px solid rgba(137,205,255,.22);
-  background:rgba(5,13,27,.72);
-  backdrop-filter:blur(10px);
-  border-radius:4px;
- }
-}
-@media (pointer:coarse){
- #touch{opacity:1}
- #desktop-help{display:none}
-}
-@media (min-width:1100px){
- .top{left:5vw;right:5vw;grid-template-columns:minmax(260px,1fr) 100px minmax(260px,1fr);gap:3vw}
- .fighter{padding:14px 18px 12px}
- .bar{height:15px}
- #notice{font-size:12px}
-}
-@media (max-width:700px){
- .panel{width:min(540px,94vw);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
- #touch{left:3vw;right:3vw}
-}

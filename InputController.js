@@ -20,9 +20,8 @@ export class InputController {
    if(e.pointerType==='mouse'&&e.button===2){
     e.preventDefault();
     this.keys.mouseguard=true;
-    this.actions.push({type:'guard',down:true});
    }
-   this.drag={x:e.clientX,y:e.clientY,pointerId:e.pointerId,button:e.button,moved:false};
+   this.drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,pointerId:e.pointerId,button:e.button,moved:false};
    try{canvas.setPointerCapture(e.pointerId);}catch{}
   });
   window.addEventListener('pointerup',e=>{
@@ -31,14 +30,13 @@ export class InputController {
     if(drag.button===0&&e.pointerType==='mouse'&&!drag.moved)this.actions.push({type:'light',down:true});
     if(drag.button===2&&e.pointerType==='mouse'){
      this.keys.mouseguard=false;
-     this.actions.push({type:'guard',down:false});
     }
     this.drag=null;
    }
   });
   const cancelPointer=e=>{
    if(this.drag&&(!e.pointerId||this.drag.pointerId===e.pointerId)){
-    if(this.drag.button===2)this.actions.push({type:'guard',down:false});
+    if(this.drag.button===2)this.keys.mouseguard=false;
     this.drag=null;
    }
   };

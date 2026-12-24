@@ -5,6 +5,7 @@ import { CameraRig } from './CameraRig.js';
 import { VFXSystem } from './VFXSystem.js';
 import { Combatant, CombatSystem } from './CombatSystem.js';
 import { InputController } from './InputController.js';
+import { AudioSystem } from './AudioSystem.js';
 
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -29,6 +30,7 @@ function rand(a,b){return a+Math.random()*(b-a);}
 const cameraRig=new CameraRig(camera,new THREE.Vector3());
 const vfx=new VFXSystem(scene);
 const input=new InputController(canvas);
+const audio=new AudioSystem();
 const loader=new CharacterLoader();
 let combat=null,gojo=null,sukuna=null,started=false,last=performance.now(),hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
@@ -61,7 +63,8 @@ async function loadAssets(){
  startBtn.disabled=false;startBtn.textContent='ENTER THE BATTLE';
 }
 function handleCombatEvent(e){
- if(e.type==='hit'){document.querySelector('#combo').textContent=`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`; document.querySelector('#combo').style.opacity='1';setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
+ if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
+ if(e.type==='hit'){audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`; document.querySelector('#combo').style.opacity='1';setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
  if(e.type==='roundEnd'){document.querySelector('#result-title').textContent=e.winner.id.toUpperCase()+' WINS';document.querySelector('#result').classList.remove('hidden');started=false;}
 }
 function updatePlayer(dt){
@@ -87,13 +90,13 @@ function updatePlayer(dt){
  }
  for(const action of input.consume()){
   if(action.type==='orbit'){cameraRig.orbit(action.dx,action.dy);continue;}
-  if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down&&p.state==='Neutral')loader.play(p.asset,'Guard');else if(!action.down&&!p.move)loader.play(p.asset,'Idle');}
+  if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down)audio.guard();if(action.down&&p.state==='Neutral')loader.play(p.asset,'Guard');else if(!action.down&&!p.move)loader.play(p.asset,'Idle');}
   if(!action.down)continue;
   if(action.type==='light')combat.request(p,'light');
   if(action.type==='blue'&&p.id==='gojo')combat.request(p,'blue');
   if(action.type==='red'&&p.id==='gojo')combat.request(p,'red');
   if(action.type==='ultimate'&&p.id==='gojo')combat.request(p,'purple');
-  if(action.type==='dash'&&!p.move&&p.stunTimer<=0){const dir=p.position.clone().sub(enemy.position);dir.y=0;if(dir.lengthSq()<.001)dir.set(-1,0,0);dir.normalize();p.position.addScaledVector(dir,-2.3);p.invulnerable=.18;loader.play(p.asset,'Dash',{loop:false});}
+  if(action.type==='dash'&&!p.move&&p.stunTimer<=0){audio.dash();const dir=p.position.clone().sub(enemy.position);dir.y=0;if(dir.lengthSq()<.001)dir.set(-1,0,0);dir.normalize();p.position.addScaledVector(dir,-2.3);p.invulnerable=.18;loader.play(p.asset,'Dash',{loop:false});}
   if(action.type==='dismantle')combat.request(p,'dismantle');
   if(action.type==='cleave')combat.request(p,'cleave');
  }
@@ -119,7 +122,7 @@ function animate(now){
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
-document.querySelector('#start').addEventListener('click',()=>{if(!combat)return;started=true;document.querySelector('#loading').classList.add('hidden');});
+document.querySelector('#start').addEventListener('click',async()=>{if(!combat)return;await audio.unlock();started=true;document.querySelector('#loading').classList.add('hidden');});
 document.querySelector('#rematch').addEventListener('click',()=>location.reload());
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight,false);});
 loadAssets().catch(e=>{status.textContent='Error inicializando recursos 3D.';errors.textContent=e.message;});

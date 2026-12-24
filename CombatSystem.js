@@ -25,7 +25,8 @@ export class CombatSystem{
    return false;
   }
   f.ce-=def.cost;
-  if(moveName==='light'){f.lightChainIndex=f.lightChainIndex%3+1;f.lightChainTimer=1.05;}
+  if(moveName==='light'){f.lightChainIndex=f.lightChainIndex%3+1;f.lightChainTimer=1.05;}else{f.lightChainIndex=0;f.lightChainTimer=0;}
+  f.guardHeld=false;
   const moveDef=moveName==='light'?{...def,damage:[45,54,68][f.lightChainIndex-1],knockback:[3,4,6][f.lightChainIndex-1],hitstop:[.065,.075,.105][f.lightChainIndex-1]}:def;
   f.move={name:moveName,frame:0,hitSet:new Set(),def:moveDef,sequence:++f.attackSequence};f.state='Startup';this.playClip(f,this.clipFor(f,moveName),false);
   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
@@ -78,6 +79,7 @@ export class CombatSystem{
  }
  tickMove(f,target,dt){
   const m=f.move;m.frame+=dt*60;const d=m.def;
+  if(m.name==='domain'&&m.frame>d.startup&&!m.domainLoopStarted){this.playClip(f,'Domain_Loop',true);m.domainLoopStarted=true;}
   if(m.frame<=d.startup)f.state='Startup';
   else if(m.frame<=d.startup+d.active){
    f.state='Active';

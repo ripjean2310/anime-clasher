@@ -61,8 +61,17 @@ La sintaxis de los módulos JavaScript se ha comprobado después de estos cambio
 - Audio suspendido al ocultar la página para ahorrar recursos móviles.
 - Validación automatizada de sintaxis, selectores DOM y controles táctiles en GitHub Actions.
 
-La validación está configurada en GitHub Actions; todavía no hay una ejecución confirmada del workflow en esta revisión. La comprobación estática de sintaxis realizada durante el desarrollo no sustituye las pruebas de juego real en Safari/iPhone.
+La validación automática de GitHub Actions se ejecuta en cada cambio. Una ejecución correcta comprueba sintaxis, selectores y controles; no sustituye las pruebas de juego real en Safari/iPhone.
 
 ## Escenario Shinjuku
 
 El entorno de respaldo ya no es un círculo con pilares: `StageBuilder.js` construye una intersección urbana destruida con edificios perimetrales, ventanas instanciadas, escombros, barreras, farolas, marcas de carretera y grietas. El escenario GLB de producción sigue teniendo prioridad y oculta el entorno de respaldo cuando carga correctamente.
+
+
+## Combate direccional y reacciones
+
+- Los ataques ahora usan volúmenes direccionales con alcance frontal, anchura lateral y tolerancia vertical; los dominios mantienen su área radial.
+- Los impactos distinguen reacciones ligeras, pesadas y bloqueo.
+- Los golpes finales de combo y técnicas pesadas pueden derribar al rival.
+- Se añadieron los estados de derribo y levantamiento, con clips dedicados y una ventana de recuperación antes de volver a actuar.
+- Se corrigió un error de inicialización de sombras que podía detener el arranque del renderer.

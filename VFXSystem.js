@@ -134,7 +134,7 @@ export class VFXSystem{
   }
  }
  disposeEffect(e){
-  this.scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh||o.isPoints){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material!==this.blue&&o.material!==this.red&&o.material!==this.purple)o.material?.dispose();}});
+  this.scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh||o.isPoints){if(o.geometry!==this.sharedSphere)o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material!==this.blue&&o.material!==this.red&&o.material!==this.purple)o.material?.dispose();}});
  }
  clear(){for(const e of this.effects)this.disposeEffect(e);this.effects.length=0;}
 }

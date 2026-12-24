@@ -37,11 +37,16 @@ export class CombatSystem{
   this.time=Math.max(0,this.time-dt);
   for(const f of this.fighters){
    f.ce=Math.min(100,f.ce+dt*2.6);f.comboTimer=Math.max(0,f.comboTimer-dt);if(!f.comboTimer)f.combo=0;
+   for(const entry of f.buffer)entry.expires-=dt*60;
+   f.buffer=f.buffer.filter(entry=>entry.expires>0);
    for(const k of Object.keys(f.cooldowns))f.cooldowns[k]=Math.max(0,f.cooldowns[k]-dt);
    if(f.move)this.tickMove(f,f===a?b:a,dt);
    if(f.invulnerable>0)f.invulnerable=Math.max(0,f.invulnerable-dt);
    if(f.stunTimer>0){f.stunTimer=Math.max(0,f.stunTimer-dt);if(f.stunTimer===0&&!f.move)f.state=f.guardHeld?'Guard':'Neutral';}
-   if(!f.move&&f.stunTimer<=0)f.state=f.guardHeld?'Guard':'Neutral';
+   if(!f.move&&f.stunTimer<=0){
+    f.state=f.guardHeld?'Guard':'Neutral';
+    if(f.buffer.length&&!f.guardHeld){const queued=f.buffer.shift();this.request(f,queued.moveName);}
+   }
   }
   if(this.time<=0)this.finish(a.hp>=b.hp?a:b);
  }
@@ -50,8 +55,12 @@ export class CombatSystem{
   if(m.frame<=d.startup)f.state='Startup';
   else if(m.frame<=d.startup+d.active){
    f.state='Active';
-   const dist=f.position.distanceTo(target.position);
-   const canHit=dist<=d.range && !m.hitSet.has(target.id) && target.invulnerable<=0;
+   const offset=target.position.clone().sub(f.position);const dist=offset.length();
+   const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));
+   const toward=offset.clone();toward.y=0;
+   const inFront=toward.lengthSq()<0.0001||facing.dot(toward.normalize())>0.12;
+   const horizontalDistance=Math.hypot(offset.x,offset.z);
+   const canHit=horizontalDistance<=d.range && inFront && !m.hitSet.has(target.id) && target.invulnerable<=0;
    if(canHit){
     m.hitSet.add(target.id);const blocked=target.guardHeld && target.stunTimer<=0;
     const damage=blocked?Math.max(1,d.damage*.08):d.damage;

@@ -113,7 +113,7 @@ export class CombatSystem{
  }
  tickMove(f,target,dt){
   const m=f.move;m.frame+=dt*60;const d=m.def;
-  if(m.name==='purple'&&m.projectile&&m.frame>d.startup&&m.projectile.distance<d.range){
+  if(m.name==='purple'&&m.projectile&&!m.projectile.hit&&m.frame>d.startup&&m.projectile.distance<d.range){
    const step=Math.min(m.projectile.speed*dt,d.range-m.projectile.distance);
    m.projectile.object.position.addScaledVector(m.projectile.direction,step);
    m.projectile.distance+=step;
@@ -128,6 +128,7 @@ export class CombatSystem{
    const canHit=insideHitbox && notHit && target.invulnerable<=0;
    if(canHit){
     if(m.name==='domain')m.nextDomainHit=m.frame+18;else m.hitSet.add(target.id);
+    if(m.name==='purple'&&m.projectile)m.projectile.hit=true;
     const guarding=target.guardHeld&&target.guard>0&&target.stunTimer<=0;
     const guardCost=Math.max(8,d.damage*.16);
     const guardBreak=guarding&&target.guard<=guardCost;

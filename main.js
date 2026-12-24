@@ -74,7 +74,7 @@ async function loadAssets(){
  startBtn.disabled=false;startBtn.textContent='ENTER THE BATTLE';
 }
 function handleCombatEvent(e){
- if(e.type==='parry'){const n=document.querySelector('#notice');n.textContent='PERFECT PARRY';n.style.opacity='1';n.dataset.state='parry';clearTimeout(window.__acNoticeTimer);window.__acNoticeTimer=setTimeout(()=>{n.style.opacity='0';n.dataset.state='';},850);}
+ if(e.type==='parry'){audio.parry();const n=document.querySelector('#notice');n.textContent='PERFECT PARRY';n.style.opacity='1';n.dataset.state='parry';clearTimeout(window.__acNoticeTimer);window.__acNoticeTimer=setTimeout(()=>{n.style.opacity='0';n.dataset.state='';},850);}
  if(e.type==='moveStart')audio.playMove(e.fighter.id,e.moveName);
  if(e.type==='moveStart'&&e.moveName==='domain')domainEnvironment.activate(e.fighter.id);
  if(e.type==='domainClashStart'){document.querySelector('#notice').textContent='DOMAIN CLASH · MASH SPACE';document.querySelector('#notice').style.opacity='1';}

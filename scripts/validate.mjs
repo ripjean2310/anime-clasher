@@ -36,10 +36,12 @@ for (const action of actions) {
 const combat = readFileSync('CombatSystem.js', 'utf8');
 const vfx = readFileSync('VFXSystem.js', 'utf8');
 const characterFactory = readFileSync('CharacterFactory.js', 'utf8');
+const audio = readFileSync('AudioSystem.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
 const invariants = [
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
   [combat.includes("dismantle:'dismantle',fuga:'fuga'") && vfx.includes("type==='fuga'"), 'Sukuna Fūga must spawn a dedicated fire projectile effect.'],
+  [audio.includes("move==='fuga'") && audio.includes('parry(){'), 'Fūga and perfect parry must have distinct audio feedback.'],
   [combat.includes("f.move=null;f.buffer.length=0;f.lightChainIndex=0") && combat.includes("type:'parry'"), 'A perfect parry must interrupt the attacker and clear its buffered combo.'],
   [mainSource.includes('f.dashTimer=0;f.dashCooldown=0;f.dashDirection.set(0,0,0);f.guardHeld=false') && mainSource.includes('input.reset()'), 'Rematch must reset every combat state and clear held inputs.'],
   [combat.includes('closest.distanceTo(projectileTarget)'), 'Fast projectiles must use swept collision.'],

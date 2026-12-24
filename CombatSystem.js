@@ -116,7 +116,7 @@ export class CombatSystem{
     if(target.hp<=0)this.finish(f);
    }
   }else if(m.frame<=d.startup+d.active+d.recovery)f.state='Recovery';
-  else{f.move=null;f.state=f.guardHeld?'Guard':'Neutral';f.cooldowns[m.name]=m.name==='purple'?8:m.name==='domain'?16:m.name==='blue'||m.name==='red'||m.name==='cleave'?2.5:1.2;this.onEvent({type:'moveEnd',fighter:f});}
+  else{f.move=null;f.state=f.guardHeld?'Guard':'Neutral';f.cooldowns[m.name]=m.name==='light'?0:m.name==='purple'?8:m.name==='domain'?16:m.name==='blue'||m.name==='red'||m.name==='cleave'?2.5:1.2;this.onEvent({type:'moveEnd',fighter:f});}
  }
  finish(winner){if(this.ended)return;this.ended=true;for(const f of this.fighters){f.move=null;if(f===winner)this.playClip(f,'Victory',true);}this.onEvent({type:'roundEnd',winner});}
 }

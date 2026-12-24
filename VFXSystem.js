@@ -98,12 +98,18 @@ export class VFXSystem{
     ring.userData.spin=(i%2?1:-1)*.65;
    }
    particles=this.addParticles(group,0x9ceeff,42,1.8,.8);duration=.8;
-  }else if(type==='purpleTrail'||type==='slashTrail'){
-   const tint=type==='purpleTrail'?0x9b65ff:0xff4568;
-   const ring=this.addMesh(group,new THREE.TorusGeometry(type==='purpleTrail'?.34:.2,.025,6,28),additive(tint,.72),V(),V(Math.PI/2,0,0));
-   ring.userData.spin=type==='purpleTrail'?2.8:-3.6;
-   particles=this.addParticles(group,tint,type==='purpleTrail'?12:8,type==='purpleTrail'?.48:.28,type==='purpleTrail'?2.6:4.2);
-   duration=type==='purpleTrail'?.34:.22;
+  }else if(['purpleTrail','slashTrail','blueTrail','redTrail'].includes(type)){
+   const purple=type==='purpleTrail',blue=type==='blueTrail',red=type==='redTrail';
+   const tint=purple?0x9b65ff:blue?0x55dfff:red?0xff405e:0xff4568;
+   const radius=purple?.34:blue?.28:red?.3:.2;
+   const ring=this.addMesh(group,new THREE.TorusGeometry(radius,.025,6,28),additive(tint,.76),V(),V(Math.PI/2,0,0));
+   ring.userData.spin=purple?2.8:blue?4.2:red?-4.5:-3.6;
+   if(blue||red){
+    this.addMesh(group,new THREE.SphereGeometry(blue?.16:.12,12,8),additive(0xffffff,.9),V(0,0,.03));
+    this.addMesh(group,new THREE.TorusGeometry(blue?.48:.38,.018,6,24),additive(tint,.42),V(),V(Math.PI/2,0,0));
+   }
+   particles=this.addParticles(group,tint,purple?12:blue||red?10:8,purple?.48:blue||red?.36:.28,purple?2.6:blue||red?3.4:4.2);
+   duration=purple?.34:blue||red?.28:.22;
   }else if(type==='slashImpact'){
    const tint=0xff365d;
    for(let i=0;i<5;i++){

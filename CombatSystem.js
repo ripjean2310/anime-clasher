@@ -91,11 +91,11 @@ export class CombatSystem{
     if(guarding)target.guard=Math.max(0,target.guard-guardCost);
     const damage=blocked?Math.max(1,d.damage*.08):d.damage;
     target.hp=Math.max(0,target.hp-damage);target.state=blocked?'Blockstun':'Hitstun';this.playClip(target,blocked?'Guard':'HitHeavy',false);
-    const stop=blocked?.045:d.hitstop;this.globalHitstop=Math.max(this.globalHitstop,stop);
-    target.stunTimer=blocked?.16:guardBreak?.78:.32;
+    const stop=blocked ? 0.045 : d.hitstop;this.globalHitstop=Math.max(this.globalHitstop,stop);
+    target.stunTimer=blocked ? 0.16 : guardBreak ? 0.78 : 0.32;
     const away=target.position.clone().sub(f.position);away.y=0;if(away.lengthSq()<.001)away.set(f===this.fighters[0]?1:-1,0,0);away.normalize();
-    target.position.addScaledVector(away,blocked?.12:guardBreak?.08:(d.knockback||.6)*.12);
-    target.invulnerable=blocked?.08:guardBreak?.38:.18;
+    target.position.addScaledVector(away,blocked ? 0.12 : guardBreak ? 0.08 : (d.knockback||.6)*0.12);
+    target.invulnerable=blocked ? 0.08 : guardBreak ? 0.38 : 0.18;
     f.combo++;f.comboTimer=2.2;
     const vfxName=({blue:'blue',red:'red',purple:'purple',dismantle:'dismantle',cleave:'cleave',domain:'dismantle'})[m.name];
     if(vfxName){
@@ -104,7 +104,7 @@ export class CombatSystem{
      this.vfx.spawn('infinity',target.position.clone().add(new THREE.Vector3(0,1.3,0)),away);
     }
     this.vfx.spawn('impact',target.position.clone().add(new THREE.Vector3(0,.08,0)),new THREE.Vector3(0,1,0));
-    this.cameraRig.impact(blocked?.45:guardBreak?1.5:1.2);
+    this.cameraRig.impact(blocked ? 0.45 : guardBreak ? 1.5 : 1.2);
     this.onEvent({type:'hit',fighter:f,target,moveName:m.name,damage,blocked,guardBreak});
     if(target.hp<=0)this.finish(f);
    }

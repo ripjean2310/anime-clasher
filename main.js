@@ -97,7 +97,10 @@ function updatePlayer(dt){
    else if(enemy.id==='sukuna'&&dist<9&&Math.random()<.25)combat.request(enemy,'dismantle');
    else if(enemy.id==='sukuna'&&dist<5&&Math.random()<.16)combat.request(enemy,'cleave');
    else if(enemy.id==='gojo'&&dist<10&&Math.random()<.18)combat.request(enemy,'blue');
-   else if(enemy.id==='gojo'&&dist<8&&Math.random()<.10)combat.request(enemy,'red');}
+   else if(enemy.id==='gojo'&&dist<8&&Math.random()<.10)combat.request(enemy,'red');
+   else if(enemy.id==='gojo'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');
+   else if(enemy.id==='gojo'&&dist<16&&enemy.ce>=55&&Math.random()<.025)combat.request(enemy,'purple');
+   else if(enemy.id==='sukuna'&&dist<14&&enemy.ce>=65&&Math.random()<.025)combat.request(enemy,'domain');}
   if(dist>3.4){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);}
  }
  for(const action of input.consume()){

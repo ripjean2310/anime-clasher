@@ -132,10 +132,13 @@ export class CombatSystem{
    m.projectile.object.position.addScaledVector(m.projectile.direction,step);
    m.projectile.distance+=step;
    m.projectile.trailClock=(m.projectile.trailClock||0)+dt;
-   while(m.projectile.trailClock>=.075){
-    m.projectile.trailClock-=.075;
+   // Limit trail bursts after a slow frame; never spawn an unbounded backlog.
+   let emitted=0;
+   while(m.projectile.trailClock>=.075&&emitted<2){
+    m.projectile.trailClock-=.075;emitted++;
     this.vfx.spawn(m.name==='purple'?'purpleTrail':'slashTrail',m.projectile.object.position.clone(),m.projectile.direction);
    }
+   if(emitted===2&&m.projectile.trailClock>.15)m.projectile.trailClock=.075;
   }
   if(m.name==='domain'&&m.frame>d.startup&&!m.domainLoopStarted){this.playClip(f,'Domain_Loop',true);m.domainLoopStarted=true;}
   if(m.frame<=d.startup)f.state='Startup';

@@ -83,13 +83,17 @@ function updatePlayer(dt){
  const [p,enemy]=combat.fighters;
  const axis=input.axis();
  if(!p.move&&!p.guardHeld&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
- if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move&&!p.guardHeld){
+ if(p.dashTimer>0){
+  p.position.addScaledVector(p.dashDirection,dt*13);
+  loader.play(p.asset,'Dash',{fade:.04,loop:false});
+ }else if(p.state!=='Hitstun'&&p.state!=='Blockstun'&&p.state!=='Knockdown'&&p.stunTimer<=0&&!p.move&&!p.guardHeld){
   const forward=new THREE.Vector3().subVectors(enemy.position,p.position);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward).normalize();
   const move=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
   if(move.lengthSq()>0.001){move.normalize();p.position.addScaledVector(move,dt*5.2);loader.play(p.asset,axis.length()>.7?'Run':'Walk',{fade:.16});}
   else if(p.state!=='Guard')loader.play(p.asset,'Idle',{fade:.2});
  }
+ if(p.guardHeld&&!p.move&&p.stunTimer<=0)loader.play(p.asset,'Guard',{fade:.12});
  if(!p.move&&p.stunTimer<=0)p.root.lookAt(enemy.position.x,p.position.y,enemy.position.z);
  p.position.x=THREE.MathUtils.clamp(p.position.x,-18,18);p.position.z=THREE.MathUtils.clamp(p.position.z,-13,13);
  // Lightweight opponent decision layer; both characters still use the same combat command interface.
@@ -119,14 +123,22 @@ function updatePlayer(dt){
  }
  for(const action of input.consume()){
   if(action.type==='orbit'){cameraRig.orbit(action.dx,action.dy);continue;}
-  if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down)audio.guard();if(action.down&&p.state==='Neutral')loader.play(p.asset,'Guard');else if(!action.down&&!p.move)loader.play(p.asset,'Idle');}
+  if(action.type==='guard'){p.guardHeld=!!action.down;if(action.down)audio.guard();else if(!p.move&&p.stunTimer<=0)loader.play(p.asset,'Idle');}
   if(!action.down)continue;
   if(action.type==='light')combat.request(p,'light');
   if(action.type==='blue')combat.request(p,p.id==='gojo'?'blue':'dismantle');
   if(action.type==='red')combat.request(p,p.id==='gojo'?'red':'cleave');
   if(action.type==='ultimate')combat.request(p,p.id==='gojo'?'purple':'domain');
   if(action.type==='domain'&&p.id==='gojo')combat.request(p,'domain');
-  if(action.type==='dash'&&!p.move&&p.stunTimer<=0){audio.dash();const dir=p.position.clone().sub(enemy.position);dir.y=0;if(dir.lengthSq()<.001)dir.set(-1,0,0);dir.normalize();p.position.addScaledVector(dir,-2.3);p.invulnerable=.18;loader.play(p.asset,'Dash',{loop:false});}
+  if(action.type==='dash'&&!p.move&&p.stunTimer<=0&&p.dashTimer<=0&&!p.guardHeld){
+   audio.dash();
+   const forward=enemy.position.clone().sub(p.position);forward.y=0;forward.normalize();
+   const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),forward);
+   const dashDir=right.multiplyScalar(axis.x).add(forward.clone().multiplyScalar(-axis.y));
+   if(dashDir.lengthSq()<.001)dashDir.copy(forward);
+   p.dashDirection.copy(dashDir.normalize());p.dashTimer=.18;p.invulnerable=.18;
+   loader.play(p.asset,'Dash',{fade:.04,loop:false});
+  }
   if(action.type==='dismantle')combat.request(p,'dismantle');
   if(action.type==='cleave')combat.request(p,'cleave');
  }

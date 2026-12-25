@@ -4,6 +4,9 @@ ANIME CLASH is a 3D anime fighting game for desktop browsers, built with Three.j
 
 ## PC controls
 - **WASD** — move
+- **J** — light attack (alternative to left mouse)
+- **K (hold)** — guard (alternative to right mouse)
+- **Esc / P** — pause or resume
 - **Left mouse button** — light attack
 - **Right mouse button (hold)** — guard
 - **Shift** or **L** — dash

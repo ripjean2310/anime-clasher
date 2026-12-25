@@ -120,9 +120,9 @@ function updatePlayer(dt){
  const dist=p.position.distanceTo(enemy.position);
  if(!enemy.move&&enemy.state!=='Hitstun'&&enemy.state!=='Blockstun'&&enemy.state!=='Knockdown'&&enemy.state!=='GetUp'&&enemy.knockdownTimer<=0&&enemy.getUpTimer<=0&&enemy.stunTimer<=0){
   enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
+  const profile=AI_DIFFICULTY[aiDifficulty];
   enemy.aiClock=(enemy.aiClock||0)-dt;
   if(enemy.aiClock<=0){
-   const profile=AI_DIFFICULTY[aiDifficulty];
    enemy.aiClock=rand(profile.think[0],profile.think[1]);
    const punishWindow=p.state==='Recovery'||p.state==='Blockstun'||p.state==='GetUp';
    const lowPlayer=p.hp<320,lowEnemy=enemy.hp<320;

@@ -1,7 +1,7 @@
 name: Validate ANIME CLASH
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'pc/**']
   pull_request:
     branches: [main, master]
   workflow_dispatch:

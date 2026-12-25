@@ -275,5 +275,5 @@ document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!start
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resizeRenderer();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.suspend();else{last=performance.now();simAccumulator=0;audio.resume();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.suspend();else{last=performance.now();simAccumulator=0;if(!paused)audio.resume();}});
 loadAssets().catch(e=>{status.textContent='Error inicializando recursos 3D.';errors.textContent=e.message;});

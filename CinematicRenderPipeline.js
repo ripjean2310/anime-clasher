@@ -41,7 +41,7 @@ const FinishShader = {
       vec4 color = texture2D(tDiffuse, vUv);
       color.r = texture2D(tDiffuse, vUv + radial * split).r;
       color.b = texture2D(tDiffuse, vUv - radial * split).b;
-      float grain = (hash(gl_FragCoord.xy + uTime * 37.0) - 0.5) * uGrain;
+      float grain = (hash(gl_FragCoord.xy + vec2(uTime * 37.0)) - 0.5) * uGrain;
       color.rgb *= mix(1.0 - uVignette, 1.0, vignette);
       color.rgb += vec3(grain) + uImpactColor * uImpact * 0.035;
       gl_FragColor = color;
@@ -112,8 +112,8 @@ export class CinematicRenderPipeline {
     this.disposed = true;
     this.composer.dispose();
     this.bloom.dispose();
-    this.finish.dispose();
+    this.finish.dispose?.();
     this.smaa.dispose();
-    this.output.dispose();
+    this.output.dispose?.();
   }
 }

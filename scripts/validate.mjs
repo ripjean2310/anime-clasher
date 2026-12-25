@@ -36,6 +36,7 @@ for (const action of actions) {
 const combat = readFileSync('CombatSystem.js', 'utf8');
 const vfx = readFileSync('VFXSystem.js', 'utf8');
 const mainSource = readFileSync('main.js', 'utf8');
+const renderPipeline = readFileSync('CinematicRenderPipeline.js', 'utf8');
 const invariants = [
   [combat.includes('previousPosition:origin.clone()'), 'Projectiles must initialize swept-collision history.'],
   [combat.includes('closest.distanceTo(projectileTarget)'), 'Fast projectiles must use swept collision.'],
@@ -50,7 +51,10 @@ const invariants = [
   [mainSource.includes('add(\'purple\'')&&mainSource.includes('add(\'cleave\'')&&mainSource.includes('ready(\'domain\')'), 'Opponent move selection must cover both character kits and domain resource checks.'],
   [vfx.includes('Number.isFinite(effect.duration)'), 'VFX pressure must preserve persistent projectile effects.'],
   [vfx.includes('setPersistent(group)'), 'Projectile effects must support explicit persistence.'],
-  [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.']
+  [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.'],
+  [renderPipeline.includes('EffectComposer') && renderPipeline.includes('UnrealBloomPass') && renderPipeline.includes('SMAAPass'), 'Desktop rendering must include bloom and SMAA post-processing.'],
+  [renderPipeline.includes('uVignette') && renderPipeline.includes('uGrain') && renderPipeline.includes('OutputPass'), 'Desktop rendering must include restrained cinematic finishing and correct output conversion.'],
+  [mainSource.includes("import { CinematicRenderPipeline }") && mainSource.includes('renderPipeline.render(dt)'), 'The desktop render pipeline must be integrated into the main frame loop.']
 ];
 for (const [ok, message] of invariants) {
   if (!ok) {

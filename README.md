@@ -25,7 +25,11 @@ python3 -m http.server 8080
 
 Then open `http://localhost:8080` in Chrome or another WebGL 2-capable desktop browser. Three.js is loaded from jsDelivr, so the first launch requires an internet connection.
 
-## Match setup\n\nBefore entering a match, choose Gojo or Sukuna and set the opponent AI to Story, Standard or Expert. Difficulty changes decision intervals, defensive reactions, aggression and approach speed; it does not alter character damage or canonical move kits.\n\n## Desktop visual pipeline
+## Match setup
+
+Before entering a match, choose Gojo or Sukuna and set the opponent AI to Story, Standard or Expert. Difficulty changes decision intervals, defensive reactions, aggression and approach speed; it does not alter character damage or canonical move kits.
+
+## Desktop visual pipeline
 
 The PC renderer now uses a dedicated Three.js post-processing chain: HDR-style Unreal Bloom for high-energy techniques, SMAA edge smoothing, subtle vignette/grain finishing, ACES tone mapping and adaptive render scaling for desktop GPUs. The arena lighting and character VFX remain real-time 3D effects, not pre-rendered video. These settings still need visual profiling on target hardware.
 

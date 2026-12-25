@@ -60,3 +60,22 @@ for (const [ok, message] of invariants) {
 }
 if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants.\n`);
 process.exitCode = failed ? 1 : 0;
+
+
+const inputController = readFileSync('InputController.js', 'utf8');
+const pcHtml = html;
+const pcChecks = [
+  [inputController.includes("event.button === 0") && inputController.includes("type: 'light'"), 'PC left mouse button must trigger a light attack.'],
+  [inputController.includes("event.button === 2") && inputController.includes("type: 'guard'"), 'PC right mouse button must hold guard.'],
+  [inputController.includes("event.button === 1") && inputController.includes("type: 'orbit'"), 'PC middle mouse drag must orbit the camera.'],
+  [inputController.includes("'1': 'blue'") && inputController.includes("'2': 'red'") && inputController.includes("'3': 'ultimate'"), 'PC technique keys 1–3 must be mapped.'],
+  [pcHtml.includes('CLIC IZQ.') && pcHtml.includes('CLIC DER.') && pcHtml.includes('WASD'), 'PC control legend must match the desktop input map.'],
+  [readFileSync('style.css', 'utf8').includes('#touch{display:none!important}'), 'PC build must hide the touch HUD on desktop.']
+];
+for (const [ok, message] of pcChecks) {
+  if (!ok) {
+    failed = true;
+    process.stderr.write(`PC input invariant failed: ${message}\\n`);
+  }
+}
+if (!failed) process.stdout.write(`PC validation passed: ${pcChecks.length} desktop input/UI invariants.\\n`);

@@ -50,15 +50,17 @@ export class InputController {
       }
       if (this.drag && this.drag.pointerId === event.pointerId) this.drag = null;
     });
-    window.addEventListener('pointercancel', () => {
-      this.drag = null;
-      this.actions.push({ type: 'guard', down: false });
+    window.addEventListener('pointercancel', event => {
+      if (this.drag && this.drag.pointerId === event.pointerId) this.drag = null;
+      this.releaseAll();
     });
-    window.addEventListener('blur', () => {
-      this.keys = {};
-      this.move.set(0, 0);
-      this.drag = null;
-      this.actions.push({ type: 'guard', down: false });
+    window.addEventListener('blur', () => this.releaseAll());
+    window.addEventListener('pagehide', () => this.releaseAll());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.releaseAll();
+    });
+    canvas.addEventListener('lostpointercapture', event => {
+      if (this.drag && this.drag.pointerId === event.pointerId) this.drag = null;
     });
 
     window.addEventListener('pointermove', event => {
@@ -105,6 +107,16 @@ export class InputController {
       button.addEventListener('pointercancel', release);
       button.addEventListener('lostpointercapture', release);
     });
+  }
+
+  releaseAll() {
+    this.keys = {};
+    this.move.set(0, 0);
+    this.drag = null;
+    // Drop queued attacks as well as held controls: an action buffered just
+    // before app switching must not execute unexpectedly after focus returns.
+    this.actions.length = 0;
+    this.actions.push({ type: 'guard', down: false });
   }
 
   updateStick(event, stick, nub) {

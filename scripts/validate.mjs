@@ -83,7 +83,11 @@ const pcChecks = [
   [pcHtml.includes('CLIC IZQ.') && pcHtml.includes('CLIC DER.') && pcHtml.includes('WASD') && pcHtml.includes('ESC / P'), 'PC control legend must match the desktop input map.'],
   [pcHtml.includes('id="pause"') && pcHtml.includes('id="resume"') && mainSource.includes("key==='escape'||key==='p'") && mainSource.includes('started&&!paused&&combat'), 'Desktop pause must stop gameplay and resume from the pause overlay.'],
   [mainSource.includes('if(!paused){domainEnvironment.update(dt);atmosphere.update(dt);}') && mainSource.includes('}else if(!paused){simAccumulator=0;'), 'Paused gameplay must freeze animation and arena simulation.'],
-  [readFileSync('style.css', 'utf8').includes('#touch{display:none!important}'), 'PC build must hide the touch HUD on desktop.']
+  [readFileSync('style.css', 'utf8').includes('#touch{display:none!important}'), 'PC build must hide the touch HUD on desktop.'],
+  [inputController.includes("window.addEventListener('blur', () => this.releaseAll())") && inputController.includes("window.addEventListener('pagehide', () => this.releaseAll())"), 'Desktop controls must release when focus is lost or the page is hidden.'],
+  [inputController.includes("document.addEventListener('visibilitychange'") && inputController.includes('if (document.hidden) this.releaseAll()'), 'Returning from a hidden tab must not preserve held keys or guard.'],
+  [inputController.includes('this.actions.length = 0') && inputController.includes("this.actions.push({ type: 'guard', down: false })"), 'Focus reset must discard stale queued attacks and neutralize guard.'],
+  [inputController.includes("canvas.addEventListener('lostpointercapture'") && inputController.includes("window.addEventListener('pointercancel', event =>"), 'Pointer cancellation and lost camera capture must clean up drag state.']
 ];
 for (const [ok, message] of pcChecks) {
   if (!ok) {

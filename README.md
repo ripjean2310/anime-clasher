@@ -18,7 +18,12 @@ ANIME CLASH is a 3D anime fighting game for desktop browsers, built with Three.j
 
 ## Run locally
 Serve the repository over HTTP/HTTPS; do not open `index.html` using `file://`.
-Three.js is loaded from jsDelivr, so the first launch requires an internet connection.
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080` in Chrome or another WebGL 2-capable desktop browser. Three.js is loaded from jsDelivr, so the first launch requires an internet connection.
 
 ## Desktop visual pipeline
 

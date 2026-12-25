@@ -46,6 +46,7 @@ const invariants = [
   [combat.includes('guardForward.dot(toAttacker.normalize())>.18'), 'Manual guard must respect the defender facing direction.'],
   [combat.includes("m.name!=='domain'&&(manualGuardActive||infinityBlock)"), 'Only a correctly facing manual guard may block a normal attack.'],
   [vfx.includes('blueTrail')&&vfx.includes('redTrail'), 'Blue and Red must have dedicated energy trails.'],
+  [vfx.includes('const lightProfiles={blue:') && vfx.includes('new THREE.PointLight(profile[0],profile[1],profile[2],2)') && vfx.includes('if(e.light)e.light.intensity='), 'Signature techniques and impact bursts must contribute animated local lighting.'],
   [mainSource.includes('impactInFrames=incoming?incoming.def.startup-incoming.frame:Infinity')&&mainSource.includes('aiGuardTimer=Math.max(.16,Math.max(0,impactInFrames)/60+.12)'), 'Opponent defence must react to attack startup and estimated impact timing.'],
   [mainSource.includes('const punishWindow=p.state===\'Recovery\'||p.state===\'Blockstun\'||p.state===\'GetUp\'')&&mainSource.includes('candidates.sort((a,b)=>b.score-a.score)')&&mainSource.includes('const ready=name=>'), 'Opponent offense must score available moves by spacing, resources and punish opportunities.'],
   [mainSource.includes('add(\'purple\'')&&mainSource.includes('add(\'cleave\'')&&mainSource.includes('ready(\'domain\')'), 'Opponent move selection must cover both character kits and domain resource checks.'],

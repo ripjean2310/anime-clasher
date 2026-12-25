@@ -173,6 +173,10 @@ export class VFXSystem{
    particles=this.addParticles(group,tint,100,7,1.2);duration=4.8;
   }
   if(!primary&&!particles&&type!=='domain')return null;
+  const lightProfiles={blue:[0x53dfff,8,12],red:[0xff3858,10,14],purple:[0x9d65ff,15,19],dismantle:[0xffd2df,3.2,6],cleave:[0xff3154,5.5,8],domain:[0xff234d,9,22],void:[0x83dfff,8,18],voidPulse:[0x83dfff,5,9],impact:[0xc8efff,3.5,6],guardBreak:[0xffd56a,7,10],slashImpact:[0xff365d,4.5,7]};
+  const profile=lightProfiles[type];
+  let light=null;
+  if(profile){light=new THREE.PointLight(profile[0],profile[1],profile[2],2);light.position.set(0,.25,.15);light.userData.baseIntensity=profile[1];group.add(light);}
   const spinObjects=[];group.traverse(o=>{if(o.userData.spin)spinObjects.push(o);});
   if(this.effects.length>=this.maxEffects){
    // Persistent projectiles must not be evicted by cosmetic bursts.
@@ -180,11 +184,12 @@ export class VFXSystem{
    if(disposable<0){this.disposeEffect({group});return null;}
    const [oldest]=this.effects.splice(disposable,1);this.disposeEffect(oldest);
   }
-  this.scene.add(group);this.effects.push({group,primary,particles,duration,t:0,type,spinObjects});return group;
+  this.scene.add(group);this.effects.push({group,primary,particles,duration,t:0,type,spinObjects,light});return group;
  }
  update(dt){
   for(let i=this.effects.length-1;i>=0;i--){
    const e=this.effects[i];e.t+=dt;const k=e.t/e.duration;
+   if(e.light)e.light.intensity=e.light.userData.baseIntensity*Math.max(.06,1-k);
    for(const object of e.spinObjects)object.rotation.z+=object.userData.spin*dt;
    if(e.primary?.material?.uniforms){e.primary.material.uniforms.uTime.value=e.t;e.primary.material.uniforms.uStrength.value=Math.max(0,1-k)*.98;}
    if(e.particles){

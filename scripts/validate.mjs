@@ -75,7 +75,9 @@ const pcChecks = [
   [inputController.includes("event.button === 2") && inputController.includes("type: 'guard'"), 'PC right mouse button must hold guard.'],
   [inputController.includes("event.button === 1") && inputController.includes("type: 'orbit'"), 'PC middle mouse drag must orbit the camera.'],
   [inputController.includes("'1': 'blue'") && inputController.includes("'2': 'red'") && inputController.includes("'3': 'ultimate'"), 'PC technique keys 1–3 must be mapped.'],
-  [pcHtml.includes('CLIC IZQ.') && pcHtml.includes('CLIC DER.') && pcHtml.includes('WASD'), 'PC control legend must match the desktop input map.'],
+  [pcHtml.includes('CLIC IZQ.') && pcHtml.includes('CLIC DER.') && pcHtml.includes('WASD') && pcHtml.includes('ESC / P'), 'PC control legend must match the desktop input map.'],
+  [pcHtml.includes('id="pause"') && pcHtml.includes('id="resume"') && mainSource.includes("key==='escape'||key==='p'") && mainSource.includes('started&&!paused&&combat'), 'Desktop pause must stop gameplay and resume from the pause overlay.'],
+  [mainSource.includes('if(!paused){domainEnvironment.update(dt);atmosphere.update(dt);}') && mainSource.includes('}else if(!paused){simAccumulator=0;'), 'Paused gameplay must freeze animation and arena simulation.'],
   [readFileSync('style.css', 'utf8').includes('#touch{display:none!important}'), 'PC build must hide the touch HUD on desktop.']
 ];
 for (const [ok, message] of pcChecks) {

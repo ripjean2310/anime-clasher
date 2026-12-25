@@ -56,7 +56,8 @@ const invariants = [
   [renderPipeline.includes('uVignette') && renderPipeline.includes('uGrain') && renderPipeline.includes('OutputPass'), 'Desktop rendering must include restrained cinematic finishing and correct output conversion.'],
   [mainSource.includes("import { CinematicRenderPipeline }") && mainSource.includes('renderPipeline.render(dt)'), 'The desktop render pipeline must be integrated into the main frame loop.'],
   [renderPipeline.includes('uImpact') && renderPipeline.includes('radial * split') && mainSource.includes('renderPipeline?.impact'), 'Combat hits must trigger short-lived cinematic screen feedback.'],
-  [renderPipeline.includes('vUv - vec2(0.5)') && renderPipeline.includes('vec3(grain)') && renderPipeline.includes('1.0 - smoothstep(0.22, 1.12'), 'The cinematic finish shader must use valid GLSL vector arithmetic and stable vignette interpolation.']
+  [renderPipeline.includes('vUv - vec2(0.5)') && renderPipeline.includes('vec3(grain)') && renderPipeline.includes('1.0 - smoothstep(0.22, 1.12'), 'The cinematic finish shader must use valid GLSL vector arithmetic and stable vignette interpolation.'],
+  [readFileSync('CharacterLoader.js', 'utf8').includes("label==='GOJO'?0x8adfff:0xff536e") && readFileSync('CharacterLoader.js', 'utf8').includes('uAnimeRimStrength={value:.28}'), 'Gojo and Sukuna must use distinct character rim-light palettes.']
 ];
 for (const [ok, message] of invariants) {
   if (!ok) {

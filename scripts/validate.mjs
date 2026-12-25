@@ -73,7 +73,7 @@ process.exitCode = failed ? 1 : 0;
 
 const inputController = readFileSync('InputController.js', 'utf8');
 const pcHtml = html;
-const pcChecks = [
+const pcChecks = [\n  [mainSource.includes('const AI_DIFFICULTY=') && mainSource.includes('profile.think[0]') && mainSource.includes('profile.guard') && mainSource.includes('profile.moveSpeed') && pcHtml.includes('id=\"difficulty\"'), 'Opponent difficulty must control reaction speed, defence and movement from the pre-match menu.'],
   [inputController.includes("event.button === 0") && inputController.includes("type: 'light'"), 'PC left mouse button must trigger a light attack.'],
   [inputController.includes("event.button === 2") && inputController.includes("type: 'guard'"), 'PC right mouse button must hold guard.'],
   [inputController.includes("event.button === 1") && inputController.includes("type: 'orbit'"), 'PC middle mouse drag must orbit the camera.'],

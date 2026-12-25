@@ -7,11 +7,11 @@ void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.
 const blueFragment = `
 uniform float uTime; uniform float uStrength; varying vec2 vUv;
 void main(){
- vec2 p=vUv-.5; float r=length(p); float a=atan(p.y,p.x);
+ vec2 p=vUv-vec2(.5); float r=length(p); float a=atan(p.y,p.x);
  float swirl=sin(a*9.0-r*42.0-uTime*7.0);
  float core=1.0-smoothstep(.015,.28,r);
  float ring=exp(-abs(r-(.22+.018*sin(uTime*3.0)))*62.0);
- float filaments=pow(max(0.0,sin(a*13.0+uTime*4.0+r*22.0)),9.0)*smoothstep(.48,.12,r);
+ float filaments=pow(max(0.0,sin(a*13.0+uTime*4.0+r*22.0)),9.0)*(1.0-smoothstep(.12,.48,r));
  vec3 col=mix(vec3(.015,.08,.34),vec3(.28,.88,1.0),clamp(core+ring*.8+filaments*.45,0.0,1.0));
  float alpha=clamp(core*.85+ring*.85+filaments*.55+max(0.0,swirl)*.12,0.0,1.0)*uStrength;
  gl_FragColor=vec4(col,alpha);
@@ -19,18 +19,18 @@ void main(){
 const redFragment = `
 uniform float uTime; uniform float uStrength; varying vec2 vUv;
 void main(){
- vec2 p=vUv-.5; float r=length(p); float a=atan(p.y,p.x);
+ vec2 p=vUv-vec2(.5); float r=length(p); float a=atan(p.y,p.x);
  float shell=exp(-abs(r-(.34+.025*sin(uTime*8.0)))*48.0);
  float core=1.0-smoothstep(.0,.24,r);
- float arcs=pow(max(0.0,sin(a*12.0+uTime*3.0)),16.0)*smoothstep(.52,.16,r);
+ float arcs=pow(max(0.0,sin(a*12.0+uTime*3.0)),16.0)*(1.0-smoothstep(.16,.52,r));
  vec3 c=mix(vec3(.28,.005,.025),vec3(1.0,.42,.19),clamp(core+shell+arcs,0.0,1.0));
  gl_FragColor=vec4(c,clamp(core*.8+shell+arcs*.75,0.0,1.0)*uStrength);
 }`;
 const purpleFragment = `
 uniform float uTime; uniform float uStrength; varying vec2 vUv;
 void main(){
- vec2 p=vUv-.5; float r=length(p);
- float band=exp(-abs(p.x+.12*sin(p.y*12.0+uTime*3.0))*42.0)*smoothstep(.52,.06,abs(p.y));
+ vec2 p=vUv-vec2(.5); float r=length(p);
+ float band=exp(-abs(p.x+.12*sin(p.y*12.0+uTime*3.0))*42.0)*(1.0-smoothstep(.06,.52,abs(p.y)));
  float core=1.0-smoothstep(.015,.29,r);
  float split=smoothstep(-.04,.04,p.x+.035*sin(p.y*18.0-uTime*2.0));
  vec3 c=mix(vec3(.08,.42,1.0),vec3(.72,.16,1.0),split);

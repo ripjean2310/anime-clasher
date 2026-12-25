@@ -43,7 +43,7 @@ const vfx=new VFXSystem(scene);
 const input=new InputController(canvas);
 const audio=new AudioSystem();
 const loader=new CharacterLoader();
-let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,selectedCharacter='gojo',last=performance.now(),simAccumulator=0,hitstopVisual=0;
+let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,paused=false,selectedCharacter='gojo',last=performance.now(),simAccumulator=0,hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
 let comboHideTimer=null;
 async function loadAssets(){
@@ -88,7 +88,7 @@ function handleCombatEvent(e){
  if(e.type==='hit'&&e.guardBreak)audio.guardBreak();
  if(e.type==='hit')renderPipeline?.impact(e.guardBreak ? 0.92 : e.blocked ? 0.28 : 0.58,e.fighter.id==='gojo'?0x75dfff:0xff496b);
  if(e.type==='hit'){if(e.infinityBlock)audio.infinity();else audio.hit(e.moveName!=='light',e.blocked);if(!e.blocked)audio.voice(e.target.id,'hit');document.querySelector('#combo').textContent=e.infinityBlock?'INFINITY NULLIFIED':e.guardBreak?'GUARD BREAK':e.blocked?'BLOCKED':`${e.fighter.combo} HIT · ${Math.round(e.damage)} DMG`;document.querySelector('#combo').style.opacity='1';clearTimeout(comboHideTimer);comboHideTimer=setTimeout(()=>document.querySelector('#combo').style.opacity='0',700);}
- if(e.type==='roundEnd'){document.querySelector('#result-title').textContent=e.winner.id.toUpperCase()+' WINS';document.querySelector('#result').classList.remove('hidden');started=false;}
+ if(e.type==='roundEnd'){document.querySelector('#result-title').textContent=e.winner.id.toUpperCase()+' WINS';document.querySelector('#result').classList.remove('hidden');document.querySelector('#pause').classList.add('hidden');started=false;paused=false;}
 }
 function updatePlayer(dt){
  if(!combat)return;
@@ -221,7 +221,7 @@ function animate(now){
  }
  domainEnvironment.update(dt);
  atmosphere.update(dt);
- if(started&&combat){
+ if(started&&!paused&&combat){
   simAccumulator=Math.min(simAccumulator+dt,.1);
   const step=CONFIG.combat.fixedStep;
   while(simAccumulator>=step){
@@ -244,6 +244,22 @@ document.querySelector('#start').addEventListener('click',async()=>{
  started=true;document.querySelector('#loading').classList.add('hidden');
 });
 document.querySelector('#rematch').addEventListener('click',()=>location.reload());
+function setPaused(next){
+ if(!started||!combat||combat.ended)return;
+ paused=!!next;
+ document.querySelector('#pause').classList.toggle('hidden',!paused);
+ simAccumulator=0;last=performance.now();
+ if(paused)audio.suspend();else audio.resume();
+}
+document.querySelector('#resume').addEventListener('click',()=>setPaused(false));
+window.addEventListener('keydown',event=>{
+ if(event.repeat)return;
+ const key=event.key.toLowerCase();
+ if(key==='escape'||key==='p'){
+  event.preventDefault();
+  if(started)setPaused(!paused);
+ }
+});
 function refreshCharacterControls(){
  const gojoButton=document.querySelector('#select-gojo'),sukunaButton=document.querySelector('#select-sukuna');
  if(!gojoButton||!sukunaButton)return;

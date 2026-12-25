@@ -1,9 +1,9 @@
 name: Validate ANIME CLASH
 on:
   push:
-    branches: [main, master, 'pc/**']
+    branches: [main, master, 'pc/**', 'fix/**']
   pull_request:
-    branches: [main, master]
+    branches: [main, master, 'pc/**']
   workflow_dispatch:
 jobs:
   validate:

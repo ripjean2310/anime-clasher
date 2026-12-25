@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CinematicRenderPipeline } from './CinematicRenderPipeline.js';
 import { CONFIG } from './config.js';
 import { CharacterLoader } from './CharacterLoader.js';
 import { CameraRig } from './CameraRig.js';
@@ -12,17 +13,20 @@ import { StageAtmosphere } from './StageAtmosphere.js';
 
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-const maxDpr=matchMedia('(pointer: coarse)').matches ? 1.35 : 1.7;
-let adaptiveRenderScale=1,perfWindow=0,perfFrameTime=0,perfFrames=0;
+const maxDpr=matchMedia('(pointer: coarse)').matches ? 1.35 : 2;
+let adaptiveRenderScale=1,perfWindow=0,perfFrameTime=0,perfFrames=0,renderPipeline=null;
 function resizeRenderer(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr)*adaptiveRenderScale);
  renderer.setSize(innerWidth,innerHeight,false);
+ if(renderPipeline)renderPipeline.resize(innerWidth,innerHeight,renderer.getPixelRatio());
 }
 resizeRenderer();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f20);scene.fog=new THREE.FogExp2(0x10182a,.018);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);camera.position.set(0,7,16);
+renderPipeline=new CinematicRenderPipeline(renderer,scene,camera);
+resizeRenderer();
 const hemi=new THREE.HemisphereLight(0x9fcaff,0x16101b,1.45);scene.add(hemi);
 const key=new THREE.DirectionalLight(0xffe4d0,3.4);key.position.set(-7,13,8);key.castShadow=true;key.shadow.mapSize.setScalar(matchMedia('(pointer: coarse)').matches?1024:2048);scene.add(key);
 const rim=new THREE.DirectionalLight(0x397dff,3.1);rim.position.set(8,7,-9);scene.add(rim);
@@ -230,7 +234,7 @@ function animate(now){
   vfx.update(dt);cameraRig.update(dt,...combat.fighters.map(f=>f.root));
   updateHud();
  }else{simAccumulator=0;if(combat)for(const fighter of combat.fighters)fighter.asset.mixer.update(dt);vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
- renderer.render(scene,camera);
+ if(renderPipeline)renderPipeline.render(dt);else renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(animate);
 document.querySelector('#start').addEventListener('click',async()=>{

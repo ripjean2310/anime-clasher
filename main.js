@@ -219,8 +219,7 @@ function animate(now){
   if(Math.abs(nextScale-adaptiveRenderScale)>.025){adaptiveRenderScale=nextScale;resizeRenderer();}
   perfWindow=0;perfFrameTime=0;perfFrames=0;
  }
- domainEnvironment.update(dt);
- atmosphere.update(dt);
+ if(!paused){domainEnvironment.update(dt);atmosphere.update(dt);}
  if(started&&!paused&&combat){
   simAccumulator=Math.min(simAccumulator+dt,.1);
   const step=CONFIG.combat.fixedStep;
@@ -234,7 +233,7 @@ function animate(now){
   }
   vfx.update(dt);cameraRig.update(dt,...combat.fighters.map(f=>f.root));
   updateHud();
- }else{simAccumulator=0;if(combat)for(const fighter of combat.fighters)fighter.asset.mixer.update(dt);vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
+ }else if(!paused){simAccumulator=0;if(combat)for(const fighter of combat.fighters)fighter.asset.mixer.update(dt);vfx.update(dt);cameraRig.update(dt,{position:new THREE.Vector3(-3,0,0)},{position:new THREE.Vector3(3,0,0)});}
  if(renderPipeline)renderPipeline.render(dt);else renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(animate);

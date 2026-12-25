@@ -10,7 +10,7 @@ ANIME CLASH is a 3D anime fighting game for desktop browsers, built with Three.j
 - **1** — Gojo: Blue / Sukuna: Dismantle
 - **2** — Gojo: Red / Sukuna: Cleave
 - **3** — Gojo: Hollow Purple / Sukuna: Malevolent Shrine
-- **4** — Domain Expansion (Gojo: Unlimited Void; Sukuna: Malevolent Shrine)
+- **4** — Gojo: Unlimited Void
 - **Middle mouse drag** — orbit camera
 
 ## Run locally

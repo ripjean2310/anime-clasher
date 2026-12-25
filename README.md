@@ -17,6 +17,10 @@ ANIME CLASH is a 3D anime fighting game for desktop browsers, built with Three.j
 Serve the repository over HTTP/HTTPS; do not open `index.html` using `file://`.
 Three.js is loaded from jsDelivr, so the first launch requires an internet connection.
 
+## Desktop visual pipeline
+
+The PC renderer now uses a dedicated Three.js post-processing chain: HDR-style Unreal Bloom for high-energy techniques, SMAA edge smoothing, subtle vignette/grain finishing, ACES tone mapping and adaptive render scaling for desktop GPUs. The arena lighting and character VFX remain real-time 3D effects, not pre-rendered video. These settings still need visual profiling on target hardware.
+
 ## Character asset requirements
 The production character slots expect:
 - `assets/characters/gojo/gojo.glb`

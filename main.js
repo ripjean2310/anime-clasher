@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CinematicRenderPipeline } from './CinematicRenderPipeline.js';
-import { CONFIG } from './config.js';\nimport { AI_DIFFICULTY } from './AIDifficulty.js';
+import { CONFIG } from './config.js';
+import { AI_DIFFICULTY } from './AIDifficulty.js';
 import { CharacterLoader } from './CharacterLoader.js';
 import { CameraRig } from './CameraRig.js';
 import { VFXSystem } from './VFXSystem.js';
@@ -45,7 +46,9 @@ const audio=new AudioSystem();
 const loader=new CharacterLoader();
 let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,paused=false,selectedCharacter='gojo',last=performance.now(),simAccumulator=0,hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
-let comboHideTimer=null;\n\nlet aiDifficulty='standard';
+let comboHideTimer=null;
+
+let aiDifficulty='standard';
 async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
  const results=await Promise.allSettled([
@@ -119,7 +122,8 @@ function updatePlayer(dt){
   enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
   enemy.aiClock=(enemy.aiClock||0)-dt;
   if(enemy.aiClock<=0){
-   const profile=AI_DIFFICULTY[aiDifficulty];\n   enemy.aiClock=rand(profile.think[0],profile.think[1]);
+   const profile=AI_DIFFICULTY[aiDifficulty];
+   enemy.aiClock=rand(profile.think[0],profile.think[1]);
    const punishWindow=p.state==='Recovery'||p.state==='Blockstun'||p.state==='GetUp';
    const lowPlayer=p.hp<320,lowEnemy=enemy.hp<320;
    const ready=name=>(enemy.cooldowns[name]||0)<=0&&enemy.ce>=CONFIG.moves[name].cost;
@@ -270,7 +274,8 @@ function refreshCharacterControls(){
  ultimate.textContent=selectedCharacter==='gojo'?'PURPLE':'DOMAIN';
  domain.style.display=selectedCharacter==='gojo'?'':'none';
 }
-document.querySelector('#difficulty').addEventListener('change',event=>{if(!started&&AI_DIFFICULTY[event.target.value])aiDifficulty=event.target.value;});\ndocument.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';if(combat)combat.setFighters(gojoFighter,sukunaFighter);refreshCharacterControls();}});
+document.querySelector('#difficulty').addEventListener('change',event=>{if(!started&&AI_DIFFICULTY[event.target.value])aiDifficulty=event.target.value;});
+document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';if(combat)combat.setFighters(gojoFighter,sukunaFighter);refreshCharacterControls();}});
 document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';if(combat)combat.setFighters(sukunaFighter,gojoFighter);refreshCharacterControls();}});
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});

@@ -76,3 +76,59 @@ button:focus-visible{outline:2px solid #b9f1ff;outline-offset:4px}
 }
 #view{touch-action:none;cursor:crosshair}
 body{user-select:none}
+
+
+/* Desktop cinematic presentation */
+#app:before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:
+  linear-gradient(90deg,transparent 0 49.85%,rgba(125,190,255,.045) 50%,transparent 50.15%),
+  linear-gradient(0deg,transparent 0 49.85%,rgba(125,190,255,.035) 50%,transparent 50.15%),
+  radial-gradient(ellipse at 50% 48%,transparent 34%,rgba(2,5,13,.24) 78%,rgba(2,5,13,.58) 100%);
+ background-size:100% 100%,100% 100%,100% 100%;
+ mix-blend-mode:screen;opacity:.7
+}
+#app:after{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.12;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(177,218,255,.12) 4px,transparent 5px);
+ mask-image:linear-gradient(transparent,black 14%,black 86%,transparent)
+}
+#hud{z-index:2}
+#view{position:absolute;inset:0}
+.overlay{
+ background:
+  radial-gradient(ellipse at 50% 45%,rgba(27,45,77,.82),rgba(5,8,18,.96) 72%),
+  linear-gradient(120deg,rgba(37,107,177,.1),transparent 45%,rgba(183,49,80,.08));
+ backdrop-filter:blur(2px)
+}
+.panel{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(17,32,56,.94),rgba(5,10,22,.94));
+ border-color:rgba(153,219,255,.42);
+ box-shadow:0 28px 100px rgba(0,0,0,.52),0 0 85px rgba(52,143,255,.16),inset 0 1px rgba(255,255,255,.08)
+}
+.panel:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 12%,rgba(146,218,255,.07) 48%,transparent 70%);
+ transform:translateX(-110%);animation:panel-sweep 8s ease-in-out infinite
+}
+@keyframes panel-sweep{0%,48%{transform:translateX(-110%)}72%,100%{transform:translateX(110%)}}
+.panel h1{letter-spacing:-.075em}
+.panel h1 em{color:#ff6b85;text-shadow:0 0 26px rgba(255,75,113,.36)}
+.panel button#start,.panel button#rematch{
+ position:relative;isolation:isolate;min-height:48px;
+ background:linear-gradient(105deg,#72d8ff,#4f9dff 52%,#a78bff);
+ border:1px solid rgba(220,248,255,.85);
+ box-shadow:0 8px 28px rgba(49,155,255,.28),inset 0 1px rgba(255,255,255,.48);
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease
+}
+.panel button#start:not(:disabled):hover,.panel button#rematch:hover{
+ transform:translateY(-2px);filter:brightness(1.12);
+ box-shadow:0 12px 34px rgba(49,155,255,.42),inset 0 1px rgba(255,255,255,.58)
+}
+#desktop-help{
+ border:1px solid rgba(133,190,255,.18);
+ background:linear-gradient(90deg,transparent,rgba(5,13,27,.74) 12%,rgba(5,13,27,.74) 88%,transparent);
+ backdrop-filter:blur(8px);padding:10px 24px
+}
+@media(prefers-reduced-motion:reduce){.panel:before{animation:none}}

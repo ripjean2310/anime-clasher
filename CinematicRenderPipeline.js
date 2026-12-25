@@ -12,7 +12,9 @@ const FinishShader = {
     uTime: { value: 0 },
     uResolution: { value: new THREE.Vector2(1, 1) },
     uVignette: { value: 0.24 },
-    uGrain: { value: 0.012 }
+    uGrain: { value: 0.012 },
+    uImpact: { value: 0 },
+    uImpactColor: { value: new THREE.Color(0x83dfff) }
   },
   vertexShader: `
     varying vec2 vUv;
@@ -32,12 +34,16 @@ const FinishShader = {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
     }
     void main() {
-      vec4 color = texture2D(tDiffuse, vUv);
       vec2 centered = (vUv - 0.5) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0);
       float vignette = smoothstep(1.12, 0.22, dot(centered, centered));
+      vec2 radial = normalize(vUv - 0.5 + vec2(0.00001));
+      float split = uImpact * 0.0028;
+      vec4 color = texture2D(tDiffuse, vUv);
+      color.r = texture2D(tDiffuse, vUv + radial * split).r;
+      color.b = texture2D(tDiffuse, vUv - radial * split).b;
       float grain = (hash(gl_FragCoord.xy + uTime * 37.0) - 0.5) * uGrain;
       color.rgb *= mix(1.0 - uVignette, 1.0, vignette);
-      color.rgb += grain;
+      color.rgb += grain + uImpactColor * uImpact * 0.035;
       gl_FragColor = color;
     }
   `
@@ -49,6 +55,7 @@ export class CinematicRenderPipeline {
     this.scene = scene;
     this.camera = camera;
     this.time = 0;
+    this.impactStrength = 0;
     this.disposed = false;
 
     const size = new THREE.Vector2();
@@ -84,10 +91,19 @@ export class CinematicRenderPipeline {
     this.smaa.setSize(width * pixelRatio, height * pixelRatio);
   }
 
+  impact(strength = 0.5, color = 0x83dfff) {
+    if (this.disposed) return;
+    this.impactStrength = Math.max(this.impactStrength, THREE.MathUtils.clamp(strength, 0, 1));
+    this.finish.uniforms.uImpactColor.value.setHex(color);
+  }
+
   render(dt = 0) {
     if (this.disposed) return;
-    this.time += Math.min(dt, 0.05);
+    const delta = Math.min(dt, 0.05);
+    this.time += delta;
+    this.impactStrength *= Math.exp(-delta * 9.5);
     this.finish.uniforms.uTime.value = this.time;
+    this.finish.uniforms.uImpact.value = this.impactStrength;
     this.composer.render(dt);
   }
 

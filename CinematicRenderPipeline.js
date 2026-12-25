@@ -34,16 +34,16 @@ const FinishShader = {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
     }
     void main() {
-      vec2 centered = (vUv - 0.5) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0);
-      float vignette = smoothstep(1.12, 0.22, dot(centered, centered));
-      vec2 radial = normalize(vUv - 0.5 + vec2(0.00001));
+      vec2 centered = (vUv - vec2(0.5)) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0);
+      float vignette = 1.0 - smoothstep(0.22, 1.12, dot(centered, centered));
+      vec2 radial = normalize(vUv - vec2(0.5) + vec2(0.00001));
       float split = uImpact * 0.0028;
       vec4 color = texture2D(tDiffuse, vUv);
       color.r = texture2D(tDiffuse, vUv + radial * split).r;
       color.b = texture2D(tDiffuse, vUv - radial * split).b;
       float grain = (hash(gl_FragCoord.xy + uTime * 37.0) - 0.5) * uGrain;
       color.rgb *= mix(1.0 - uVignette, 1.0, vignette);
-      color.rgb += grain + uImpactColor * uImpact * 0.035;
+      color.rgb += vec3(grain) + uImpactColor * uImpact * 0.035;
       gl_FragColor = color;
     }
   `

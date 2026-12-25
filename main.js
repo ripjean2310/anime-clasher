@@ -173,7 +173,7 @@ function updatePlayer(dt){
   if(action.type==='blue')combat.request(p,p.id==='gojo'?'blue':'dismantle');
   if(action.type==='red')combat.request(p,p.id==='gojo'?'red':'cleave');
   if(action.type==='ultimate')combat.request(p,p.id==='gojo'?'purple':'domain');
-  if(action.type==='domain')combat.request(p,'domain');
+  if(action.type==='domain'&&p.id==='gojo')combat.request(p,'domain');
   if(action.type==='dash'&&!playerRecovering&&p.state!=='Hitstun'&&p.state!=='Blockstun'&&!p.move&&p.stunTimer<=0&&p.dashTimer<=0&&p.dashCooldown<=0&&!p.guardHeld){
    audio.dash();
    const forward=enemy.position.clone().sub(p.position);forward.y=0;forward.normalize();

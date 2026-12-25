@@ -45,7 +45,7 @@ const audio=new AudioSystem();
 const loader=new CharacterLoader();
 let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,paused=false,selectedCharacter='gojo',last=performance.now(),simAccumulator=0,hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
-let comboHideTimer=null;
+let comboHideTimer=null;\nconst AI_DIFFICULTY={story:{label:'STORY',think:[.38,.52],aggression:.48,guard:0.38,moveSpeed:2.1},standard:{label:'STANDARD',think:[.22,.38],aggression:.68,guard:.54,moveSpeed:2.5},expert:{label:'EXPERT',think:[.12,.22],aggression:.84,guard:.76,moveSpeed:2.9}};\nlet aiDifficulty='standard';
 async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
  const results=await Promise.allSettled([
@@ -119,7 +119,7 @@ function updatePlayer(dt){
   enemy.root.lookAt(p.position.x,enemy.position.y,p.position.z);
   enemy.aiClock=(enemy.aiClock||0)-dt;
   if(enemy.aiClock<=0){
-   enemy.aiClock=rand(.22,.38);
+   const profile=AI_DIFFICULTY[aiDifficulty];\n   enemy.aiClock=rand(profile.think[0],profile.think[1]);
    const punishWindow=p.state==='Recovery'||p.state==='Blockstun'||p.state==='GetUp';
    const lowPlayer=p.hp<320,lowEnemy=enemy.hp<320;
    const ready=name=>(enemy.cooldowns[name]||0)<=0&&enemy.ce>=CONFIG.moves[name].cost;
@@ -139,7 +139,7 @@ function updatePlayer(dt){
    }
    candidates.sort((a,b)=>b.score-a.score);
    const best=candidates[0];
-   const aggression=enemy.hp<250?.82:.68;
+   const aggression=profile.aggression+(enemy.hp<250?.12:0);
    if(best&&Math.random()<aggression&&best.score>1.35)combat.request(enemy,best.name);
   }
   if(!enemy.move){
@@ -151,10 +151,10 @@ function updatePlayer(dt){
    const reactionWindow=enemy.hp<280?14:10;
    const telegraphed=incoming&&incoming.frame<=incoming.def.startup+incoming.def.active&&impactInFrames<=reactionWindow&&dist<threatRange;
    if(telegraphed&&!enemy.guardHeld){
-    const guardChance=(enemy.id==='gojo' ? 0.68 : 0.54)+(enemy.hp<280?0.12:0);
+    const guardChance=profile.guard+(enemy.id==='gojo' ? 0.08 : 0)+(enemy.hp<280?0.12:0);
     if(Math.random()<guardChance){enemy.guardHeld=true;enemy.aiGuardTimer=Math.max(.16,Math.max(0,impactInFrames)/60+.12);}
    }
-   if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*2.5);loader.play(enemy.asset,'Run',{fade:.2});}
+   if(dist>3.4&&!enemy.guardHeld){const v=p.position.clone().sub(enemy.position).normalize();enemy.position.addScaledVector(v,dt*profile.moveSpeed);loader.play(enemy.asset,'Run',{fade:.2});}
    else if(enemy.guardHeld)loader.play(enemy.asset,'Guard',{fade:.12});
    else loader.play(enemy.asset,'Idle',{fade:.2});
    if(dist<2.1&&!enemy.guardHeld&&Math.random()<dt*.7){const away=enemy.position.clone().sub(p.position).normalize();enemy.position.addScaledVector(away,dt*1.2);}
@@ -270,7 +270,7 @@ function refreshCharacterControls(){
  ultimate.textContent=selectedCharacter==='gojo'?'PURPLE':'DOMAIN';
  domain.style.display=selectedCharacter==='gojo'?'':'none';
 }
-document.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';if(combat)combat.setFighters(gojoFighter,sukunaFighter);refreshCharacterControls();}});
+document.querySelector('#difficulty').addEventListener('change',event=>{if(!started&&AI_DIFFICULTY[event.target.value])aiDifficulty=event.target.value;});\ndocument.querySelector('#select-gojo').addEventListener('click',()=>{if(!started){selectedCharacter='gojo';if(combat)combat.setFighters(gojoFighter,sukunaFighter);refreshCharacterControls();}});
 document.querySelector('#select-sukuna').addEventListener('click',()=>{if(!started){selectedCharacter='sukuna';if(combat)combat.setFighters(sukunaFighter,gojoFighter);refreshCharacterControls();}});
 const audioToggle=document.querySelector('#audio-toggle');
 audioToggle.addEventListener('click',()=>{audio.setEnabled(!audio.enabled);audioToggle.textContent=audio.enabled?'SOUND ON':'SOUND OFF';audioToggle.setAttribute('aria-pressed',String(audio.enabled));});

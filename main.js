@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CinematicRenderPipeline } from './CinematicRenderPipeline.js';
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js';\nimport { AI_DIFFICULTY } from './AIDifficulty.js';
 import { CharacterLoader } from './CharacterLoader.js';
 import { CameraRig } from './CameraRig.js';
 import { VFXSystem } from './VFXSystem.js';
@@ -45,7 +45,7 @@ const audio=new AudioSystem();
 const loader=new CharacterLoader();
 let combat=null,gojo=null,sukuna=null,gojoFighter=null,sukunaFighter=null,started=false,paused=false,selectedCharacter='gojo',last=performance.now(),simAccumulator=0,hitstopVisual=0;
 const status=document.querySelector('#load-status'),errors=document.querySelector('#asset-errors'),startBtn=document.querySelector('#start');
-let comboHideTimer=null;\nconst AI_DIFFICULTY={story:{label:'STORY',think:[.38,.52],aggression:.48,guard:0.38,moveSpeed:2.1},standard:{label:'STANDARD',think:[.22,.38],aggression:.68,guard:.54,moveSpeed:2.5},expert:{label:'EXPERT',think:[.12,.22],aggression:.84,guard:.76,moveSpeed:2.9}};\nlet aiDifficulty='standard';
+let comboHideTimer=null;\n\nlet aiDifficulty='standard';
 async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
  const results=await Promise.allSettled([

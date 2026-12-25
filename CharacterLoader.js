@@ -6,12 +6,12 @@ const CHARACTER_REQUIRED = {
  GOJO:['Skill_Blue','Skill_Red','Skill_Purple','Domain_Activate','Domain_Loop','Victory'],
  SUKUNA:['Skill_Dismantle','Skill_Cleave','Domain_Activate','Domain_Loop','Victory']
 };
-function applyAnimeMaterial(material){
+function applyAnimeMaterial(material,rimColor){
   if(!material || !(material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) || material.userData?.animeToonApplied)return;
   material.userData={...material.userData,animeToonApplied:true};
   material.onBeforeCompile=(shader)=>{
-    shader.uniforms.uAnimeRimColor={value:new THREE.Color(0x79caff)};
-    shader.uniforms.uAnimeRimStrength={value:.2};
+    shader.uniforms.uAnimeRimColor={value:new THREE.Color(rimColor)};
+    shader.uniforms.uAnimeRimStrength={value:.28};
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform vec3 uAnimeRimColor;
 uniform float uAnimeRimStrength;`);
@@ -22,7 +22,7 @@ outgoingLight*=animeBand;
 float animeRim=pow(1.0-max(dot(normalize(normal),normalize(vViewPosition)),0.0),3.0);
 outgoingLight+=uAnimeRimColor*animeRim*uAnimeRimStrength;`);
   };
-  material.customProgramCacheKey=()=> 'anime-clash-toon-v1';
+  material.customProgramCacheKey=()=> 'anime-clash-toon-v2-'+rimColor.toString(16);
   material.needsUpdate=true;
 }
 export class CharacterLoader {
@@ -43,7 +43,7 @@ export class CharacterLoader {
         o.frustumCulled = true;
         if(o.material){
           const materials=Array.isArray(o.material)?o.material:[o.material];
-          for(const material of materials){material.userData={...material.userData,animeClashMaterial:true};applyAnimeMaterial(material);}
+          for(const material of materials){material.userData={...material.userData,animeClashMaterial:true};applyAnimeMaterial(material,label==='GOJO'?0x8adfff:0xff536e);}
         }
       }
     });

@@ -125,7 +125,7 @@ function updatePlayer(dt){
   if(enemy.aiClock<=0){
    enemy.aiClock=rand(profile.think[0],profile.think[1]);
    const punishWindow=p.state==='Recovery'||p.state==='Blockstun'||p.state==='GetUp';
-   const lowPlayer=p.hp<320,lowEnemy=enemy.hp<320;
+   const targetCritical=p.hp<320,selfCritical=enemy.hp<320;
    const ready=name=>(enemy.cooldowns[name]||0)<=0&&enemy.ce>=CONFIG.moves[name].cost;
    const candidates=[];
    const add=(name,score,maxRange,minRange=0)=>{if(ready(name)&&dist<=maxRange&&dist>=minRange)candidates.push({name,score:score+(Math.random()-.5)*.12});};
@@ -138,8 +138,13 @@ function updatePlayer(dt){
     add('dismantle',1.35+(dist>4?.45:0)+(punishWindow?.35:0),9,2.4);
     add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);
    }
-   if(ready('domain')&&dist<13&&enemy.ce>=78&&((lowPlayer&&p.hp<500)||lowEnemy||punishWindow)){
-    candidates.push({name:'domain',score:1.05+(lowPlayer?.55:0)+(punishWindow?.35:0)+(Math.random()-.5)*.08});
+   // Domains are costly finishers: use them for a vulnerable target, a punish,
+   // or as a deliberate comeback option. The comeback case must score high
+   // enough to survive the same move-selection threshold as other techniques.
+   const domainReserve=enemy.id==='gojo'?7:0;
+   if(ready('domain')&&dist<13&&enemy.ce>=CONFIG.moves.domain.cost+domainReserve&&(targetCritical||selfCritical||punishWindow)){
+    const domainScore=1.05+(targetCritical?.55:0)+(selfCritical?.45:0)+(punishWindow?.35:0);
+    candidates.push({name:'domain',score:domainScore+(Math.random()-.5)*.08});
    }
    candidates.sort((a,b)=>b.score-a.score);
    const best=candidates[0];

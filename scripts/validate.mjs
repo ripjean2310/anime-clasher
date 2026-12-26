@@ -71,6 +71,19 @@ if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaSc
 process.exitCode = failed ? 1 : 0;
 
 
+const aiDomainChecks = [
+  [mainSource.includes('const targetCritical=p.hp<320,selfCritical=enemy.hp<320;') && !mainSource.includes('lowPlayer&&p.hp<500'), 'AI domain selection must use explicit target/self critical states without redundant HP checks.'],
+  [mainSource.includes("const domainReserve=enemy.id==='gojo'?7:0;") && mainSource.includes('enemy.ce>=CONFIG.moves.domain.cost+domainReserve'), 'Gojo domain selection must preserve the 7 CE Infinity reserve; all domains must meet configured cost.'],
+  [mainSource.includes('(selfCritical?.45:0)') && mainSource.includes('domainScore=1.05'), 'A low-health AI must score its comeback domain above the shared special-move selection threshold.'],
+  [mainSource.includes('(targetCritical?.55:0)') && mainSource.includes('(punishWindow?.35:0)'), 'AI domain finishers must still prioritize critical targets and punish windows.']
+];
+for (const [ok, message] of aiDomainChecks) {
+  if (!ok) {
+    failed = true;
+    process.stderr.write(`AI domain invariant failed: ${message}\\n`);
+  }
+}
+
 const inputController = readFileSync('InputController.js', 'utf8');
 const pcHtml = html;
 const pcChecks = [

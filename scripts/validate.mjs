@@ -50,7 +50,8 @@ const invariants = [
   [mainSource.includes('add(\'purple\'')&&mainSource.includes('add(\'cleave\'')&&mainSource.includes('ready(\'domain\')'), 'Opponent move selection must cover both character kits and domain resource checks.'],
   [vfx.includes('Number.isFinite(effect.duration)'), 'VFX pressure must preserve persistent projectile effects.'],
   [vfx.includes('setPersistent(group)'), 'Projectile effects must support explicit persistence.'],
-  [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.']
+  [vfx.includes('remove(group)'), 'Projectile effects must support explicit cleanup.'],
+  [mainSource.includes('const playerPressureWindow=p.hp<500,lowEnemy=enemy.hp<320;')&&mainSource.includes('(playerPressureWindow||lowEnemy||punishWindow)')&&mainSource.includes('(lowEnemy?.2:0)'), 'Domain decisions must use a non-redundant player-pressure threshold and account for low AI health.']
 ];
 for (const [ok, message] of invariants) {
   if (!ok) {

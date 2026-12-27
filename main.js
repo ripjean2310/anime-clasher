@@ -116,7 +116,7 @@ function updatePlayer(dt){
   if(enemy.aiClock<=0){
    enemy.aiClock=rand(.22,.38);
    const punishWindow=p.state==='Recovery'||p.state==='Blockstun'||p.state==='GetUp';
-   const lowPlayer=p.hp<320,lowEnemy=enemy.hp<320;
+   const playerPressureWindow=p.hp<500,lowEnemy=enemy.hp<320;
    const ready=name=>(enemy.cooldowns[name]||0)<=0&&enemy.ce>=CONFIG.moves[name].cost;
    const candidates=[];
    const add=(name,score,maxRange,minRange=0)=>{if(ready(name)&&dist<=maxRange&&dist>=minRange)candidates.push({name,score:score+(Math.random()-.5)*.12});};
@@ -129,8 +129,9 @@ function updatePlayer(dt){
     add('dismantle',1.35+(dist>4?.45:0)+(punishWindow?.35:0),9,2.4);
     add('cleave',1.65+(dist<3.5?.55:0)+(punishWindow?.55:0),3.2);
    }
-   if(ready('domain')&&dist<13&&enemy.ce>=78&&((lowPlayer&&p.hp<500)||lowEnemy||punishWindow)){
-    candidates.push({name:'domain',score:1.05+(lowPlayer?.55:0)+(punishWindow?.35:0)+(Math.random()-.5)*.08});
+   // Domain has a long startup, so reserve it for meaningful pressure or a punish.
+   if(ready('domain')&&dist<13&&enemy.ce>=78&&(playerPressureWindow||lowEnemy||punishWindow)){
+    candidates.push({name:'domain',score:1.05+(playerPressureWindow?.55:0)+(lowEnemy?.2:0)+(punishWindow?.35:0)+(Math.random()-.5)*.08});
    }
    candidates.sort((a,b)=>b.score-a.score);
    const best=candidates[0];

@@ -1,0 +1,46 @@
+import * as THREE from 'three';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+
+const canvas=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.xr.enabled=true;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8dbbd0);scene.fog=new THREE.Fog(0x8dbbd0,35,110);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,150);camera.position.set(0,2,9);
+scene.add(new THREE.HemisphereLight(0xc9e8ff,0x263322,2));
+const sun=new THREE.DirectionalLight(0xffe5c0,2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(48,64),mat(0x426b45));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const beach=new THREE.Mesh(new THREE.RingGeometry(37,48,64),mat(0xc7b37c));beach.rotation.x=-Math.PI/2;beach.position.y=-.1;scene.add(beach);
+const water=new THREE.Mesh(new THREE.CircleGeometry(100,64),new THREE.MeshStandardMaterial({color:0x267b9d,roughness:.28,metalness:.15}));water.rotation.x=-Math.PI/2;water.position.y=-.5;scene.add(water);
+const island=new THREE.Mesh(new THREE.ConeGeometry(24,10,8),mat(0x536b45));island.position.y=-4;island.scale.set(1,.8,1);scene.add(island);
+function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.28*s,2*s,7),mat(0x60432b));trunk.position.y=s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.25-i*.18)*s,2.2*s,7),mat(i%2?0x285c3a:0x34734a));crown.position.y=(2+i*.7)*s;crown.castShadow=true;g.add(crown)}g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<38;i++){const a=i/38*Math.PI*2,r=18+(i%5)*2.1;tree(Math.cos(a)*r,Math.sin(a)*r,.7+(i%4)*.12)}
+// Training ruins
+for(let i=0;i<8;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(1.3,3+(i%3),1.2),mat(0x777b79));p.position.set(Math.cos(i*Math.PI/4)*8,1.5,Math.sin(i*Math.PI/4)*8);p.rotation.y=i*.4;p.castShadow=true;scene.add(p)}
+const platform=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.6,.5,32),mat(0x303b50));platform.position.y=.1;platform.receiveShadow=true;scene.add(platform);
+const crystalMat=new THREE.MeshStandardMaterial({color:0x55cfff,emissive:0x168dff,emissiveIntensity:1.4,roughness:.2});
+const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8),crystalMat);crystal.position.set(0,2,0);crystal.castShadow=true;scene.add(crystal);
+let activeSpell='blue',bookTab='powers',bookOpen=false,voiceOn=false;
+const spellColors={blue:0x168cff,red:0xff2e4d,purple:0xb24aff,infinity:0x66eaff};
+let effect=null;
+function castSpell(name){activeSpell=name;document.querySelector('#spell-name').textContent=({blue:'LAPSE BLUE',red:'REVERSAL RED',purple:'HOLLOW PURPLE',infinity:'INFINITY'})[name]||name.toUpperCase();const color=spellColors[name]||0x66ddff;crystalMat.color.setHex(color);crystalMat.emissive.setHex(color);crystal.scale.setScalar(name==='purple'?1.8:1);if(effect)scene.remove(effect);effect=new THREE.Group();scene.add(effect);for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.12+Math.random()*.16,1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));const a=Math.random()*Math.PI*2,r=.8+Math.random()*2;m.position.set(Math.cos(a)*r,1+Math.random()*2,Math.sin(a)*r);effect.add(m)}setTimeout(()=>{if(effect){scene.remove(effect);effect=null}},1800)}
+document.querySelectorAll('[data-spell]').forEach(b=>b.addEventListener('click',()=>castSpell(b.dataset.spell)));
+const book=document.querySelector('#book');
+function renderBook(){const items=bookTab==='powers'?[['Lapse Blue','blue'],['Reversal Red','red'],['Hollow Purple','purple'],['Infinity','infinity'],['Unlimited Void','void'],['Shadow Army','shadows']]:[['Katana','katana'],['Dagas gemelas','daggers'],['Inverted Spear','spear'],['Playful Cloud','staff'],['Split Soul Katana','soulblade'],['Yuta: Katana','yutakatana']];document.querySelector('#book-content').innerHTML='';for(const [label,id] of items){const b=document.createElement('button');b.textContent=label;b.addEventListener('click',()=>{if(spellColors[id])castSpell(id);else document.querySelector('#spell-name').textContent=label.toUpperCase()+' · SELECCIONADO'});document.querySelector('#book-content').append(b)}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{bookTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('chosen',x===b));renderBook()}));renderBook();
+function toggleBook(v){bookOpen=v;book.classList.toggle('hidden',!v)}document.querySelector('#book-toggle').addEventListener('click',()=>toggleBook(!bookOpen));document.querySelector('#book-close').addEventListener('click',()=>toggleBook(false));
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null;
+function setVoiceStatus(t){document.querySelector('#voice-status').textContent='VOZ: '+t}
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='es-ES';recognition.continuous=true;recognition.interimResults=false;recognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.toLowerCase();if(t.includes('hollow purple')||t.includes('púrpura'))castSpell('purple');else if(t.includes('blue')||t.includes('azul'))castSpell('blue');else if(t.includes('red')||t.includes('rojo'))castSpell('red');else if(t.includes('infinity')||t.includes('infinito'))castSpell('infinity');else if(t.includes('libro'))toggleBook(true)};recognition.onerror=()=>setVoiceStatus('ERROR / NO DISPONIBLE');recognition.onend=()=>{if(voiceOn){try{recognition.start()}catch(e){}}};}
+document.querySelector('#voice-toggle').addEventListener('click',()=>{if(!recognition){setVoiceStatus('NO COMPATIBLE EN ESTE NAVEGADOR');return}voiceOn=!voiceOn;if(voiceOn){try{recognition.start();setVoiceStatus('ESCUCHANDO')}catch(e){setVoiceStatus('PERMISO PENDIENTE')}}else{recognition.stop();setVoiceStatus('INACTIVA')}document.querySelector('#voice-toggle').textContent=voiceOn?'DETENER MICRÓFONO':'ACTIVAR MICRÓFONO'});
+document.querySelector('#enter-vr').addEventListener('click',async()=>{try{if(!navigator.xr){alert('WebXR no está disponible. Abre esto en Meta Quest Browser por HTTPS.');return}const ok=await navigator.xr.isSessionSupported('immersive-vr');if(!ok){alert('Este navegador no ofrece immersive-vr en este momento.');return}const button=VRButton.createButton(renderer,{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});button.style.display='none';document.body.append(button);button.click();document.body.classList.add('in-vr');document.querySelector('#mode').textContent='MODO: VR'}catch(e){alert('No se pudo iniciar VR: '+e.message)}});
+document.querySelector('#start-desktop').addEventListener('click',()=>document.querySelector('#intro').style.display='none');
+const controller1=renderer.xr.getController(0),controller2=renderer.xr.getController(1);scene.add(controller1,controller2);
+function ray(c){const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-3)]);const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x9deaff}));c.add(line)}ray(controller1);ray(controller2);
+let last=0;renderer.setAnimationLoop((t)=>{const dt=Math.min((t-last)/1000,.05);last=t;crystal.rotation.y+=dt*.8;crystal.position.y=2+Math.sin(t*.0015)*.18;if(effect){effect.rotation.y+=dt*1.6;effect.children.forEach((m,i)=>{m.position.y+=Math.sin(t*.002+i)*dt*.25})}renderer.render(scene,camera)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

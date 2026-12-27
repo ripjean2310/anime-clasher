@@ -10,7 +10,7 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8dbbd0);scene.fog=new THREE.Fog(0x8dbbd0,35,110);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,150);camera.position.set(0,2,9);
+const rig=new THREE.Group();scene.add(rig);const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,150);camera.position.set(0,1.65,0);rig.add(camera);rig.position.set(0,0,9);
 scene.add(new THREE.HemisphereLight(0xc9e8ff,0x263322,2));
 const sun=new THREE.DirectionalLight(0xffe5c0,2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -40,7 +40,36 @@ if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='es-E
 document.querySelector('#voice-toggle').addEventListener('click',()=>{if(!recognition){setVoiceStatus('NO COMPATIBLE EN ESTE NAVEGADOR');return}voiceOn=!voiceOn;if(voiceOn){try{recognition.start();setVoiceStatus('ESCUCHANDO')}catch(e){setVoiceStatus('PERMISO PENDIENTE')}}else{recognition.stop();setVoiceStatus('INACTIVA')}document.querySelector('#voice-toggle').textContent=voiceOn?'DETENER MICRÓFONO':'ACTIVAR MICRÓFONO'});
 document.querySelector('#enter-vr').addEventListener('click',async()=>{try{if(!navigator.xr){alert('WebXR no está disponible. Abre esto en Meta Quest Browser por HTTPS.');return}const ok=await navigator.xr.isSessionSupported('immersive-vr');if(!ok){alert('Este navegador no ofrece immersive-vr en este momento.');return}const button=VRButton.createButton(renderer,{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});button.style.display='none';document.body.append(button);button.click();document.body.classList.add('in-vr');document.querySelector('#mode').textContent='MODO: VR'}catch(e){alert('No se pudo iniciar VR: '+e.message)}});
 document.querySelector('#start-desktop').addEventListener('click',()=>document.querySelector('#intro').style.display='none');
-const controller1=renderer.xr.getController(0),controller2=renderer.xr.getController(1);scene.add(controller1,controller2);
+const controller1=renderer.xr.getController(0),controller2=renderer.xr.getController(1);rig.add(controller1,controller2);
 function ray(c){const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-3)]);const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x9deaff}));c.add(line)}ray(controller1);ray(controller2);
-let last=0;renderer.setAnimationLoop((t)=>{const dt=Math.min((t-last)/1000,.05);last=t;crystal.rotation.y+=dt*.8;crystal.position.y=2+Math.sin(t*.0015)*.18;if(effect){effect.rotation.y+=dt*1.6;effect.children.forEach((m,i)=>{m.position.y+=Math.sin(t*.002+i)*dt*.25})}renderer.render(scene,camera)});
+// Locomoción: joystick izquierdo para caminar, derecho para girar; WASD en vista 3D.
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+let turnReady=true;
+function moveRig(dt){
+  const session=renderer.xr.getSession();
+  let forward=0,strafe=0,turn=0;
+  if(session){
+    for(const source of session.inputSources){
+      if(!source.gamepad)continue;
+      const a=source.gamepad.axes;const x=a.length>=4?a[2]:a[0];const y=a.length>=4?a[3]:a[1];
+      if(source.handedness==='left'){strafe=x||0;forward=y||0}
+      if(source.handedness==='right')turn=x||0;
+    }
+  }else{
+    forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0);
+    strafe=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0);
+    turn=(keys.q?-1:0)+(keys.e?1:0);
+  }
+  const direction=new THREE.Vector3();camera.getWorldDirection(direction);direction.y=0;direction.normalize();
+  const right=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize().negate();
+  const speed=session?4.0:6.0;
+  rig.position.addScaledVector(direction,-forward*speed*dt);
+  rig.position.addScaledVector(right,strafe*speed*dt);
+  const radius=Math.hypot(rig.position.x,rig.position.z);
+  if(radius>43){rig.position.x*=43/radius;rig.position.z*=43/radius}
+  if(Math.abs(turn)>.72&&turnReady){rig.rotation.y-=Math.sign(turn)*Math.PI/6;turnReady=false;setTimeout(()=>turnReady=true,260)}
+}
+controller1.addEventListener('selectstart',()=>castSpell(activeSpell));
+controller2.addEventListener('selectstart',()=>castSpell(activeSpell));
+let last=0;renderer.setAnimationLoop((t)=>{const dt=Math.min((t-last)/1000,.05);last=t;moveRig(dt);crystal.rotation.y+=dt*.8;crystal.position.y=2+Math.sin(t*.0015)*.18;if(effect){effect.rotation.y+=dt*1.6;effect.children.forEach((m,i)=>{m.position.y+=Math.sin(t*.002+i)*dt*.25})}renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

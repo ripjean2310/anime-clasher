@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070914">
+<title>ISLA VR — WebXR Prototype</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud">
+  <header><b>ISLA <span>VR</span></b><small>PROTOTIPO WEBXR 0.1</small></header>
+  <section id="intro">
+    <h1>ISLA VR</h1><p>Una isla. Un arsenal. Poderes sin límites.</p>
+    <button id="enter-vr">ENTRAR EN VR</button>
+    <button id="start-desktop" class="secondary">VISTA 3D</button>
+    <p class="hint">En Quest: pulsa “Entrar en VR” y acepta el permiso de movimiento si aparece.</p>
+  </section>
+  <section id="status"><span id="mode">MODO: 3D</span><span id="voice-status">VOZ: INACTIVA</span></section>
+  <section id="spell-panel">
+    <b>HABILIDAD ACTIVA</b><strong id="spell-name">LAPSE BLUE</strong>
+    <button data-spell="blue">BLUE</button><button data-spell="red">RED</button><button data-spell="purple">HOLLOW PURPLE</button><button data-spell="infinity">INFINITY</button>
+  </section>
+  <button id="book-toggle">📖 LIBRO</button>
+  <section id="book" class="hidden">
+    <button id="book-close">CERRAR ✕</button><h2>ARSENAL</h2>
+    <nav><button data-tab="powers" class="chosen">PODERES</button><button data-tab="weapons">ARMAS</button></nav>
+    <div id="book-content"></div>
+  </section>
+  <section id="voice-help">
+    <b>COMANDOS DE VOZ (PRUEBA)</b>
+    <span>“Blue” · “Red” · “Hollow Purple” · “Infinity” · “Abre el libro”</span>
+    <button id="voice-toggle">ACTIVAR MICRÓFONO</button>
+  </section>
+</div>
+<script type="module" src="./app.js"></script>
+</body></html>

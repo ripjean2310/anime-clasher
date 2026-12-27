@@ -61,7 +61,7 @@ function moveRig(dt){
     turn=(keys.q?-1:0)+(keys.e?1:0);
   }
   const direction=new THREE.Vector3();camera.getWorldDirection(direction);direction.y=0;direction.normalize();
-  const right=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize().negate();
+  const right=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize();
   const speed=session?4.0:6.0;
   rig.position.addScaledVector(direction,-forward*speed*dt);
   rig.position.addScaledVector(right,strafe*speed*dt);

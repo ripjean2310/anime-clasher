@@ -51,9 +51,13 @@ function moveRig(dt){
   if(session){
     for(const source of session.inputSources){
       if(!source.gamepad)continue;
-      const a=source.gamepad.axes;const x=a.length>=4?a[2]:a[0];const y=a.length>=4?a[3]:a[1];
-      if(source.handedness==='left'){strafe=x||0;forward=y||0}
-      if(source.handedness==='right')turn=x||0;
+      // En Quest Touch, los dos primeros ejes corresponden al joystick.
+      // Los ejes 2 y 3 pueden ser el touchpad y quedarse siempre en cero.
+      const a=source.gamepad.axes;
+      const x=Math.abs(a[0]||0)<0.12?0:(a[0]||0);
+      const y=Math.abs(a[1]||0)<0.12?0:(a[1]||0);
+      if(source.handedness==='left'){strafe=x;forward=y}
+      if(source.handedness==='right')turn=x;
     }
   }else{
     forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0);

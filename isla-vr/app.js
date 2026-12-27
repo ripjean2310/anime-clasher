@@ -53,6 +53,7 @@ function launchProjectile(controller){
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,16,12),new THREE.MeshBasicMaterial({color}));
   mesh.position.copy(origin).addScaledVector(direction,.3);scene.add(mesh);
   const glow=new THREE.PointLight(color,2,3);mesh.add(glow);
+  const trail=new THREE.Mesh(new THREE.SphereGeometry(radius*1.7,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.22}));mesh.add(trail);
   projectiles.push({mesh,direction,speed:activeSpell==='purple'?25:18,life:3,color,spell:activeSpell});
   const source=renderer.xr.getSession()?.inputSources.find(s=>s.handedness=== (controller===controller1?'left':'right'));
   const actuator=source?.gamepad?.hapticActuators?.[0];
@@ -135,7 +136,7 @@ function moveRig(dt){
     strafe=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0);
     turn=(keys.q?-1:0)+(keys.e?1:0);
   }
-  const direction=new THREE.Vector3();camera.getWorldDirection(direction);direction.y=0;direction.normalize();
+  const direction=new THREE.Vector3();const viewCamera=renderer.xr.isPresenting?renderer.xr.getCamera(camera):camera;viewCamera.getWorldDirection(direction);direction.y=0;direction.normalize();
   const right=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize();
   const speed=session?4.0:6.0;
   rig.position.addScaledVector(direction,-forward*speed*dt);

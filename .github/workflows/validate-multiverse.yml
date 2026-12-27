@@ -1,0 +1,32 @@
+name: Validate Anime Multiverse Legends
+on:
+  push:
+    branches: [gameplay/anime-multiverse-legends]
+    paths:
+      - 'anime-multiverse-legends/**'
+      - 'package.json'
+      - '.github/workflows/validate-multiverse.yml'
+  pull_request:
+    paths:
+      - 'anime-multiverse-legends/**'
+      - 'package.json'
+      - '.github/workflows/validate-multiverse.yml'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install runtime test dependency
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check JavaScript module syntax
+        run: |
+          node --check anime-multiverse-legends/main.js
+          node --check anime-multiverse-legends/CharacterRoster.js
+          node --check anime-multiverse-legends/CombatEngine.js
+          node --check anime-multiverse-legends/SummonEngine.js
+          node --check anime-multiverse-legends/server/SummonService.mjs
+      - name: Validate game systems
+        run: npm run validate:multiverse

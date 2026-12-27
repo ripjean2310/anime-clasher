@@ -1,9 +1,11 @@
+import { CHARACTER_ROSTER } from './CharacterRoster.js';
+
 export const CONFIG = {
   arena: { bounds: 18, floorY: 0, cameraDistance: 13, cameraHeight: 6.2 },
   combat: { fixedStep: 1/60, hitstopLight: .065, hitstopHeavy: .14, bufferFrames: 7 },
   assets: {
-    gojo: './assets/characters/gojo/gojo.glb',
-    sukuna: './assets/characters/sukuna/sukuna.glb',
+    gojo: CHARACTER_ROSTER.gojo.asset,
+    sukuna: CHARACTER_ROSTER.sukuna.asset,
     stage: './assets/stages/shinjuku_arena.glb'
   },
   clips: ['Idle','Walk','Run','Dash','Guard','HitLight','HitHeavy','Knockdown','GetUp',

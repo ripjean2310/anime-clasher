@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
+import { CHARACTER_ROSTER } from './CharacterRoster.js';
 import { CharacterLoader } from './CharacterLoader.js';
 import { CameraRig } from './CameraRig.js';
 import { VFXSystem } from './VFXSystem.js';
@@ -45,8 +46,8 @@ let comboHideTimer=null;
 async function loadAssets(){
  status.textContent='Cargando modelos 3D de personaje y escenario…';
  const results=await Promise.allSettled([
-  loader.load(CONFIG.assets.gojo,'GOJO'),
-  loader.load(CONFIG.assets.sukuna,'SUKUNA'),
+  loader.load(CHARACTER_ROSTER.gojo.asset,'GOJO',{requiredClips:CHARACTER_ROSTER.gojo.requiredClips}),
+  loader.load(CHARACTER_ROSTER.sukuna.asset,'SUKUNA',{requiredClips:CHARACTER_ROSTER.sukuna.requiredClips}),
   loader.load(CONFIG.assets.stage,'SHINJUKU ARENA',{requireRig:false,requiredClips:[]})
  ]);
  const failures=[];

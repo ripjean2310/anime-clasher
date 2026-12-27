@@ -73,6 +73,7 @@ export class AudioSystem {
   else if(move==='domain'){this.tone(62,42,1.6,'sawtooth',.2);this.tone(180,520,1.25,'sine',.1,.16);this.noise(.9,.1,650);}
   else if(move==='dismantle'){this.noise(.22,.16,5200);this.tone(1100,260,.2,'sawtooth',.055);}
   else if(move==='cleave'){this.noise(.32,.2,2600);this.tone(260,65,.28,'sawtooth',.12);}
+  else if(move==='fuga'){this.tone(48,420,.72,'sawtooth',.2);this.tone(180,62,.9,'sine',.14,.06);this.noise(.7,.2,1800);}
   else if(move==='light'){this.tone(210,90,.13,'triangle',.09);this.noise(.09,.08,1700);}
  }
  hit(heavy=false,blocked=false){
@@ -81,6 +82,7 @@ export class AudioSystem {
  }
  dash(){this.noise(.18,.07,3200);this.tone(320,110,.16,'sine',.06);}
  infinity(){this.tone(980,1480,.22,'sine',.065);this.tone(640,1120,.34,'triangle',.045,.035);this.noise(.18,.035,6800);}
+ parry(){this.tone(920,1800,.16,'sine',.12);this.tone(620,1240,.22,'triangle',.075,.025);this.noise(.12,.06,6800);}
  guard(){this.tone(170,220,.08,'triangle',.035);}
  guardBreak(){this.tone(88,28,.42,'sawtooth',.22);this.noise(.38,.24,720);this.tone(520,95,.3,'square',.08,.03);}
 }

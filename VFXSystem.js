@@ -43,7 +43,7 @@ function additive(color,opacity=1){return new THREE.MeshBasicMaterial({color,tra
 
 export class VFXSystem{
  constructor(scene){
-  this.scene=scene;this.effects=[];this.maxEffects=20;
+  this.scene=scene;this.effects=[];this.maxEffects=20;this.particlePool=[];this.maxPooledParticles=18;
   this.blue=shaderMaterial(blueFragment);this.red=shaderMaterial(redFragment);this.purple=shaderMaterial(purpleFragment);
   this.sharedSphere=new THREE.SphereGeometry(1,24,16);
  }
@@ -58,14 +58,26 @@ export class VFXSystem{
    positions[i*3]=d.x*radius;positions[i*3+1]=d.y*radius;positions[i*3+2]=d.z*radius;
    velocities.push(d.multiplyScalar(speed*(.45+Math.random())));
   }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
-  const mat=new THREE.PointsMaterial({color,size:.075,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
-  const points=new THREE.Points(geo,mat);group.add(points);return {points,velocities,initial:positions.slice()};
+  const poolKey=count+':'+color;
+  const pooledIndex=this.particlePool.findIndex(item=>item.key===poolKey);
+  let points;
+  if(pooledIndex>=0){
+   points=this.particlePool.splice(pooledIndex,1)[0].points;
+   points.geometry.attributes.position.array.set(positions);
+   points.geometry.attributes.position.needsUpdate=true;
+   points.material.opacity=.95;points.visible=true;
+  }else{
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+   const mat=new THREE.PointsMaterial({color,size:.075,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+   points=new THREE.Points(geo,mat);
+  }
+  points.userData.poolKey=poolKey;group.add(points);
+  return {points,velocities,initial:positions.slice()};
  }
  spawn(type,position,direction=V(0,0,1)){
   const group=new THREE.Group();group.position.copy(position);
   const dir=direction.clone().normalize();
-  if(['blue','red','purple','dismantle','cleave'].includes(type))group.quaternion.setFromUnitVectors(V(0,0,1),dir);
+  if(['blue','red','purple','dismantle','cleave','fuga'].includes(type))group.quaternion.setFromUnitVectors(V(0,0,1),dir);
   let duration=1,particles=null,primary=null;
   if(type==='blue'||type==='red'||type==='purple'){
    const isBlue=type==='blue',isRed=type==='red';
@@ -82,6 +94,21 @@ export class VFXSystem{
    corona.scale.setScalar(isBlue?1.45:isRed?1.8:2.1);
    particles=this.addParticles(group,tint,isBlue?54:isRed?72:100,isBlue?1.5:2.3,isBlue?1.8:isRed?4.8:6.2);
    group.scale.setScalar(type==='blue'?.72:1);
+  }else if(type==='fuga'){
+   const tint=0xff6a25;
+   primary=this.addMesh(group,this.sharedSphere,new THREE.MeshBasicMaterial({color:0xff9a37,transparent:true,opacity:.94,blending:THREE.AdditiveBlending,depthWrite:false}),V());
+   primary.scale.setScalar(1.15);
+   const core=this.addMesh(group,this.sharedSphere,new THREE.MeshBasicMaterial({color:0xffe7a0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}),V(0,0,.08));core.scale.setScalar(.62);
+   for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const flame=this.addMesh(group,new THREE.ConeGeometry(.18,.9,7),additive(i%2?0xff3b1f:0xffb12e,.9),V(Math.cos(a)*.68,Math.sin(a)*.68,.04),V(0,0,0));
+    flame.rotation.z=-a+Math.PI/2;flame.userData.spin=(i%2?1:-1)*2.4;
+   }
+   for(let i=0;i<3;i++){
+    const ring=this.addMesh(group,new THREE.TorusGeometry(.95+i*.22,.035,8,56),additive(i===1?0xffd77a:0xff5a27,.78-i*.12),V(0,0,-.08-i*.04));
+    ring.userData.spin=(i%2?1:-1)*(1.5+i*.45);
+   }
+   particles=this.addParticles(group,tint,96,1.65,4.8);duration=1.7;
   }else if(type==='dismantle'||type==='cleave'){
    const cleave=type==='cleave',tint=cleave?0xff3154:0xffd2df;
    const length=cleave?5.8:8.2;
@@ -197,6 +224,7 @@ export class VFXSystem{
     attr.needsUpdate=true;e.particles.points.material.opacity=Math.max(0,1-k);
    }
    if(e.type==='blue')e.group.scale.setScalar(.72+Math.sin(e.t*10)*.07);
+   if(e.type==='fuga'){e.group.scale.setScalar(1+Math.sin(e.t*15)*.045);if(e.primary?.material)e.primary.material.opacity=Math.max(0,.94-k*.65);}
    if(e.type==='impact')e.group.scale.setScalar(.7+k*2.1);
    if(e.type==='guardBreak'){e.group.scale.setScalar(.8+k*2.4);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
    if(e.type==='voidPulse'){e.group.scale.setScalar(.7+k*1.9);if(e.primary?.material)e.primary.material.opacity=Math.max(0,1-k);}
@@ -206,7 +234,8 @@ export class VFXSystem{
   }
  }
  disposeEffect(e){
-  this.scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh||o.isPoints){if(o.geometry!==this.sharedSphere)o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material!==this.blue&&o.material!==this.red&&o.material!==this.purple)o.material?.dispose();}});
+  this.scene.remove(e.group);const pooled=[];e.group.traverse(o=>{if(o.isPoints)pooled.push(o);else if(o.isMesh){if(o.geometry!==this.sharedSphere)o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material!==this.blue&&o.material!==this.red&&o.material!==this.purple)o.material?.dispose();}});
+  for(const points of pooled){points.parent?.remove(points);points.visible=false;if(this.particlePool.length<this.maxPooledParticles)this.particlePool.push({key:points.userData.poolKey,points});else{points.geometry.dispose();points.material.dispose();}}
  }
  setPersistent(group){const effect=this.effects.find(item=>item.group===group);if(effect)effect.duration=Infinity;return !!effect;}
  remove(group){const index=this.effects.findIndex(item=>item.group===group);if(index<0)return false;this.disposeEffect(this.effects[index]);this.effects.splice(index,1);return true;}

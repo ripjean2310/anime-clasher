@@ -1,9 +1,11 @@
 name: Validate ANIME CLASH
 on:
+  # Validate every development branch, including stacked PC/gameplay branches.
   push:
-    branches: [main, master]
+    branches: ['**']
+  # PRs may target main or an integration branch such as pc/desktop-first-playable.
   pull_request:
-    branches: [main, master]
+    branches: ['**']
   workflow_dispatch:
 jobs:
   validate:

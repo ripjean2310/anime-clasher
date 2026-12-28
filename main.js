@@ -142,7 +142,7 @@ function updatePlayer(dt){
    // or as a deliberate comeback option. The comeback case must score high
    // enough to survive the same move-selection threshold as other techniques.
    const domainReserve=enemy.id==='gojo'?7:0;
-   if(ready('domain')&&dist<13&&enemy.ce>=CONFIG.moves.domain.cost+domainReserve&&(targetCritical||selfCritical||punishWindow)){
+   if(ready('domain')&&dist<=CONFIG.moves.domain.range&&enemy.ce>=CONFIG.moves.domain.cost+domainReserve&&(targetCritical||selfCritical||punishWindow)){
     const domainScore=1.05+(targetCritical?.55:0)+(selfCritical?.45:0)+(punishWindow?.35:0);
     candidates.push({name:'domain',score:domainScore+(Math.random()-.5)*.08});
    }

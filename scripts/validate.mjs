@@ -75,7 +75,8 @@ const aiDomainChecks = [
   [mainSource.includes('const targetCritical=p.hp<320,selfCritical=enemy.hp<320;') && !mainSource.includes('lowPlayer&&p.hp<500'), 'AI domain selection must use explicit target/self critical states without redundant HP checks.'],
   [mainSource.includes("const domainReserve=enemy.id==='gojo'?7:0;") && mainSource.includes('enemy.ce>=CONFIG.moves.domain.cost+domainReserve'), 'Gojo domain selection must preserve the 7 CE Infinity reserve; all domains must meet configured cost.'],
   [mainSource.includes('(selfCritical?.45:0)') && mainSource.includes('domainScore=1.05'), 'A low-health AI must score its comeback domain above the shared special-move selection threshold.'],
-  [mainSource.includes('(targetCritical?.55:0)') && mainSource.includes('(punishWindow?.35:0)'), 'AI domain finishers must still prioritize critical targets and punish windows.']
+  [mainSource.includes('(targetCritical?.55:0)') && mainSource.includes('(punishWindow?.35:0)'), 'AI domain finishers must still prioritize critical targets and punish windows.'],
+  [mainSource.includes("dist<=CONFIG.moves.domain.range") && !mainSource.includes("dist<13&&enemy.ce>=CONFIG.moves.domain.cost"), 'AI domain spacing must use the configured move range rather than a smaller hardcoded cutoff.']
 ];
 for (const [ok, message] of aiDomainChecks) {
   if (!ok) {

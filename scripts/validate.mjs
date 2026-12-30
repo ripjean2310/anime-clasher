@@ -67,10 +67,6 @@ for (const [ok, message] of invariants) {
     process.stderr.write(`Combat/VFX invariant failed: ${message}\n`);
   }
 }
-if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants.\n`);
-process.exitCode = failed ? 1 : 0;
-
-
 const inputController = readFileSync('InputController.js', 'utf8');
 const pcHtml = html;
 const pcChecks = [
@@ -88,7 +84,12 @@ const pcChecks = [
 for (const [ok, message] of pcChecks) {
   if (!ok) {
     failed = true;
-    process.stderr.write(`PC input invariant failed: ${message}\\n`);
+    process.stderr.write(`PC input invariant failed: ${message}\n`);
   }
 }
-if (!failed) process.stdout.write(`PC validation passed: ${pcChecks.length} desktop input/UI invariants.\\n`);
+if (!failed) process.stdout.write(`PC validation passed: ${pcChecks.length} desktop input/UI invariants.\n`);
+
+if (!failed) {
+  process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions, ${invariants.length} combat/VFX invariants and ${pcChecks.length} desktop input/UI invariants.\n`);
+}
+process.exitCode = failed ? 1 : 0;

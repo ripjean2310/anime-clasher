@@ -58,5 +58,22 @@ for (const [ok, message] of invariants) {
     process.stderr.write(`Combat/VFX invariant failed: ${message}\n`);
   }
 }
-if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants.\n`);
+const loader = readFileSync('CharacterLoader.js', 'utf8');
+const loaderInvariants = [
+  [loader.includes("requireRig=true"), 'Character loading must remain strict by default.'],
+  [loader.includes('if(requireRig&&skinnedMeshes===0)throw new Error'), 'Playable characters must contain a skinned mesh and skeleton.'],
+  [loader.includes('if(requireRig&&gltf.animations.length===0)throw new Error'), 'Playable characters must contain animation clips.'],
+  [loader.includes('const missing = required.filter(n=>!clips.has(n))') && loader.includes('if(requireRig&&missing.length)throw new Error'), 'Missing required animation clips must reject a playable character.'],
+  [loader.includes("GOJO:['Skill_Blue','Skill_Red','Skill_Purple','Domain_Activate','Domain_Loop','Victory']"), 'Gojo-specific animation contract must remain enforced.'],
+  [loader.includes("SUKUNA:['Skill_Dismantle','Skill_Cleave','Domain_Activate','Domain_Loop','Victory']"), 'Sukuna-specific animation contract must remain enforced.'],
+  [loader.includes("const BASE_REQUIRED = ['Idle','Walk','Run','Dash','Guard','HitLight','HitHeavy','Knockdown','GetUp','AttackLight_01','AttackLight_02','AttackLight_03']"), 'Both initial characters must retain the shared locomotion, reaction and light-combo clips.'],
+  [loader.includes('if(requireRig&&(sourceSize.y<.6||sourceSize.y>4.5))throw new Error'), 'Playable character height bounds must remain enforced.']
+];
+for (const [ok, message] of loaderInvariants) {
+  if (!ok) {
+    failed = true;
+    process.stderr.write(`Character loader invariant failed: ${message}\\n`);
+  }
+}
+if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants and ${loaderInvariants.length} character-loader invariants.\n`);
 process.exitCode = failed ? 1 : 0;

@@ -72,8 +72,8 @@ const loaderInvariants = [
 for (const [ok, message] of loaderInvariants) {
   if (!ok) {
     failed = true;
-    process.stderr.write(`Character loader invariant failed: ${message}\\n`);
+    process.stderr.write(`Character loader invariant failed: ${message}\n`);
   }
 }
-if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants and ${loaderInvariants.length} character-loader invariants.\n`);
+if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions, ${invariants.length} combat/VFX invariants and ${loaderInvariants.length} character-loader invariants.\n`);
 process.exitCode = failed ? 1 : 0;

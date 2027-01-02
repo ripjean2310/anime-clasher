@@ -108,3 +108,6 @@ for (const [ok, message] of pcChecks) {
   }
 }
 if (!failed) process.stdout.write(`PC validation passed: ${pcChecks.length} desktop input/UI invariants.\\n`);
+
+// Apply the final exit status after every validation group, including PC and input lifecycle checks.
+process.exitCode = failed ? 1 : 0;

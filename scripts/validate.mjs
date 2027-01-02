@@ -68,6 +68,22 @@ for (const [ok, message] of invariants) {
   }
 }
 if (!failed) process.stdout.write(`\nValidation passed: ${jsFiles.length} JavaScript modules, ${new Set(selectors).size} DOM selectors, ${actions.size} touch actions and ${invariants.length} combat/VFX invariants.\n`);
+const inputLifecycle = readFileSync('InputController.js', 'utf8');
+const lifecycleChecks = [
+  [inputLifecycle.includes('releaseAll()') && inputLifecycle.includes("window.addEventListener('blur', () => this.releaseAll())"), 'Browser focus loss must clear held keyboard, pointer and touch input.'],
+  [inputLifecycle.includes("window.addEventListener('pagehide', () => this.releaseAll())") && inputLifecycle.includes('if (document.hidden) this.releaseAll()'), 'Page navigation and hidden-tab suspension must release active controls.'],
+  [inputLifecycle.includes("button.addEventListener('lostpointercapture', event => release(event))") && inputLifecycle.includes("stick.addEventListener('lostpointercapture', releaseStick)"), 'Lost pointer capture must release touch buttons and movement stick.'],
+  [inputLifecycle.includes("this.actions.push({ type: 'guard', down: false })") && inputLifecycle.includes('this.actions.length = 0'), 'Input reset must discard stale commands and send a neutral guard state.'],
+  [inputLifecycle.includes('this.mouseGuardPointer === event.pointerId') && inputLifecycle.includes("window.addEventListener('pointercancel', event =>"), 'Cancelled mouse guard pointers must not remain held.']
+];
+for (const [ok, message] of lifecycleChecks) {
+  if (!ok) {
+    failed = true;
+    process.stderr.write('Input lifecycle invariant failed: ' + message + '\\n');
+  }
+}
+if (!failed) process.stdout.write('Input lifecycle validation passed: ' + lifecycleChecks.length + ' focus and pointer-release invariants.\\n');
+
 process.exitCode = failed ? 1 : 0;
 
 
